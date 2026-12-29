@@ -8,7 +8,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Off turns off everything except the Dock. Takes effect after a respring.</string>
+			<string>选择「关闭」将停用除程序坞外的功能。重启主屏幕后生效。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -42,13 +42,13 @@
 			<key>key</key>
 			<string>stockStatusBar</string>
 			<key>label</key>
-			<string>Status Bar Style</string>
+			<string>状态栏样式</string>
 			<key>staticTextMessage</key>
 			<string>Mac: The Mac menu bar with app menus, audio mixing and Mac-style windows. Stock: The standard iPadOS status bar. Menus, audio mixing and Mac-style windows turn off; your window engine works on its own, with its own settings. Takes effect after a respring.</string>
 			<key>validTitles</key>
 			<array>
 				<string>Mac</string>
-				<string>Stock</string>
+				<string>系统原生</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -60,7 +60,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Clock</string>
+			<string>时钟</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -76,7 +76,7 @@
 			<key>key</key>
 			<string>showSeconds</string>
 			<key>label</key>
-			<string>Show Seconds</string>
+			<string>显示秒数</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -90,7 +90,7 @@
 			<key>key</key>
 			<string>clockOpensToday</string>
 			<key>label</key>
-			<string>Clock Opens Today View</string>
+			<string>点按时钟打开今天视图</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -104,13 +104,13 @@
 			<key>key</key>
 			<string>todayNotifications</string>
 			<key>label</key>
-			<string>Notifications in Today View</string>
+			<string>在今天视图中显示通知</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Search</string>
+			<string>搜索</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -126,17 +126,17 @@
 			<key>key</key>
 			<string>showSpotlight</string>
 			<key>label</key>
-			<string>Show Spotlight Search</string>
+			<string>显示聚焦搜索</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Adds these to Spotlight, after Apple's own results. Tweak Settings Pages: your tweaks' settings pages and their settings, MacStatusBar&amp;Dock's too, open from Spotlight. Typing an action's name brings it to the top. Desktop and Downloads needs Files allowed in Settings &gt; Siri &amp; Search.</string>
+			<string>将这些项目添加到聚焦搜索，排在 Apple 的结果之后。可直接打开插件的设置页面和设置项，包括本插件。输入操作名称会将其置顶。搜索桌面与下载时，请在「设置 → Siri 与搜索」中允许「文件」参与搜索。</string>
 			<key>id</key>
 			<string>SPOTLIGHT_GROUP</string>
 			<key>label</key>
-			<string>Spotlight</string>
+			<string>聚焦搜索</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -170,7 +170,7 @@
 			<key>key</key>
 			<string>spotlightActions</string>
 			<key>label</key>
-			<string>Actions</string>
+			<string>操作</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -186,7 +186,7 @@
 			<key>key</key>
 			<string>spotlightWindows</string>
 			<key>label</key>
-			<string>Windows</string>
+			<string>窗口</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -202,15 +202,15 @@
 			<key>key</key>
 			<string>spotlightFiles</string>
 			<key>label</key>
-			<string>Desktop and Downloads</string>
+			<string>桌面与下载</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Move the pointer to the top edge to show it.</string>
+			<string>将指针移到屏幕顶部边缘即可显示。</string>
 			<key>label</key>
-			<string>Status Bar</string>
+			<string>状态栏</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -228,14 +228,14 @@
 			<key>key</key>
 			<string>menuBarSize</string>
 			<key>label</key>
-			<string>Menu Bar Size</string>
+			<string>菜单栏大小</string>
 			<key>staticTextMessage</key>
 			<string>Small: The standard size. Medium and Large: A taller menu bar with larger text, icons and menus that are easier to tap with a finger. Window title bars keep their size. Takes effect after a respring.</string>
 			<key>validTitles</key>
 			<array>
-				<string>Small</string>
-				<string>Medium</string>
-				<string>Large</string>
+				<string>小</string>
+				<string>中</string>
+				<string>大</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -260,19 +260,31 @@
 			<key>key</key>
 			<string>aboutWindowStyle</string>
 			<key>label</key>
-			<string>About This iPad Style</string>
+			<string>「关于本机」样式</string>
 			<key>staticTextMessage</key>
 			<string>Modern: The vertical card from macOS Ventura and later. Classic: The horizontal five-tab window (Overview, Displays, Storage, Memory and Support) from macOS Monterey and earlier.</string>
 			<key>validTitles</key>
 			<array>
-				<string>Modern (macOS Ventura and later)</string>
-				<string>Classic (macOS Monterey and earlier)</string>
+				<string>现代（macOS Ventura 及更新版本）</string>
+				<string>经典（macOS Monterey 及更早版本）</string>
 			</array>
 			<key>validValues</key>
 			<array>
 				<string>modern</string>
 				<string>classic</string>
 			</array>
+		</dict>
+		<dict>
+			<key>cell</key>
+			<string>PSLinkCell</string>
+			<key>detail</key>
+			<string>MSBAboutPictureController</string>
+			<key>id</key>
+			<string>ABOUT_PICTURE</string>
+			<key>label</key>
+			<string>关于本机图标</string>
+			<key>stockHides</key>
+			<true/>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -286,13 +298,13 @@
 			<key>key</key>
 			<string>autoHideStatusBar</string>
 			<key>label</key>
-			<string>Automatically Hide and Show the Status Bar</string>
+			<string>自动隐藏和显示状态栏</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>With an app in front, the menu bar also shows the app’s own menus, like File, View and History, as on a Mac. A command you choose runs in the app, as its keyboard shortcut would.</string>
+			<string>应用位于前台时，菜单栏也会像 Mac 一样显示其「文件」「显示」「历史记录」等菜单。点按命令相当于在应用中按下对应快捷键。</string>
 			<key>id</key>
 			<string>APP_OWN_MENUS_GROUP</string>
 			<key>stockHides</key>
@@ -312,17 +324,17 @@
 			<key>key</key>
 			<string>appOwnMenus</string>
 			<key>label</key>
-			<string>Show Apps' Own Menus</string>
+			<string>显示应用自己的菜单</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Only the chosen banner style is loaded.</string>
+			<string>只加载选中的横幅样式。</string>
 			<key>id</key>
 			<string>BANNERS_GROUP</string>
 			<key>label</key>
-			<string>Notifications</string>
+			<string>通知</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -338,7 +350,7 @@
 			<key>key</key>
 			<string>bannerStyle</string>
 			<key>label</key>
-			<string>Banner Style</string>
+			<string>横幅样式</string>
 			<key>shortTitles</key>
 			<array>
 				<string>Mac</string>
@@ -362,7 +374,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Go Menu</string>
+			<string>「前往」菜单</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -374,15 +386,15 @@
 			<key>id</key>
 			<string>GO_APPS</string>
 			<key>label</key>
-			<string>Apps</string>
+			<string>应用</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>A light color turns the status bar text and icons dark, as on a Mac, unless its opacity is too low to make the bar light. A dark color is used while the text is light, and a light background goes behind dark text.</string>
+			<string>在背景透明度足够低时，浅色背景会像 Mac 一样搭配深色文字和图标；背景较深时则使用浅色文字与图标。</string>
 			<key>label</key>
-			<string>Status Bar Background</string>
+			<string>状态栏背景</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -400,12 +412,12 @@
 			<key>key</key>
 			<string>backgroundMode</string>
 			<key>label</key>
-			<string>Background</string>
+			<string>背景</string>
 			<key>validTitles</key>
 			<array>
-				<string>Automatic</string>
-				<string>Always On</string>
-				<string>Off</string>
+				<string>自动</string>
+				<string>始终开启</string>
+				<string>关闭</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -422,7 +434,7 @@
 			<key>id</key>
 			<string>BACKGROUND_COLOR</string>
 			<key>label</key>
-			<string>Color</string>
+			<string>颜色</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -446,11 +458,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Only the chosen Control Center is loaded.</string>
+			<string>只加载选中的控制中心。</string>
 			<key>id</key>
 			<string>CC_GROUP</string>
 			<key>label</key>
-			<string>Control Center</string>
+			<string>控制中心</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -466,7 +478,7 @@
 			<key>key</key>
 			<string>controlCenterStyle</string>
 			<key>label</key>
-			<string>Control Center Style</string>
+			<string>控制中心样式</string>
 			<key>shortTitles</key>
 			<array>
 				<string>Mac</string>
@@ -500,7 +512,7 @@
 			<key>key</key>
 			<string>enabled</string>
 			<key>label</key>
-			<string>Hide Grabber</string>
+			<string>隐藏控制中心拉条</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -522,11 +534,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>With a hardware keyboard or a minimized keyboard, the keyboard and dictation buttons iPadOS shows at the bottom of the screen move into the status bar.</string>
+			<string>连接外接键盘或最小化键盘时，将 iPadOS 在屏幕底部显示的键盘及听写按钮移到状态栏。</string>
 			<key>id</key>
 			<string>KEYBOARD_PILL_GROUP</string>
 			<key>label</key>
-			<string>Keyboard</string>
+			<string>键盘</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -542,7 +554,7 @@
 			<key>key</key>
 			<string>tidyKeyboardPill</string>
 			<key>label</key>
-			<string>Keyboard Button in Status Bar</string>
+			<string>状态栏键盘按钮</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -550,7 +562,7 @@
 			<key>id</key>
 			<string>AUDIO_GROUP</string>
 			<key>label</key>
-			<string>Audio</string>
+			<string>音频</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -568,13 +580,13 @@
 			<key>key</key>
 			<string>showMuteIcon</string>
 			<key>label</key>
-			<string>Show Mute Icon</string>
+			<string>显示静音图标</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>The Wi-Fi icon in the status bar opens a Wi-Fi menu, like on a Mac.</string>
+			<string>点按状态栏中的无线局域网图标，即可像在 Mac 上一样打开无线局域网菜单。</string>
 			<key>id</key>
 			<string>WIFI_GROUP</string>
 			<key>stockHides</key>
@@ -594,13 +606,13 @@
 			<key>key</key>
 			<string>wifiMenu</string>
 			<key>label</key>
-			<string>Wi-Fi Menu</string>
+			<string>无线局域网菜单</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>The battery in the status bar opens a battery menu, and the Control Center icon next to the clock opens Control Center, like on a Mac. With Control Center Style set to Mac, the icon shows when this is off too.</string>
+			<string>点按状态栏电池图标打开电池菜单，点按时钟旁的控制中心图标打开控制中心。若控制中心采用 Mac 样式，即使关闭此选项也会显示其图标。</string>
 			<key>id</key>
 			<string>BATTERY_MENU_GROUP</string>
 			<key>stockHides</key>
@@ -620,13 +632,13 @@
 			<key>key</key>
 			<string>batteryMenu</string>
 			<key>label</key>
-			<string>Battery Menu</string>
+			<string>电池菜单</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>While iPad charges, the top of the battery menu shows about how long until it is full, or until your Charge Limit, such as "1 hour 20 minutes until 100%", like on a Mac. It learns how long each percent takes on your iPad, so it gets more accurate after a few charges.</string>
+			<string>充电时，电池菜单顶部会显示距离满电或达到充电上限的大致时间，例如「距 100% 还需 1 小时 20 分钟」。经过几次充电后，估算会更准确。</string>
 			<key>id</key>
 			<string>BATTERY_TIME_UNTIL_FULL_GROUP</string>
 			<key>stockHides</key>
@@ -646,13 +658,13 @@
 			<key>key</key>
 			<string>batteryTimeUntilFull</string>
 			<key>label</key>
-			<string>Show Time Until Full</string>
+			<string>显示充满电所需时间</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Shows the battery level as a number inside the battery icon. It replaces the number beside the icon, whatever Battery Percentage in Settings &gt; Battery is set to.</string>
+			<string>在电池图标内显示百分比，并替换图标旁的数字，不受「设置 → 电池 → 电池百分比」开关影响。</string>
 			<key>id</key>
 			<string>BATTERY_INSIDE_GROUP</string>
 			<key>stockHides</key>
@@ -672,13 +684,13 @@
 			<key>key</key>
 			<string>batteryPercentInside</string>
 			<key>label</key>
-			<string>Battery Percentage in Icon</string>
+			<string>在电池图标内显示百分比</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Click or tap the AirPods icon in the status bar to see the battery of your AirPods and their case, and to change noise control, like on a Mac.</string>
+			<string>点按状态栏中的 AirPods 图标，查看耳机与充电盒的电量，或切换噪声控制模式。</string>
 			<key>id</key>
 			<string>AIRPODS_MENU_GROUP</string>
 			<key>stockHides</key>
@@ -698,13 +710,13 @@
 			<key>key</key>
 			<string>airpodsMenu</string>
 			<key>label</key>
-			<string>AirPods Menu</string>
+			<string>AirPods 菜单</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Calls, timers, music and other Live Activities show next to the status icons, like on a Mac. Tap one to control it.</string>
+			<string>通话、计时器、音乐等实时活动显示在状态图标旁。点按即可操作。</string>
 			<key>id</key>
 			<string>LIVE_ACTIVITIES_GROUP</string>
 			<key>stockHides</key>
@@ -724,7 +736,7 @@
 			<key>key</key>
 			<string>liveActivities</string>
 			<key>label</key>
-			<string>Live Activities in Menu Bar</string>
+			<string>在菜单栏中显示实时活动</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -734,10 +746,10 @@
 			<key>id</key>
 			<string>LIVE_ACTIVITIES_PAGE</string>
 			<key>label</key>
-			<string>Activities</string>
+			<string>活动</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Status Bar</string>
+	<string>状态栏</string>
 </dict>
 </plist>

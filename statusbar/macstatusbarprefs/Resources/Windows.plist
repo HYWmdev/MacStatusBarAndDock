@@ -8,9 +8,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>When off, no window engine is loaded and every app opens full screen. Takes effect after a respring.</string>
+			<string>关闭后不加载窗口引擎，应用均以全屏打开。重启主屏幕后生效。</string>
 			<key>label</key>
-			<string>Windowing</string>
+			<string>窗口化</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -26,17 +26,17 @@
 			<key>key</key>
 			<string>windowingEnabled</string>
 			<key>label</key>
-			<string>Enable Windowing</string>
+			<string>启用窗口化</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Only the chosen engine is loaded.</string>
+			<string>只加载选中的窗口引擎。</string>
 			<key>id</key>
 			<string>ENGINE_GROUP</string>
 			<key>label</key>
-			<string>Window Engine</string>
+			<string>窗口引擎</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -54,20 +54,20 @@
 			<key>key</key>
 			<string>windowEngine</string>
 			<key>label</key>
-			<string>Window Engine</string>
+			<string>窗口引擎</string>
 			<key>shortTitles</key>
 			<array>
 				<string>Aerial</string>
 				<string>MilkyWay4</string>
 				<string>Zetsu</string>
-				<string>Stage Manager</string>
+				<string>台前调度</string>
 			</array>
 			<key>validTitles</key>
 			<array>
 				<string>Aerial (v3.0, v5.0 or v5.1)</string>
 				<string>MilkyWay4</string>
 				<string>Zetsu</string>
-				<string>Stage Manager</string>
+				<string>台前调度</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -83,7 +83,7 @@
 			<key>id</key>
 			<string>WINDOWS_GROUP</string>
 			<key>label</key>
-			<string>Windows</string>
+			<string>窗口</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -103,14 +103,14 @@
 			<key>key</key>
 			<string>windowSize</string>
 			<key>label</key>
-			<string>Window Size</string>
+			<string>窗口大小</string>
 			<key>staticTextMessage</key>
 			<string>The size an app's window opens at. A window that opens where it last was keeps its size. Apps in App Window Sizes open at their own size.</string>
 			<key>validTitles</key>
 			<array>
-				<string>Small</string>
-				<string>Default</string>
-				<string>Large</string>
+				<string>小</string>
+				<string>默认</string>
+				<string>大</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -129,7 +129,7 @@
 			<key>id</key>
 			<string>APP_WINDOW_SIZES</string>
 			<key>label</key>
-			<string>App Window Sizes</string>
+			<string>应用窗口大小</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -145,15 +145,15 @@
 			<key>key</key>
 			<string>titleBarDoubleTap</string>
 			<key>label</key>
-			<string>Double-Tap a Title Bar to</string>
+			<string>双击标题栏时</string>
 			<key>staticTextMessage</key>
 			<string>What a double tap on a window's title bar does, as on a Mac. Fill makes the window fill the desktop. Zoom makes it as large as it fits, keeping its shape. Double-tap again to go back to the size the window had before.</string>
 			<key>validTitles</key>
 			<array>
-				<string>Fill</string>
-				<string>Zoom</string>
-				<string>Minimize</string>
-				<string>Do Nothing</string>
+				<string>填充</string>
+				<string>缩放</string>
+				<string>最小化</string>
+				<string>不执行操作</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -175,7 +175,7 @@
 			<key>key</key>
 			<string>windowsBehindApps</string>
 			<key>label</key>
-			<string>Windows Behind Full-Screen Apps</string>
+			<string>在全屏应用后保留窗口</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -185,19 +185,19 @@
 			<key>id</key>
 			<string>RESIZE_HANDLES_PAGE</string>
 			<key>label</key>
-			<string>Resize Handles</string>
+			<string>调整大小的控制柄</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Go to the App's Desktop: opening an app whose window is on another desktop takes you there. When it's off, the window comes to the desktop you're on.
+			<string>切换到应用所在的桌面：打开在其他桌面已有窗口的应用时，前往该桌面。关闭此选项后，窗口会移到当前桌面。
 
-Swipe Up to Quit: flicking a window up in the Mac Switcher, or swiping it up with two fingers on a trackpad, quits the app, as in the App Switcher. Drag a window to move it to another desktop.
+上划退出应用：在 Mac 风格窗口切换器中上划窗口，或在触控板上用双指上划，效果与系统的应用切换器相同。可拖动窗口将其移到其他桌面。
 
-Recent Apps with Left-Edge Swipe: swiping in from the left edge shows Stage Manager's recent apps. With the Dock at Left, that swipe stays the Dock's.
+从左边缘滑动显示最近应用：从左侧向内滑动会显示台前调度的最近应用。程序坞位于左侧时，此手势仍用于显示程序坞。
 
-Recent Windows Strip: minimized windows wait at the side of the desktop as small pictures, as with Stage Manager on a Mac. Tap or click one to swap it with the window in front, or drag it out to where you want it. Drag a window to the strip to put it there. The Home Screen keeps room for it. When a window covers the strip, move the pointer to the edge, tap its handle, or choose Window &gt; Show Recent Windows.</string>
+最近窗口侧栏：像 Mac 的台前调度一样，最小化窗口以缩略图停靠在桌面一侧。可点按缩略图与前台窗口交换，也可直接拖到所需位置。将窗口拖到侧栏即可放入。侧栏被遮挡时，可将指针移到屏幕边缘、点按控制柄，或选择「窗口 → 显示最近窗口」。</string>
 			<key>id</key>
 			<string>MSW_GROUP</string>
 			<key>stockHides</key>
@@ -215,7 +215,7 @@ Recent Windows Strip: minimized windows wait at the side of the desktop as small
 			<key>key</key>
 			<string>macSwitcher</string>
 			<key>label</key>
-			<string>Mac Switcher</string>
+			<string>Mac 风格窗口切换器</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -231,7 +231,7 @@ Recent Windows Strip: minimized windows wait at the side of the desktop as small
 			<key>key</key>
 			<string>goToAppDesktop</string>
 			<key>label</key>
-			<string>Go to the App's Desktop</string>
+			<string>切换到应用所在的桌面</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -247,7 +247,7 @@ Recent Windows Strip: minimized windows wait at the side of the desktop as small
 			<key>key</key>
 			<string>mswSwipeUpQuit</string>
 			<key>label</key>
-			<string>Swipe Up to Quit</string>
+			<string>上划退出应用</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -263,7 +263,7 @@ Recent Windows Strip: minimized windows wait at the side of the desktop as small
 			<key>key</key>
 			<string>smStripSwipe</string>
 			<key>label</key>
-			<string>Recent Apps with Left-Edge Swipe</string>
+			<string>从左边缘滑动显示最近应用</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -279,7 +279,7 @@ Recent Windows Strip: minimized windows wait at the side of the desktop as small
 			<key>key</key>
 			<string>recentStrip</string>
 			<key>label</key>
-			<string>Recent Windows Strip</string>
+			<string>最近窗口侧栏</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -303,7 +303,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>id</key>
 			<string>WINDOW_BEHAVIOR_GROUP</string>
 			<key>label</key>
-			<string>Window Behavior</string>
+			<string>窗口行为</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -321,7 +321,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>newWindowsFill</string>
 			<key>label</key>
-			<string>New Windows Open at Fill</string>
+			<string>新窗口默认填充桌面</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -337,7 +337,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>snapWindowsToEdges</string>
 			<key>label</key>
-			<string>Snap Windows to Edges</string>
+			<string>窗口吸附到边缘</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -353,7 +353,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>keepCoveredInFront</string>
 			<key>label</key>
-			<string>Keep Covered Windows in Front</string>
+			<string>将被完全遮挡的小窗保留在前</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -369,7 +369,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>cornerDragToWindow</string>
 			<key>label</key>
-			<string>Drag a Corner into a Window</string>
+			<string>拖动底角切换为窗口</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -385,7 +385,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>homeMinimizesWindows</string>
 			<key>label</key>
-			<string>Home Minimizes Windows</string>
+			<string>返回主屏幕时最小化窗口</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -401,7 +401,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>homeMinimizesAdapt</string>
 			<key>label</key>
-			<string>Adapt to Trackpad &amp; Mouse</string>
+			<string>适配触控板与鼠标</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -417,7 +417,7 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>flexResizeWindows</string>
 			<key>label</key>
-			<string>Resize Apps to Fit Windows</string>
+			<string>调整应用布局以适合窗口</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -431,19 +431,19 @@ Esc Ends Typing in Windows: Esc puts away the text cursor in a windowed app, lik
 			<key>key</key>
 			<string>escEndsTyping</string>
 			<key>label</key>
-			<string>Esc Ends Typing in Windows</string>
+			<string>按 Esc 结束窗口内的输入</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Turn Off Traffic Lights: hides the window buttons in the status bar for full-screen apps.
+			<string>隐藏红黄绿窗口按钮：全屏应用的状态栏不再显示这些按钮。
 
-Magnify Traffic Lights: touching a window's buttons with a finger makes them bigger, so you can pick one. Slide to another, lift to use it, or lift away to cancel. With a trackpad or mouse, the button under the pointer grows a little.</string>
+放大红黄绿窗口按钮：手指碰到按钮时会放大，方便选择。滑到另一个按钮再松手即可使用，滑出按钮区域松手可取消。使用触控板或鼠标时，指针下的按钮会略微放大。</string>
 			<key>id</key>
 			<string>TRAFFIC_LIGHTS_GROUP</string>
 			<key>label</key>
-			<string>Traffic Lights</string>
+			<string>红黄绿窗口按钮</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -459,7 +459,7 @@ Magnify Traffic Lights: touching a window's buttons with a finger makes them big
 			<key>key</key>
 			<string>hideTrafficLights</string>
 			<key>label</key>
-			<string>Turn Off Traffic Lights</string>
+			<string>隐藏红黄绿窗口按钮</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -475,17 +475,17 @@ Magnify Traffic Lights: touching a window's buttons with a finger makes them big
 			<key>key</key>
 			<string>magnifyTrafficLights</string>
 			<key>label</key>
-			<string>Magnify Traffic Lights</string>
+			<string>放大红黄绿窗口按钮</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>The dots stay visible while windowing is off or no window engine runs.
+			<string>关闭窗口化或没有运行窗口引擎时，仍会显示多任务处理圆点。
 
-Mix Audio Between Apps: an app that starts playing while another app plays mixes with it, so a video and a song play together, as on a Mac. Calls, alarms and Siri still interrupt as always.</string>
+混合多个应用的音频：像 Mac 一样允许视频和音乐同时播放。来电、闹钟和 Siri 仍会正常打断播放。</string>
 			<key>label</key>
-			<string>Multitasking</string>
+			<string>多任务处理</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -501,7 +501,7 @@ Mix Audio Between Apps: an app that starts playing while another app plays mixes
 			<key>key</key>
 			<string>hideMultitaskingDots</string>
 			<key>label</key>
-			<string>Hide Multitasking Dots</string>
+			<string>隐藏多任务处理圆点</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -515,19 +515,19 @@ Mix Audio Between Apps: an app that starts playing while another app plays mixes
 			<key>key</key>
 			<string>mixAudio</string>
 			<key>label</key>
-			<string>Mix Audio Between Apps</string>
+			<string>混合多个应用的音频</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Prewarm Apps: iPadOS starts some apps in the background before you open them, so they open faster. Turn this off to keep that memory free on an iPad with little RAM.
+			<string>预启动应用：iPadOS 会在后台提前启动部分应用，让它们打开得更快。内存较少的 iPad 可关闭此选项以节省内存。
 
-Keep Tailspin Off: iPadOS turns on tailspin, a performance trace for Apple's diagnostics, for a few days at a time. It holds tens of MB of memory and samples the whole system many times a second.</string>
+保持 Tailspin 关闭：iPadOS 有时会开启 Tailspin 为 Apple 收集性能诊断数据。这项功能可能持续几天，占用数十 MB 内存，并频繁采样系统状态。</string>
 			<key>id</key>
 			<string>ADVANCED_GROUP</string>
 			<key>label</key>
-			<string>Advanced</string>
+			<string>高级</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -543,7 +543,7 @@ Keep Tailspin Off: iPadOS turns on tailspin, a performance trace for Apple's dia
 			<key>key</key>
 			<string>prewarmApps</string>
 			<key>label</key>
-			<string>Prewarm Apps</string>
+			<string>预启动应用</string>
 			<key>stockHides</key>
 			<true/>
 		</dict>
@@ -561,7 +561,7 @@ Keep Tailspin Off: iPadOS turns on tailspin, a performance trace for Apple's dia
 			<key>key</key>
 			<string>keepTailspinOff</string>
 			<key>label</key>
-			<string>Keep Tailspin Off</string>
+			<string>保持 Tailspin 关闭</string>
 		</dict>
 		<dict>
 			<key>action</key>
@@ -571,10 +571,10 @@ Keep Tailspin Off: iPadOS turns on tailspin, a performance trace for Apple's dia
 			<key>id</key>
 			<string>MORE_OPTIMIZE_PERFORMANCE</string>
 			<key>label</key>
-			<string>More in Optimize Performance</string>
+			<string>在「性能优化」中查看更多</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Windows &amp; Multitasking</string>
+	<string>窗口与多任务处理</string>
 </dict>
 </plist>

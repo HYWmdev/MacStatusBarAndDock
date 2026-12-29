@@ -14,6 +14,7 @@
 //  - Thumbnails: ImageIO's (a HEIC's primary picture: a Mac's dynamic wallpapers hold several), small, made off the main thread, kept in memory and
 //    in our cache folder (by path, size and date, so a changed file gets a new one).
 #import <UIKit/UIKit.h>
+#import "../../common/MSBDChinese.h"
 #import <PhotosUI/PhotosUI.h>
 #import <ImageIO/ImageIO.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
@@ -233,7 +234,7 @@ static UIImage *WPThumb(NSString *src) {
 }
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	self.title = @"Desktop Picture";
+	self.title = MSBDZH(@"Desktop Picture");
 	_thumbs = [NSCache new];
 	_thumbsInFlight = [NSMutableSet set];
 	__weak MSBWallpaperController *ws = self;   // (iPadOS's folders walked once, off the main thread; the page shows the rest at once -- L6)
@@ -264,11 +265,11 @@ static UIImage *WPThumb(NSString *src) {
 	if (!t) { t = [UILabel new]; t.tag = 7; t.numberOfLines = 0; [v addSubview:t]; }
 	if (header) {
 		t.font = [UIFont systemFontOfSize:13 weight:UIFontWeightRegular]; t.textColor = [UIColor secondaryLabelColor];
-		t.text = _titles[ip.section].uppercaseString;
+		t.text = MSBDZH(_titles[ip.section]).uppercaseString;
 		t.frame = CGRectMake(22, 10, v.bounds.size.width - 44, 20);
 	} else {
 		t.font = [UIFont systemFontOfSize:13]; t.textColor = [UIColor secondaryLabelColor];
-		t.text = ip.section == 0 ? @"The picture shows behind the first page of the Home Screen, where the desktop is. The other pages keep your iPadOS wallpaper."
+		t.text = ip.section == 0 ? MSBDZH(@"The picture shows behind the first page of the Home Screen, where the desktop is. The other pages keep your iPadOS wallpaper.")
 		                         : @"Pictures in On My iPad > MacStatusBar&Dock > Wallpapers. Add your Mac's wallpapers there with the Files app, AirDrop or Add from Files.";
 		t.frame = CGRectMake(22, 0, v.bounds.size.width - 44, 48);
 	}
@@ -281,7 +282,7 @@ static UIImage *WPThumb(NSString *src) {
 	c.name.text = it[@"name"];
 	c.accessibilityLabel = it[@"name"];
 	[c msb_setChosen:[it[@"id"] isEqualToString:_chosenID]];
-	if ([it[@"kind"] isEqualToString:@"none"]) { c.glyph.text = @"None"; c.name.text = @""; }
+	if ([it[@"kind"] isEqualToString:@"none"]) { c.glyph.text = MSBDZH(@"None"); c.name.text = @""; }
 	else if ([it[@"kind"] isEqualToString:@"pick"] || [it[@"kind"] isEqualToString:@"add"]) {   // (Choose from Photos, Add from Files: buttons, never ticked)
 		c.glyph.text = nil;
 		c.picture.image = [UIImage systemImageNamed:[it[@"kind"] isEqualToString:@"pick"] ? @"photo.on.rectangle.angled" : @"folder.badge.plus" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:30]];

@@ -8,11 +8,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Apps show their own Live Activities on iPadOS 17 and later.</string>
+			<string>iPadOS 17 及更新版本支持应用显示自己的实时活动。</string>
 			<key>id</key>
 			<string>LIVE_ACTIVITIES_KINDS</string>
 			<key>label</key>
-			<string>Show in Menu Bar</string>
+			<string>在菜单栏中显示</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -28,7 +28,7 @@
 			<key>key</key>
 			<string>liveActivitiesNowPlaying</string>
 			<key>label</key>
-			<string>Now Playing</string>
+			<string>播放中</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -44,7 +44,7 @@
 			<key>key</key>
 			<string>liveActivitiesTimers</string>
 			<key>label</key>
-			<string>Timers</string>
+			<string>计时器</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -60,7 +60,7 @@
 			<key>key</key>
 			<string>liveActivitiesCalls</string>
 			<key>label</key>
-			<string>Calls</string>
+			<string>通话</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -76,10 +76,10 @@
 			<key>key</key>
 			<string>liveActivitiesApps</string>
 			<key>label</key>
-			<string>Apps</string>
+			<string>应用</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Activities</string>
+	<string>活动</string>
 </dict>
 </plist>

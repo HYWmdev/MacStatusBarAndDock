@@ -4,6 +4,7 @@
 // (com.besiktasliseba.macstatusbar.finder.dock: open windows come forward, a minimized one comes back, none -> a new window), and Finder
 // publishes how many windows it has open (the state of com.besiktasliseba.macstatusbar.finder.windows) for the dot under the icon.
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #include "../common/DockSide.h"   // (Settings > Dock > Position)
 #include "../common/DockWave.h"   // (1.8.9.7: MSBD_DOCKWAVE_SHIPPED)
 #import <objc/runtime.h>
@@ -153,7 +154,7 @@ extern UITargetedPreview *MSBDDockSideIconPreview(UIView *icon, UIImage *picture
     [self addInteraction:[[UIContextMenuInteraction alloc] initWithDelegate:self]];
     // (assistive features, 1.3.7 audit M-3: "Finder, button", used as a tap is -- its menu through the context menu action, as for Apple's icons)
     self.isAccessibilityElement = YES;
-    self.accessibilityLabel = @"Finder";
+    self.accessibilityLabel = MSBDZH(@"Finder");
     self.accessibilityTraits = UIAccessibilityTraitButton;
     DMIconThemeSetDrawer(MSBDIconFinder, ^UIImage *(CGSize size, CGFloat scale, CGFloat radius, BOOL masked) { return DMFinderShaped(size, scale, radius, masked); });
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(dm_themeChanged) name:DMIconThemeChangedNotification object:nil];
@@ -229,11 +230,11 @@ extern UITargetedPreview *MSBDDockSideIconPreview(UIView *icon, UIImage *picture
 - (UIContextMenuConfiguration *)contextMenuInteraction:(UIContextMenuInteraction *)i configurationForMenuAtLocation:(CGPoint)p {
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *s) {
         return [UIMenu menuWithTitle:@"" children:@[
-            [UIAction actionWithTitle:@"New Finder Window" image:[UIImage systemImageNamed:@"macwindow.badge.plus"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockNew); }],
-            [UIAction actionWithTitle:@"Show Finder" image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockTap); }],
+            [UIAction actionWithTitle:MSBDZH(@"New Finder Window") image:[UIImage systemImageNamed:@"macwindow.badge.plus"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockNew); }],
+            [UIAction actionWithTitle:MSBDZH(@"Show Finder") image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockTap); }],
             // (never removes it: Finder always stays in the Dock, as on a Mac -- Mac Status Bar asks, and offers the Settings switch that hides it)
             [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
-                [UIAction actionWithTitle:@"Remove from Dock" image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockRemove); }]]],
+                [UIAction actionWithTitle:MSBDZH(@"Remove from Dock") image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(UIAction *a) { notify_post(kFinderDockRemove); }]]],
         ]];
     }];
 }

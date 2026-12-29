@@ -7,6 +7,7 @@
 // Nothing runs while the page is not on screen: the 0.5 s look at the answer and the state exists only while a request is waited for on screen.
 // Shown only while MSBD_WEBAPPS_SHIPPED (common/WebAppsRule.h) is 1: MSBRootListController adds its row then, and only then.
 #import <Foundation/Foundation.h>
+#import "../../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <notify.h>
 #include <uuid/uuid.h>
@@ -199,8 +200,8 @@ static UIImage *MSBWAIcon(NSDictionary *entry, CGFloat side) {
     }];
 }
 static void MSBWAAlert(UIViewController *vc, NSString *title, NSString *message) {
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:title message:message preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:MSBDZH(title) message:MSBDZH(message) preferredStyle:UIAlertControllerStyleAlert];
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"OK") style:UIAlertActionStyleDefault handler:nil]];
     [vc presentViewController:a animated:YES completion:nil];
 }
 static NSString *MSBWAErrorText(NSString *line) { return [line hasPrefix:@"error: "] ? [line substringFromIndex:7] : line; }
@@ -269,10 +270,10 @@ static NSString *MSBWAWriteIconPictures(UIImage *picked) {
                          "Strict blocks more but can break parts of some websites. A change counts from the next time the web app opens.",
                          MSBDWebAppUnloadAfterText([NSProcessInfo processInfo].physicalMemory)] forKey:@"footerText"];
         [out addObject:gb];
-        PSSpecifier *keep = [PSSpecifier preferenceSpecifierNamed:@"Keep Running in Background" target:self set:@selector(msb_setKeep:specifier:) get:@selector(msb_keep:) detail:Nil cell:PSSwitchCell edit:Nil];
+        PSSpecifier *keep = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Keep Running in Background") target:self set:@selector(msb_setKeep:specifier:) get:@selector(msb_keep:) detail:Nil cell:PSSwitchCell edit:Nil];
         [keep setProperty:@"WA_KEEP" forKey:@"id"];
         [out addObject:keep];
-        PSSpecifier *bt = [PSSpecifier preferenceSpecifierNamed:@"Block Trackers" target:self set:@selector(msb_setTrackers:specifier:) get:@selector(msb_trackers:) detail:objc_getClass("PSListItemsController") cell:PSLinkListCell edit:Nil];
+        PSSpecifier *bt = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Block Trackers") target:self set:@selector(msb_setTrackers:specifier:) get:@selector(msb_trackers:) detail:objc_getClass("PSListItemsController") cell:PSLinkListCell edit:Nil];
         [bt setProperty:@"WA_TRACKERS" forKey:@"id"];
         SEL setValues = NSSelectorFromString(@"setValues:titles:");   // (PSSpecifier's, not in the SDK header)
         if ([bt respondsToSelector:setValues]) ((void (*)(id, SEL, id, id))objc_msgSend)(bt, setValues, @[@"standard", @"strict", @"off"], @[@"Standard", @"Strict", @"Off"]);
@@ -280,20 +281,20 @@ static NSString *MSBWAWriteIconPictures(UIImage *picked) {
         PSSpecifier *g2 = [PSSpecifier groupSpecifierWithName:nil];
         [g2 setProperty:@"WA_ACTIONS" forKey:@"id"];
         [out addObject:g2];
-        PSSpecifier *open = [PSSpecifier preferenceSpecifierNamed:@"Open" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+        PSSpecifier *open = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Open") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
         [open setProperty:@"WA_OPEN" forKey:@"id"];
         open.buttonAction = @selector(msb_open);
         [out addObject:open];
         // (WA6: the icon -- a picture of the user's, or the website's own, which the web app fetches itself the first time it shows its site)
-        PSSpecifier *icon = [PSSpecifier preferenceSpecifierNamed:@"Change Icon…" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+        PSSpecifier *icon = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Change Icon…") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
         [icon setProperty:@"WA_ICON" forKey:@"id"];
         icon.buttonAction = @selector(msb_changeIcon);
         [out addObject:icon];
-        PSSpecifier *siteIcon = [PSSpecifier preferenceSpecifierNamed:@"Use the Website’s Icon" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+        PSSpecifier *siteIcon = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Use the Website’s Icon") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
         [siteIcon setProperty:@"WA_SITE_ICON" forKey:@"id"];
         siteIcon.buttonAction = @selector(msb_siteIcon);
         [out addObject:siteIcon];
-        PSSpecifier *del = [PSSpecifier preferenceSpecifierNamed:@"Delete Web App" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+        PSSpecifier *del = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Delete Web App") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
         [del setProperty:@"WA_DELETE" forKey:@"id"];
         [del setProperty:@YES forKey:@"isDestructive"];
         del.buttonAction = @selector(msb_delete);
@@ -488,11 +489,11 @@ static void MSBWAOpenLog(NSString *line) {   // (debug builds: what the request 
 }
 - (void)msb_delete {
     NSDictionary *e = [self msb_entry];
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:@"Delete “%@”?", e[@"name"]]
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:[NSString stringWithFormat:MSBDZH(@"Delete “%@”?"), e[@"name"]]
         message:@"The web app and its website data are deleted from this iPad." preferredStyle:UIAlertControllerStyleAlert];
-    [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Cancel") style:UIAlertActionStyleCancel handler:nil]];
     __weak MSBWebAppDetailController *ws = self;
-    [a addAction:[UIAlertAction actionWithTitle:@"Delete" style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) { [ws msb_deleteNow]; }]];
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Delete") style:UIAlertActionStyleDestructive handler:^(UIAlertAction *x) { [ws msb_deleteNow]; }]];
     [self presentViewController:a animated:YES completion:nil];
 }
 - (void)msb_deleteNow {
@@ -554,25 +555,32 @@ static void MSBWATellDock(NSString *appID) {
 }
 - (NSBundle *)bundle { return [NSBundle bundleForClass:[MSBWebAppsController class]]; }
 - (PSSpecifier *)msb_group:(NSString *)ident name:(NSString *)name footer:(NSString *)footer {
-    PSSpecifier *g = [PSSpecifier groupSpecifierWithName:name];
+    PSSpecifier *g = [PSSpecifier groupSpecifierWithName:MSBDZH(name)];
     [g setProperty:ident forKey:@"id"];
-    if (footer) [g setProperty:footer forKey:@"footerText"];
+    if (footer) [g setProperty:MSBDZH(footer) forKey:@"footerText"];
     return g;
 }
 - (id)msb_get:(PSSpecifier *)s { return [s propertyForKey:@"msbdValue"]; }
 - (BOOL)msb_engineReady {
     return access(kMSBDWebEngineRoot "/" kMSBDWebEngineOwnName "/.complete", F_OK) == 0;
 }
+static NSString *MSBWAEngineDisplayLine(NSDictionary *st, BOOL *working) {
+    NSString *line=MSBDWebEngineStateLine(st, working);
+    if ([line hasPrefix:@"Downloading the web engine… "]) {
+        return [NSString stringWithFormat:MSBDZH(@"Downloading the web engine… %@"), [line substringFromIndex:[@"Downloading the web engine… " length]]];
+    }
+    return MSBDZH(line);
+}
 - (NSString *)msb_engineLine:(BOOL *)changed {
     NSDictionary *st = MSBDWebEngineStateFrom([NSDictionary dictionaryWithContentsOfFile:@kMSBDWebEngineState]);
     if (changed) *changed = [st[@"phase"] isEqual:@"failed"] && [st[@"error"] rangeOfString:@"Download Again"].location != NSNotFound;
-    return MSBDWebEngineStateLine(st, NULL);
+    return MSBWAEngineDisplayLine(st, NULL);
 }
 - (NSArray *)specifiers {
     if (!_specifiers) {
         NSMutableArray *out = [NSMutableArray array];
         NSMutableString *shape = [NSMutableString string];
-        self.title = @"Web Apps";
+        self.title = MSBDZH(@"Web Apps");
         NSDictionary *rec = MSBWARecord();
         [out addObject:[self msb_group:@"WA_LIST_GROUP" name:nil
             footer:@"A web app opens one website in its own window, with its own icon on the Home Screen and in the Dock, as on a Mac. Its website data stays apart from your web browser's."]];
@@ -586,7 +594,7 @@ static void MSBWATellDock(NSString *appID) {
             [shape appendFormat:@"%@;", e[@"id"]];
         }
         if (![rec[@"apps"] count] && !_adding) {
-            PSSpecifier *none = [PSSpecifier preferenceSpecifierNamed:@"No Web Apps" target:self set:NULL get:NULL detail:Nil cell:PSStaticTextCell edit:Nil];
+            PSSpecifier *none = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"No Web Apps") target:self set:NULL get:NULL detail:Nil cell:PSStaticTextCell edit:Nil];
             none.identifier = @"WA_NONE";
             [none setProperty:@NO forKey:@"enabled"];
             [out addObject:none];
@@ -598,7 +606,7 @@ static void MSBWATellDock(NSString *appID) {
             [out addObject:s];
             [shape appendString:@"adding;"];
         } else {
-            PSSpecifier *add = [PSSpecifier preferenceSpecifierNamed:@"Add Web App…" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+            PSSpecifier *add = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Add Web App…") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
             add.identifier = @"WA_ADD";
             add.buttonAction = @selector(msb_addTapped);
             [out addObject:add];
@@ -607,12 +615,12 @@ static void MSBWATellDock(NSString *appID) {
         NSString *line = [self msb_engineLine:&changed];
         [out addObject:[self msb_group:@"WA_ENGINE_GROUP" name:@"Web Engine"
             footer:MSBDWebEngineFooter(MSBDWebEngineStateFrom([NSDictionary dictionaryWithContentsOfFile:@kMSBDWebEngineState]), [rec[@"apps"] count])]];   // (370: one size per state)
-        PSSpecifier *eng = [PSSpecifier preferenceSpecifierNamed:@"Web Engine" target:self set:NULL get:@selector(msb_get:) detail:Nil cell:PSTitleValueCell edit:Nil];
+        PSSpecifier *eng = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Web Engine") target:self set:NULL get:@selector(msb_get:) detail:Nil cell:PSTitleValueCell edit:Nil];
         eng.identifier = @"WA_ENGINE_STATE";
         [eng setProperty:line forKey:@"msbdValue"];
         [out addObject:eng];
         if (changed && [rec[@"apps"] count] && !_adding) {
-            PSSpecifier *again = [PSSpecifier preferenceSpecifierNamed:@"Download Again" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+            PSSpecifier *again = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Download Again") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
             again.identifier = @"WA_DOWNLOAD_AGAIN";
             again.buttonAction = @selector(msb_downloadAgain);
             [out addObject:again];
@@ -631,7 +639,7 @@ static void MSBWATellDock(NSString *appID) {
     PSSpecifier *adding = [self specifierForID:@"WA_ADDING"];
     if (adding) {
         BOOL working = NO;
-        NSString *l = MSBDWebEngineStateLine(MSBDWebEngineStateFrom([NSDictionary dictionaryWithContentsOfFile:@kMSBDWebEngineState]), &working);
+        NSString *l = MSBWAEngineDisplayLine(MSBDWebEngineStateFrom([NSDictionary dictionaryWithContentsOfFile:@kMSBDWebEngineState]), &working);
         NSString *v = working ? l : @"";
         if (![[adding propertyForKey:@"msbdValue"] isEqual:v]) { [adding setProperty:v forKey:@"msbdValue"]; [self reloadSpecifier:adding]; }
     }
@@ -754,16 +762,16 @@ static void MSBWATellDock(NSString *appID) {
         address = MSBDWebAppLinkSheetAddress(address, &note);
         if (note) text = [text stringByAppendingFormat:@"\n\n%@", note];
     }
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:dock ? @"Add to Dock" : @"Add Web App" message:text preferredStyle:UIAlertControllerStyleAlert];
-    [a addTextFieldWithConfigurationHandler:^(UITextField *f) { f.placeholder = @"Name"; f.text = name; f.autocapitalizationType = UITextAutocapitalizationTypeWords; f.accessibilityIdentifier = @"WA_ADD_NAME"; }];
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:dock ? MSBDZH(@"Add to Dock") : MSBDZH(@"Add Web App") message:MSBDZH(text) preferredStyle:UIAlertControllerStyleAlert];
+    [a addTextFieldWithConfigurationHandler:^(UITextField *f) { f.placeholder = MSBDZH(@"Name"); f.text = name; f.autocapitalizationType = UITextAutocapitalizationTypeWords; f.accessibilityIdentifier = @"WA_ADD_NAME"; }];
     [a addTextFieldWithConfigurationHandler:^(UITextField *f) {
-        f.placeholder = @"Address (example.com)"; f.text = address; f.keyboardType = UIKeyboardTypeURL;
+        f.placeholder = MSBDZH(@"Address (example.com)"); f.text = address; f.keyboardType = UIKeyboardTypeURL;
         f.autocapitalizationType = UITextAutocapitalizationTypeNone; f.autocorrectionType = UITextAutocorrectionTypeNo; f.accessibilityIdentifier = @"WA_ADD_ADDRESS";
     }];
-    [a addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) { MSBWALinkEnd(@"the sheet's Cancel"); }]];
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Cancel") style:UIAlertActionStyleCancel handler:^(UIAlertAction *x) { MSBWALinkEnd(@"the sheet's Cancel"); }]];
     __weak MSBWebAppsController *ws = self;
     __weak UIAlertController *wa = a;
-    UIAlertAction *add = [UIAlertAction actionWithTitle:@"Add" style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
+    UIAlertAction *add = [UIAlertAction actionWithTitle:MSBDZH(@"Add") style:UIAlertActionStyleDefault handler:^(UIAlertAction *x) {
         MSBWALinkEnd(@"the sheet's Add");
         [ws msb_addName:[wa.textFields[0].text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]]
                 address:[wa.textFields[1].text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]] dock:dock];

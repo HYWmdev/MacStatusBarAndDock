@@ -1399,7 +1399,7 @@ static NSSet<NSString *> *gSMSwitcherDesk;  // (the App Switcher on screen was o
 // settling, and the second kept the last window on screen, marked minimized (Minimize All Windows, 1.3.8 logic test H-2); a system alert took the
 // press for itself and no Home came at all. The press is left only as the fallback when SpringBoard does not take our request (then every Home in
 // the next 2 s is SpringBoard's own).
-__attribute__((noinline)) static BOOL DMSMRequestRealHome(NSString *why) {   // (noinline: its own range in the release crash map)
+__attribute__((noinline)) static BOOL DMSMRequestRealHome(NSString *why, BOOL quiet) {   // (noinline: its own range in the release crash map)
     id home = DMCall(objc_getClass("SBHomeScreenEntity"), @"entity");
     if (!home || !DMSMEntityFlag(home, @"isHomeScreenEntity")) { DMSMAPIFail(@"a real Home", @"no Home Screen entity"); return NO; }
     id ws = DMCall(objc_getClass("SBMainWorkspace"), @"sharedInstance");
@@ -1416,7 +1416,20 @@ __attribute__((noinline)) static BOOL DMSMRequestRealHome(NSString *why) {   // 
         ((void (*)(id, SEL, id))objc_msgSend)(req, mod, ^(id ctx) {
             SEL setAct = NSSelectorFromString(@"setActivatingEntity:");
             if (![ctx respondsToSelector:setAct] || !DMSMSigOK(ctx, setAct, DMSMSigVoidObj(), "setActivatingEntity:")) return;
-            @try { ((void (*)(id, SEL, id))objc_msgSend)(ctx, setAct, home); DMSMCtxMarkOurs(ctx); objc_setAssociatedObject(ctx, &kSMRealHomeGenKey, @(gen), OBJC_ASSOCIATION_RETAIN_NONATOMIC); wrote = YES; } @catch (id e) {}
+            @try {
+                ((void (*)(id, SEL, id))objc_msgSend)(ctx, setAct, home);
+                DMSMCtxMarkOurs(ctx);
+                objc_setAssociatedObject(ctx, &kSMRealHomeGenKey, @(gen), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                wrote = YES;
+                // The Genie has already animated the window. Quiet this request
+                // only; do not replay SpringBoard's window picture or affect Home globally.
+                if (quiet && [NSProcessInfo processInfo].operatingSystemVersion.majorVersion >= 17) {
+                    SEL anim = NSSelectorFromString(@"setAnimationDisabled:");
+                    if ([ctx respondsToSelector:anim] &&
+                        DMSMSigOK(ctx, anim, DMSMSigVoidBool(), "setAnimationDisabled:"))
+                        ((void (*)(id, SEL, BOOL))objc_msgSend)(ctx, anim, YES);
+                }
+            } @catch (id e) {}
         });
     };
     @try {
@@ -1469,7 +1482,7 @@ __attribute__((noinline)) static BOOL DMSMRequestDisplayHome(id identity, NSStri
         return taken && (!built || wrote);
     } @catch (NSException *e) { DMSMAPIFail(@"a TV Home", e.reason ?: @"exception"); return NO; }
 }
-MSBD_STAGE_MODULE_SHARED void DMSMGoHomeForReal(NSString *why) {
+static void DMSMGoHomeForRealImpl(NSString *why, BOOL quiet) {
     // (while a switcher gesture's transaction runs, our Home request waits for its end like every other write of ours (SMGestureHold.h): a request
     //  of our own in the middle of it interrupts SpringBoard's gesture transition. Deferred, not refused: the user still gets the Home Screen --
     //  a Mac Switcher desktop with no window, the desktop's last window minimized or closed. GitHub PR #8)
@@ -1477,15 +1490,18 @@ MSBD_STAGE_MODULE_SHARED void DMSMGoHomeForReal(NSString *why) {
         NSString *w = [why copy];
         DMLog([NSString stringWithFormat:@"[smhome] a real Home asked for (%@) while a switcher gesture's transition runs: it waits for its end", why ?: @"?"]);
         gSMRealHomeAskedGen = gSMRealHomeGen + 1;   // (the Home asked for at the gesture's end: the next number)
-        DMSMAfterGestureUsers(@"a real Home", ^{ DMSMGoHomeForReal(w); });   // (the user's own: never dropped, one at a time -- logic test L3)
+        DMSMAfterGestureUsers(@"a real Home", ^{ DMSMGoHomeForRealImpl(w, quiet); });   // (the user's own: never dropped, one at a time -- logic test L3)
         return;
     }
     DMLog([NSString stringWithFormat:@"[smhome] a real Home asked for (%@): the windows go with it", why ?: @"?"]);
-    if (gSMHomeOn && DMSMRequestRealHome(why)) return;
+    if (gSMHomeOn && DMSMRequestRealHome(why, quiet)) return;
     gSMRealHomeAskedGen = 0;   // (no Home of ours: SpringBoard's own press below, unnumbered)
     gSMRealHomeUntil = CACurrentMediaTime() + 2.0;   // (the fallback: SpringBoard's own Home press, every Home transition of the next 2 s left as built)
     DMMinimize();
 }
+
+MSBD_STAGE_MODULE_SHARED void DMSMGoHomeForReal(NSString *why) { DMSMGoHomeForRealImpl(why, NO); }
+MSBD_STAGE_MODULE_SHARED void DMSMGoHomeAfterGenie(NSString *why) { DMSMGoHomeForRealImpl(why, YES); }
 
 // ---- A. reading the transition and what is on screen (checked) ------------------------------------------------------------------------------------
 // A layout state's environment (1 Home, 2 App Switcher, 3 application) and its stage; NO when it could not be read as expected.
@@ -2397,6 +2413,7 @@ static void DMSMGTBegin(id self, SEL _cmd) {
             }
         }
         [gSMGestureTxs addObject:self];
+        MSBDStage_GenieShadowResizeTickle(self);
         if (DMSMGTMovesWindow(self)) DMSMSaveStagesSoon(@"Stage Manager's own drag or resize");   // (163-SM: written after its end, SMSaveSoon.h)
         id st = DMSMGestureStageOnScreen();
         DMSMGestureHold(st);
@@ -2417,6 +2434,7 @@ static void DMSMGTDidComplete(id self, SEL _cmd) {
         }
 #endif
         [gSMGestureTxs removeObject:self];
+        MSBDStage_GenieShadowResizeTickle(self);
         gSMGestureEndedAt = CACurrentMediaTime();   // (its modifier may hold the stage a moment longer: SMGestureHold.h DMSMGestureModifierHolds)
         if (DMTestFlag("/tmp/macstatusbar-debug")) DMLog([NSString stringWithFormat:@"[smgesture] %@ ended after %.0f ms: %lu write(s) waiting", NSStringFromClass(object_getClass(self)), (CACurrentMediaTime() - gSMGestureSince) * 1000.0, (unsigned long)gSMAfterGesture.count]);
         if (!DMSMGestureLive()) { if (gSMAfterGesture.count) DMSMGestureFlushSoon(); else gSMGestureHeld = nil; }

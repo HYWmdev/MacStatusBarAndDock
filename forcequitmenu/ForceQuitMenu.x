@@ -1,6 +1,7 @@
 // ForceQuitMenu (SpringBoard) -- a red "Force Quit" row in every app icon's Haptic Touch menu. On by default; the switch is Settings > Status Bar >
 // App Menus.
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #include <notify.h>
 #include <dlfcn.h>
 #import <objc/runtime.h>
@@ -143,7 +144,7 @@ static void FQForceQuit(NSString *bundleID) {
     }
     SBSApplicationShortcutItem *forceQuitItem = [[%c(SBSApplicationShortcutItem) alloc] init];
     forceQuitItem.type = kForceQuitShortcutType;
-    forceQuitItem.localizedTitle = kForceQuitTitle;
+    forceQuitItem.localizedTitle = MSBDZH(kForceQuitTitle);
     forceQuitItem.bundleIdentifierToLaunch = applicationID;
 #if DEBUG
     if (access("/tmp/msb-ctx-subtitle-test", F_OK) == 0) { @try { [forceQuitItem setValue:@"Subtitle test" forKey:@"localizedSubtitle"]; } @catch (id e) {} }   // (debug: a two-line row, for the menu theme)
@@ -196,7 +197,7 @@ static void FQForceQuit(NSString *bundleID) {
 
 - (UIMenuElementAttributes)attributes {
 	UIMenuElementAttributes attrs = %orig;
-	if (gEnabled && [self.title isEqualToString:kForceQuitTitle]) {   // (switched off there is no row of ours: an action of that name is left as it is)
+	if (gEnabled && ([self.title isEqualToString:kForceQuitTitle] || [self.title isEqualToString:@"强制退出"])) {   // (switched off there is no row of ours: an action of that name is left as it is)
 		attrs |= UIMenuElementAttributesDestructive;
 	}
 	return attrs;

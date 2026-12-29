@@ -10,6 +10,7 @@
 // (MSBDAppSizesWith: that one entry changed, the others kept as stored, the key removed with the last app), then prefsChanged, so the app's next
 // window opens at it (no respring). Add App alone writes nothing.
 #import <UIKit/UIKit.h>
+#import "../../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <notify.h>
@@ -115,7 +116,7 @@ static PSSpecifier *MSBASSpecAt(PSListController *c, NSIndexPath *ip) {
 }
 - (void)refreshCellContentsWithSpecifier:(PSSpecifier *)specifier {
 	[super refreshCellContentsWithSpecifier:specifier];
-	self.detailTextLabel.text = @"Not Installed";
+	self.detailTextLabel.text = MSBDZH(@"Not Installed");
 	self.detailTextLabel.textColor = [UIColor secondaryLabelColor];
 }
 @end
@@ -148,7 +149,7 @@ static PSSpecifier *MSBASSpecAt(PSListController *c, NSIndexPath *ip) {
 		}
 		if (MSBDAppSizeValid(now)) {   // (only once the app has a size)
 			[s addObject:[PSSpecifier groupSpecifierWithName:nil]];
-			PSSpecifier *d = [PSSpecifier preferenceSpecifierNamed:@"Remove App" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+			PSSpecifier *d = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Remove App") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
 			d.buttonAction = @selector(msbRemoveApp:);
 			[d setProperty:@YES forKey:@"msbDestructive"];
 			[d setIdentifier:@"APP_SIZE_REMOVE"];
@@ -234,7 +235,7 @@ static PSSpecifier *MSBASSpecAt(PSListController *c, NSIndexPath *ip) {
 			if (!canAdd) [ag setProperty:@"You can add up to 200 apps." forKey:@"footerText"];
 			[s addObject:ag];
 			// (AltList's picker reads and writes through this row's getter and setter, the bundle id, as Custom Shortcuts' App row)
-			PSSpecifier *a = [PSSpecifier preferenceSpecifierNamed:@"Add App…" target:self set:@selector(msbPickedApp:specifier:) get:@selector(msbPickerApp:) detail:picker cell:PSLinkListCell edit:Nil];
+			PSSpecifier *a = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Add App…") target:self set:@selector(msbPickedApp:specifier:) get:@selector(msbPickerApp:) detail:picker cell:PSLinkListCell edit:Nil];
 			[a setProperty:@[@{ @"sectionType": @"Visible" }] forKey:@"sections"];   // (AltList: the apps on the Home Screen)
 			[a setProperty:@YES forKey:@"useSearchBar"];
 			[a setProperty:@YES forKey:@"hideSearchBarWhileScrolling"];
@@ -362,7 +363,7 @@ static PSSpecifier *MSBASSpecAt(PSListController *c, NSIndexPath *ip) {
 }
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	self.title = @"App Window Sizes";
+	self.title = MSBDZH(@"App Window Sizes");
 }
 - (void)viewWillAppear:(BOOL)animated {
 	[super viewWillAppear:animated];

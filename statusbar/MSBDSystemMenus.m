@@ -6,6 +6,7 @@
 #define MSBD_MEM_MODEL_NO_IMPL 1
 
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <QuartzCore/QuartzCore.h>
 #import <IOKit/IOKitLib.h>
 #import <objc/runtime.h>
@@ -43,8 +44,10 @@ __attribute__((unused)) static inline void MSHookMessageEx(Class _c, SEL _s, IMP
 #include "../common/AXText.h"
 #include "../common/AirPodsMenu.h"
 #include "../common/LiveActivities.h"
+#include "../common/LiveNowArtwork.h"
 #include "../common/AboutWindow.h"
 #include "../common/AboutClassicRule.h"
+#import "../common/MSBDAboutPicture.h"
 #include "../common/SmoothDrag.h"
 #include "../common/MemoryMonitorModel.h"
 #include "../common/CrashExplain.h"
@@ -519,7 +522,7 @@ static CGFloat DMWiFiLayoutIcon(UIView *fg, CGFloat left, CGFloat midY, CGFloat 
         DMAXButton *wb = [DMAXButton buttonWithType:UIButtonTypeCustom];
         wb.pointerInteractionEnabled = DMButtonPointerEffects();   // (iPadOS's highlight and pull only with its own pointer, StatusBar.x)
         // (assistive features, 1.3.7 audit M-3: "Wi-Fi, <network>, signal strength 2 of 3 bars" -- or Off / Not connected --, read when asked)
-        wb.accessibilityLabel = @"Wi-Fi";
+        wb.accessibilityLabel = MSBDZH(@"Wi-Fi");
         wb.axValue = ^NSString *{
             if (!DMWiFiPowered()) return @"Off";
             if (!DMWiFiAssociated()) return @"Not connected";
@@ -576,13 +579,13 @@ static void DMWiFiRefreshIcon(UIView *fg) {
     self = [super initWithFrame:CGRectZero];
     if (!self) return nil;
     _label = [UILabel new];
-    _label.text = @"Wi-Fi";
+    _label.text = MSBDZH(@"Wi-Fi");
     _label.font = [UIFont systemFontOfSize:DMMenuTextPt() weight:UIFontWeightSemibold];
     _label.textColor = [UIColor labelColor];
     _label.isAccessibilityElement = NO;   // (the switch carries the name: "Wi-Fi, switch button, on" -- 1.3.7, audit M-3)
     [self addSubview:_label];
     _toggle = [UISwitch new];
-    _toggle.accessibilityLabel = @"Wi-Fi";
+    _toggle.accessibilityLabel = MSBDZH(@"Wi-Fi");
     _toggle.on = on;
     _toggle.enabled = enabled;   // (off when a profile or restriction locks Wi-Fi: WFClient -isPowerModificationDisabled)
     _toggle.onTintColor = [UIColor systemBlueColor];
@@ -951,13 +954,13 @@ static void DMWiFiShowPasswordSheet(id record, BOOL fake) {
     CGFloat th = ceil([t sizeThatFits:CGSizeMake(W - 2 * pad, 60)].height);
     t.frame = CGRectMake(pad, y, W - 2 * pad, th); [box.contentView addSubview:t]; y += th + 4.0;
     UILabel *m = [UILabel new];
-    m.text = @"Enter the password for this Wi-Fi network."; m.font = [UIFont systemFontOfSize:12.0]; m.textColor = [UIColor secondaryLabelColor];
+    m.text = MSBDZH(@"Enter the password for this Wi-Fi network."); m.font = [UIFont systemFontOfSize:12.0]; m.textColor = [UIColor secondaryLabelColor];
     m.textAlignment = NSTextAlignmentCenter; m.numberOfLines = 0;
     CGFloat mh = ceil([m sizeThatFits:CGSizeMake(W - 2 * pad, 60)].height);
     m.frame = CGRectMake(pad, y, W - 2 * pad, mh); [box.contentView addSubview:m]; y += mh + 14.0;
 
     DMWiFiPasswordField *f = [DMWiFiPasswordField new];
-    f.placeholder = @"Password"; f.secureTextEntry = YES; f.borderStyle = UITextBorderStyleRoundedRect; f.font = [UIFont systemFontOfSize:13.0];
+    f.placeholder = MSBDZH(@"Password"); f.secureTextEntry = YES; f.borderStyle = UITextBorderStyleRoundedRect; f.font = [UIFont systemFontOfSize:13.0];
     f.autocorrectionType = UITextAutocorrectionTypeNo; f.autocapitalizationType = UITextAutocapitalizationTypeNone; f.spellCheckingType = UITextSpellCheckingTypeNo;
     f.textContentType = UITextContentTypePassword; f.returnKeyType = UIReturnKeyJoin; f.enablesReturnKeyAutomatically = YES; f.delegate = sh;
     __weak DMWiFiPasswordSheet *weakSheet = sh;
@@ -966,7 +969,7 @@ static void DMWiFiShowPasswordSheet(id record, BOOL fake) {
     sh.field = f;
 
     UIButton *show = [UIButton buttonWithType:UIButtonTypeSystem];
-    [show setTitle:@" Show password" forState:UIControlStateNormal];
+    [show setTitle:MSBDZH(@" Show password") forState:UIControlStateNormal];
     show.titleLabel.font = [UIFont systemFontOfSize:12.0];
     [show setTitleColor:[UIColor labelColor] forState:UIControlStateNormal];
     show.tintColor = [UIColor systemBlueColor];
@@ -982,13 +985,13 @@ static void DMWiFiShowPasswordSheet(id record, BOOL fake) {
     UIActivityIndicatorView *spin = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
     spin.hidesWhenStopped = YES; spin.frame = CGRectMake(pad, y + 5.0, 20.0, 20.0); [box.contentView addSubview:spin]; sh.spinner = spin;
     UILabel *st = [UILabel new];
-    st.text = @"Joining…"; st.font = [UIFont systemFontOfSize:12.0]; st.textColor = [UIColor secondaryLabelColor];
+    st.text = MSBDZH(@"Joining…"); st.font = [UIFont systemFontOfSize:12.0]; st.textColor = [UIColor secondaryLabelColor];
     st.frame = CGRectMake(pad + 26.0, y, W - 2 * pad - 26.0, 30.0); st.hidden = YES; [box.contentView addSubview:st]; sh.statusLabel = st;
     y += 30.0 + 8.0;
 
     CGFloat bw = (W - 2 * pad - 10.0) / 2.0;
     UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem], *join = [UIButton buttonWithType:UIButtonTypeSystem];
-    [cancel setTitle:@"Cancel" forState:UIControlStateNormal]; [join setTitle:@"Join" forState:UIControlStateNormal];
+    [cancel setTitle:MSBDZH(@"Cancel") forState:UIControlStateNormal]; [join setTitle:MSBDZH(@"Join") forState:UIControlStateNormal];
     for (UIButton *b in @[cancel, join]) { b.titleLabel.font = [UIFont systemFontOfSize:13.0 weight:b == join ? UIFontWeightSemibold : UIFontWeightRegular]; b.layer.cornerRadius = 6.0; b.clipsToBounds = YES; [box.contentView addSubview:b]; }
     cancel.backgroundColor = [UIColor tertiarySystemFillColor]; [cancel setTitleColor:[UIColor labelColor] forState:UIControlStateNormal];
     join.backgroundColor = [UIColor systemBlueColor]; [join setTitleColor:[UIColor whiteColor] forState:UIControlStateNormal];
@@ -1162,7 +1165,7 @@ static NSArray *DMWiFiMenuItems(NSString **signatureOut) {
         for (int section = 0; section < 2; section++) {
             NSArray *list = section == 0 ? known : other;
             if (!list.count) continue;
-            [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:section == 0 ? @"Known Networks" : @"Nearby Networks"]];
+            [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:section == 0 ? MSBDZH(@"Known Networks") : MSBDZH(@"Nearby Networks")]];
             for (id r in list) {
                 NSString *n = DMWiFiRecSSID(r);
                 BOOL secure = DMWiFiRecSecure(r), isKnown = DMWiFiRecKnown(r);
@@ -1181,13 +1184,13 @@ static NSArray *DMWiFiMenuItems(NSString **signatureOut) {
         }
         if (!known.count && !other.count && !gWiFiListing.everScanned && gWiFiList) {
             [items addObject:[NSNull null]];
-            [items addObject:[[DMRow alloc] initWithTitle:@"Scanning…" enabled:NO handler:nil]];
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Scanning…") enabled:NO handler:nil]];
             [sig appendString:@"s|"];
         }
     }
     [items addObject:[NSNull null]];
-    if (powered) [items addObject:[[DMRow alloc] initWithTitle:@"Other Networks…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMWiFiOpenSettings(nil); })]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Wi-Fi Settings…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMWiFiOpenSettings(nil); })]];
+    if (powered) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Other Networks…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMWiFiOpenSettings(nil); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Wi-Fi Settings…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMWiFiOpenSettings(nil); })]];
     if (signatureOut) *signatureOut = sig;
     return items;
 }
@@ -1919,7 +1922,7 @@ static NSString *DMBattCantSleep(void) {   // (nil: nothing stuck; else the row'
     NSString *why = [st[@"why"] isKindOfClass:[NSString class]] ? st[@"why"] : @"";
     double since = [st[@"stuckSince"] doubleValue];
     if ([why isEqualToString:@"Sleep Guard is off"]) return @"Sleep Guard Off";
-    if (since > 0) return [@"Since " stringByAppendingString:[NSDateFormatter localizedStringFromDate:[NSDate dateWithTimeIntervalSince1970:since] dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]];
+    if (since > 0) return [NSString stringWithFormat:MSBDZH(@"Since %@"), [NSDateFormatter localizedStringFromDate:[NSDate dateWithTimeIntervalSince1970:since] dateStyle:NSDateFormatterNoStyle timeStyle:NSDateFormatterShortStyle]];
     return @"";
 }
 // Our battery settings live on Settings > Battery > Battery Health (Battery Health & Charging from 16; macsettings/BatteryHealth.x's Charging
@@ -1937,7 +1940,7 @@ static void DMBattOpenSettings(NSString *group, NSString *why) { DMOpenURL(MSBDB
 @end
 @implementation DMBattHeaderRow
 - (instancetype)initWithLevel:(NSString *)level {
-    self = [super initWithTitle:@"Battery" enabled:NO handler:nil];
+    self = [super initWithTitle:MSBDZH(@"Battery") enabled:NO handler:nil];
     if (!self) return nil;
     self.label.font = [UIFont systemFontOfSize:DMMenuTextPt() weight:UIFontWeightSemibold];
     self.hint = level;
@@ -1951,7 +1954,7 @@ static void DMBattOpenSettings(NSString *group, NSString *why) { DMOpenURL(MSBDB
 @interface DMBattInfoRow : DMRow
 @end
 @implementation DMBattInfoRow
-- (instancetype)initWithText:(NSString *)text { return [super initWithTitle:text enabled:NO handler:nil]; }
+- (instancetype)initWithText:(NSString *)text { return [super initWithTitle:MSBDZH(text) enabled:NO handler:nil]; }
 - (void)refresh { [super refresh]; self.label.textColor = [UIColor secondaryLabelColor]; }
 @end
 // One of our settings with its value at the right ("Charge Limit  80%"): opens Settings' Battery Health page at its group (DMBattOpenSettings). Read
@@ -2122,6 +2125,49 @@ static int DMBattEstSlot(DMBattInfo b, int target, char *buf, size_t n) {
     return MSBDEstSlotLine(&gBattEst, &gBattEstTrack, b.percent, live, target, buf, n);
 }
 
+// Only localize display strings. Keep the raw state, preferences and
+// polling signature independent of the localized menu.
+static NSString *DMBattLocalLine(const char *line) {
+    int n = 0, value = 0, target = 0;
+    long h = 0, m = 0;
+    const char *const patterns[] = {
+        "Charging On Hold at %d%%%n", "Charging to %d%%%n",
+        "Using Battery Until %d%%%n", "Not Charging: Power Adapter Too Weak (%d W)%n",
+        "Less than a minute until %d%%%n",
+    };
+    NSArray<NSString *> *formats = @[@"Charging On Hold at %d%%", @"Charging to %d%%",
+        @"Using Battery Until %d%%", @"Not Charging: Power Adapter Too Weak (%d W)",
+        @"Less than a minute until %d%%"];
+    for (NSUInteger i = 0; i < sizeof patterns / sizeof patterns[0]; ++i) {
+        n = 0;
+        if (sscanf(line, patterns[i], &value, &n) == 1 && n > 0 && !line[n])
+            return [NSString stringWithFormat:MSBDZH(formats[i]), value];
+    }
+    NSString *raw = @(line);
+    if (![raw containsString:@" until "]) return raw;
+    const char *const ht[] = {"%ld hour %ld minute until %d%%%n", "%ld hour %ld minutes until %d%%%n",
+                              "%ld hours %ld minute until %d%%%n", "%ld hours %ld minutes until %d%%%n"};
+    for (NSUInteger i = 0; i < sizeof ht / sizeof ht[0]; ++i) {
+        n = 0;
+        if (sscanf(line, ht[i], &h, &m, &target, &n) == 3 && n > 0 && !line[n]) {
+            NSString *fmt = @"%ld hour(s) %ld minute(s) until %d%%";
+            NSString *zh = MSBDZH(fmt);
+            return [zh isEqualToString:fmt] ? raw : [NSString stringWithFormat:zh, h, m, target];
+        }
+    }
+    const char *const one[] = {"%ld hour until %d%%%n", "%ld hours until %d%%%n",
+                               "%ld minute until %d%%%n", "%ld minutes until %d%%%n"};
+    for (NSUInteger i = 0; i < sizeof one / sizeof one[0]; ++i) {
+        n = 0;
+        if (sscanf(line, one[i], &m, &target, &n) == 2 && n > 0 && !line[n]) {
+            NSString *fmt = i < 2 ? @"%ld hour(s) until %d%%" : @"%ld minute(s) until %d%%";
+            NSString *zh = MSBDZH(fmt);
+            return [zh isEqualToString:fmt] ? raw : [NSString stringWithFormat:zh, m, target];
+        }
+    }
+    return raw;
+}
+
 static NSArray *DMBattMenuItems(NSString **signatureOut) {
     NSMutableArray *items = [NSMutableArray array];
     NSMutableString *sig = [NSMutableString string];
@@ -2145,18 +2191,18 @@ static NSArray *DMBattMenuItems(NSString **signatureOut) {
     // or at the target
     int target = DMBattEstTarget(b, word, whyNow);
     int slot = DMBattEstSlot(b, target, est, sizeof est);
-    if (MSBDEstJobLineStays(slot, word) && MSBDBattMenuLine(word, b.percent, whyNow, why.watts, line, sizeof line)) [items addObject:[[DMBattInfoRow alloc] initWithText:@(line)]];
-    if (MSBDBattMenuLineAfter(word, b.percent, whyNow, why.watts, after, sizeof after)) [items addObject:[[DMBattInfoRow alloc] initWithText:@(after)]];   // ("Charging Can't Be Paused" after its reason)
+    if (MSBDEstJobLineStays(slot, word) && MSBDBattMenuLine(word, b.percent, whyNow, why.watts, line, sizeof line)) [items addObject:[[DMBattInfoRow alloc] initWithText:DMBattLocalLine(line)]];
+    if (MSBDBattMenuLineAfter(word, b.percent, whyNow, why.watts, after, sizeof after)) [items addObject:[[DMBattInfoRow alloc] initWithText:DMBattLocalLine(after)]];   // ("Charging Can't Be Paused" after its reason)
     [sig appendFormat:@"%d%s|%s|", job, line, after];
     if (slot != kMSBDEstSlotNone) {
         DM_FEATURE_MARK("battery-time-until-full");
-        [items insertObject:[[DMBattInfoRow alloc] initWithText:@(est)] atIndex:1];   // ("1 hour 20 minutes until 100%", "45 minutes until 80%", "Not Charging")
+        [items insertObject:[[DMBattInfoRow alloc] initWithText:DMBattLocalLine(est)] atIndex:1];   // ("1 hour 20 minutes until 100%", "45 minutes until 80%", "Not Charging")
     }
     [sig appendFormat:@"e%s|", est];
     if (DMBattLPMHow(NULL, NULL) != kDMBattLPMNone) {
         BOOL lpm = DMBattLowPowerOn();
         [items addObject:[NSNull null]];
-        [items addObject:[[DMBattSwitchRow alloc] initWithTitle:@"Low Power Mode" on:lpm onChange:^(BOOL on) { DMBattSetLowPower(on); }]];
+        [items addObject:[[DMBattSwitchRow alloc] initWithTitle:MSBDZH(@"Low Power Mode") on:lpm onChange:^(BOOL on) { DMBattSetLowPower(on); }]];
         [sig appendFormat:@"l%d|", lpm];
     }
     // our battery settings: Charge Limit and Charge to Full Now where the job is installed, Sleep Guard's state
@@ -2164,9 +2210,9 @@ static NSArray *DMBattMenuItems(NSString **signatureOut) {
 #if MSBD_BATT_CHARGE
     if (job) {
         char value[32]; MSBDBattChargeLimitValue(word, limitPref, value, sizeof value);
-        [items addObject:[[DMBattValueRow alloc] initWithTitle:@"Charge Limit" value:@(value) handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_CHARGING_GROUP, @"battery settings (charge limit)"); })]];
+        [items addObject:[[DMBattValueRow alloc] initWithTitle:MSBDZH(@"Charge Limit") value:MSBDZH(@(value)) handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_CHARGING_GROUP, @"battery settings (charge limit)"); })]];
         BOOL full = MSBDChargeOffersFullNow(word, limitPref);
-        if (full) [items addObject:[[DMRow alloc] initWithTitle:@"Charge to Full Now" enabled:YES handler:DMCloseThen(^{
+        if (full) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Charge to Full Now") enabled:YES handler:DMCloseThen(^{
             notify_post(MSBD_CHARGE_FULL_NOW);   // (the job charges to 100 % until the cable comes out, as Settings' button asks)
             DMLog(@"[battmenu] Charge to Full Now asked from the menu");
         })]];
@@ -2174,12 +2220,12 @@ static NSArray *DMBattMenuItems(NSString **signatureOut) {
     }
 #endif
     BOOL guardOn = DMBattSleepGuardOn();
-    [items addObject:[[DMBattValueRow alloc] initWithTitle:@"Sleep Guard" value:guardOn ? @"On" : @"Off" handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_BATTERY_USE_GROUP, @"battery settings (sleep guard)"); })]];
+    [items addObject:[[DMBattValueRow alloc] initWithTitle:MSBDZH(@"Sleep Guard") value:guardOn ? MSBDZH(@"On") : MSBDZH(@"Off") handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_BATTERY_USE_GROUP, @"battery settings (sleep guard)"); })]];
     NSString *cant = DMBattCantSleep();
-    if (cant) [items addObject:[[DMBattValueRow alloc] initWithTitle:@"iPad Can't Sleep" value:cant handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_BATTERY_USE_GROUP, @"battery settings (can't sleep)"); })]];
+    if (cant) [items addObject:[[DMBattValueRow alloc] initWithTitle:MSBDZH(@"iPad Can't Sleep") value:MSBDZH(cant) handler:DMCloseThen(^{ DMBattOpenSettings(@MSBD_BH_BATTERY_USE_GROUP, @"battery settings (can't sleep)"); })]];
     [sig appendFormat:@"g%d%@|", guardOn, cant ?: @"-"];
     [items addObject:[NSNull null]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Battery Settings…" enabled:YES handler:DMCloseThen(^{ DMBattOpenSettings(nil, @"battery settings"); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Battery Settings…") enabled:YES handler:DMCloseThen(^{ DMBattOpenSettings(nil, @"battery settings"); })]];
     if (signatureOut) *signatureOut = sig;
     return items;
 }
@@ -2834,7 +2880,7 @@ static void DMBattLayoutButton(UIView *fg, CGFloat left, CGFloat k) {
     if (!btn) {
         DMAXButton *bb = [DMAXButton buttonWithType:UIButtonTypeCustom];
         bb.pointerInteractionEnabled = DMButtonPointerEffects();   // (iPadOS's highlight and pull only with its own pointer, StatusBar.x)
-        bb.accessibilityLabel = @"Battery";
+        bb.accessibilityLabel = MSBDZH(@"Battery");
         bb.axValue = ^NSString *{ return DMBattAXValue(); };
         bb.accessibilityHint = @"Opens the battery menu.";
         btn = bb;
@@ -2937,7 +2983,7 @@ static MSBDBattRightSide DMBattCCLayout(UIView *fg, BOOL rtl, CGFloat clockEdge,
         objc_setAssociatedObject(fg, kCCIconKey, icon, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         DMAXButton *cb = [DMAXButton buttonWithType:UIButtonTypeCustom];
         cb.pointerInteractionEnabled = DMButtonPointerEffects();
-        cb.accessibilityLabel = @"Control Center";
+        cb.accessibilityLabel = MSBDZH(@"Control Center");
         cb.accessibilityHint = @"Opens Control Center.";
         btn = cb;
         __weak UIButton *weakBtn = btn;
@@ -3784,14 +3830,14 @@ static NSArray *DMAPMenuItems(uint64_t *sigOut, NSString **logOut) {
             case kMSBDAPRowInfo: [items addObject:[[DMAPInfoRow alloc] initWithText:@(r->text)]]; break;
             case kMSBDAPRowMode: {   // (acts in place: the menu stays open, the tick moves at once)
                 int mode = r->mode;
-                DMRow *row = [[DMRow alloc] initWithTitle:@(r->text) enabled:uid != nil handler:^{ DMAPTapMode(uid, mode); }];
+                DMRow *row = [[DMRow alloc] initWithTitle:MSBDZH(@(r->text)) enabled:uid != nil handler:^{ DMAPTapMode(uid, mode); }];
                 row.checked = r->checked;
                 [items addObject:row];
                 break;
             }
-            case kMSBDAPRowConnect: { [items addObject:[[DMRow alloc] initWithTitle:@(r->text) enabled:head != nil handler:^{ DMAPConnect(head, YES); }]]; break; }   // (in place)
-            case kMSBDAPRowDisconnect: { [items addObject:[[DMRow alloc] initWithTitle:@(r->text) enabled:head != nil handler:DMCloseThen(^{ DMAPConnect(head, NO); })]]; break; }
-            case kMSBDAPRowSettings: { [items addObject:[[DMRow alloc] initWithTitle:@(r->text) enabled:YES handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Bluetooth", @"bluetooth settings (airpods menu)"); })]]; break; }
+            case kMSBDAPRowConnect: { [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@(r->text)) enabled:head != nil handler:^{ DMAPConnect(head, YES); }]]; break; }   // (in place)
+            case kMSBDAPRowDisconnect: { [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@(r->text)) enabled:head != nil handler:DMCloseThen(^{ DMAPConnect(head, NO); })]]; break; }
+            case kMSBDAPRowSettings: { [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@(r->text)) enabled:YES handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Bluetooth", @"bluetooth settings (airpods menu)"); })]]; break; }
             default: [items addObject:[NSNull null]]; break;
         }
     }
@@ -4055,7 +4101,7 @@ static UIButton *DMAPButton(UIView *fg) {
     if (btn) return btn;
     DMAXButton *bb = [DMAXButton buttonWithType:UIButtonTypeCustom];
     bb.pointerInteractionEnabled = DMButtonPointerEffects();   // (iPadOS's highlight and pull only with its own pointer, StatusBar.x)
-    bb.accessibilityLabel = @"Headphones";
+    bb.accessibilityLabel = MSBDZH(@"Headphones");
     bb.axValue = ^NSString *{ return DMAPAXValue(); };
     bb.accessibilityHint = @"Opens the headphones menu.";
     btn = bb;
@@ -4686,7 +4732,16 @@ static void DMLARebuildOpenCard(void);
 @property (nonatomic) BOOL playing;
 @property (nonatomic) double pausedAt;        // when it was first seen paused (MSBDLANowPlayingEnded)
 @property (nonatomic, strong) UIImage *art;
-@property (nonatomic, copy) NSString *artKey;
+@property (nonatomic, strong) NSData *artData;
+@property (nonatomic, copy) NSString *mediaIdentity;
+@property (nonatomic) BOOL coverHasPosition;
+@property (nonatomic) double coverPosition, coverDuration, coverPendingSince;
+@property (nonatomic) int coverPending;
+@property (nonatomic) unsigned coverEpoch;
+@property (nonatomic, strong) NSData *coverPendingData;
+@property (nonatomic, copy) NSString *coverPendingBundle;
+@property (nonatomic) double coverPendingStartPosition;
+@property (nonatomic) BOOL coverPendingAfterAppChange;
 @property (nonatomic) double elapsed, elapsedStamp, rate, duration;   // the position at elapsedStamp (CACurrentMediaTime), its rate, the length
 @end
 @implementation DMLAItem
@@ -4849,7 +4904,22 @@ static unsigned gLANPGen = 0;
 #if DEBUG
 static int gLAFakeNP = 0;   // (tests: la_fake_np_<1|2> -- a made-up track playing / paused; 0 the real one)
 #endif
-static void DMLANowPlayingApply(NSString *bid, NSString *title, NSString *line, BOOL playing, UIImage *art, NSString *artKey, double elapsed, double age, double rate, double duration) {
+static void DMLANowPlayingRead(void);
+static void DMLACoverCancel(DMLAItem *it) {
+    ++it.coverEpoch; it.coverPending=MSBDLAArtStable; it.coverPendingData=nil; it.coverPendingBundle=nil;
+}
+static void DMLACoverObserve(DMLAItem *it,int mode,NSData *data,NSString *bundle,double pos,BOOL appChanged,double now) {
+    ++it.coverEpoch; it.coverPending=mode; it.coverPendingData=data; it.coverPendingSince=now;
+    it.coverPendingBundle=bundle; it.coverPendingStartPosition=pos; it.coverPendingAfterAppChange=appChanged;
+    unsigned token=it.coverEpoch;
+    __weak DMLAItem *weakItem=it;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,(int64_t)((MSBD_LA_ART_CONFIRM_SECONDS+.04)*NSEC_PER_SEC)),dispatch_get_main_queue(),^{
+        DMLAItem *x=weakItem;
+        if (x && gLAItems[@"np"]==x && x.coverEpoch==token && x.coverPending && gLAOn && gLAKindOn[kMSBDLANowPlaying])
+            DMLANowPlayingRead(); // Only a new observation can commit the pending cover.
+    });
+}
+static void DMLANowPlayingApply(NSString *bid, NSString *title, NSString *line, BOOL playing, UIImage *art, NSData *artData, NSString *identity, BOOL validElapsed, double elapsed, double age, double rate, double duration) {
     if (!gLAOn || !gLAKindOn[kMSBDLANowPlaying]) return;
     DMLAItem *it = gLAItems[@"np"];
     double now = CACurrentMediaTime();
@@ -4863,9 +4933,46 @@ static void DMLANowPlayingApply(NSString *bid, NSString *title, NSString *line, 
     if (fresh && !playing) return;   // (a player first seen paused -- left paused before a respring -- gets no pill until it plays)
     if (fresh) { it = [DMLAItem new]; it.kind = kMSBDLANowPlaying; it.uid = @"np"; }
     BOOL wasEnded = it.endedAt > 0, wasPlaying = it.playing;
-    it.bundleID = bid; it.title = title.length ? title : DMLAAppName(bid); it.subtitle = line;
+    BOOL playerChanged = bid.length && it.bundleID.length && ![bid isEqualToString:it.bundleID];
+    BOOL idChanged=identity.length && it.mediaIdentity.length &&
+        [identity characterAtIndex:0]==[it.mediaIdentity characterAtIndex:0] &&
+        ![identity isEqualToString:it.mediaIdentity];
+    double position=validElapsed ? MAX(0.,elapsed)+MAX(0.,age)*(playing ? MAX(0.,rate) : 0.) : NAN;
+    BOOL restart=MSBDLAArtTrackRestart(playerChanged,idChanged,it.coverDuration,duration,
+        it.coverHasPosition ? it.coverPosition : NAN,position);
+    BOOL sameBytes=artData.length && [artData isEqualToData:it.artData] && it.art;
+    NSString *player=bid.length ? bid : it.bundleID;
+    BOOL samePendingPlayer=(!player && !it.coverPendingBundle) || [player isEqualToString:it.coverPendingBundle];
+    if (sameBytes) {
+        if (it.coverPending) DMLACoverCancel(it);
+    } else if (art) {
+        BOOL repeated=it.coverPending==MSBDLAArtNewPicture && samePendingPlayer && artData.length &&
+            [artData isEqualToData:it.coverPendingData];
+        if (!it.art || restart || it.coverPending==MSBDLAArtConfirmEmpty ||
+                MSBDLAArtConfirm(repeated,now-it.coverPendingSince)) {
+            it.art=art; it.artData=artData; DMLACoverCancel(it);
+        } else if (!repeated) {
+            DMLACoverObserve(it,MSBDLAArtNewPicture,artData,player,position,NO,now);
+        }
+    } else if (restart && it.art && !(it.coverPending==MSBDLAArtConfirmEmpty && samePendingPlayer)) {
+        DMLACoverObserve(it,MSBDLAArtConfirmEmpty,nil,player,position,playerChanged,now);
+    } else if (it.coverPending==MSBDLAArtConfirmEmpty) {
+        double since=now-it.coverPendingSince, began=it.coverPendingStartPosition;
+        BOOL advanced=isfinite(position) && isfinite(began) && position>=began+.35 && position<=began+since+2.;
+        BOOL confirmedSource=it.coverPendingAfterAppChange && bid.length && samePendingPlayer;
+        if (!samePendingPlayer || (isfinite(position) && isfinite(began) && position>began+since+2.)) DMLACoverCancel(it);
+        else if (MSBDLAArtConfirm(advanced || confirmedSource,since)) {
+            it.art=nil; it.artData=nil; DMLACoverCancel(it);
+        }
+    } else if (it.coverPending) DMLACoverCancel(it);
+    if (identity.length || playerChanged) it.mediaIdentity=identity;
+    if (isfinite(position)) { it.coverHasPosition=YES; it.coverPosition=position; }
+    else if (playerChanged) it.coverHasPosition=NO;
+    if (isfinite(duration) && duration>0.) it.coverDuration=duration;
+    else if (playerChanged) it.coverDuration=0.;
+    it.bundleID = bid.length ? bid : it.bundleID;
+    it.title = title.length ? title : DMLAAppName(it.bundleID); it.subtitle = line;
     it.playing = playing;
-    if (artKey) { if (art) it.art = art; else if (![artKey isEqual:it.artKey]) it.art = nil; it.artKey = artKey; } else { it.art = nil; it.artKey = nil; }   // (a new picture that could not be read: none)
     it.elapsed = elapsed; it.elapsedStamp = now - (age > 0 ? age : 0); it.rate = playing ? rate : 0.0; it.duration = duration;
     if (ended > 0) {   // (paused: ended from the pause on, unless it plays again)
         if (!wasEnded) {
@@ -4888,13 +4995,13 @@ static void DMLANowPlayingRead(void) {
         if (!fake) fake = [[[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(96, 96)] imageWithActions:^(UIGraphicsImageRendererContext *c) {
             [[UIColor systemIndigoColor] setFill]; UIRectFill(CGRectMake(0, 0, 96, 96)); [[UIColor systemPinkColor] setFill]; UIRectFill(CGRectMake(0, 48, 96, 48));
         }];
-        DMLANowPlayingApply(@"com.apple.Music", @"Test Track With A Long Title", @"Test Artist", gLAFakeNP == 1, fake, @"fake", 42.0, 0, 1.0, 215.0);
+        DMLANowPlayingApply(@"com.apple.Music", @"Test Track With A Long Title", @"Test Artist", gLAFakeNP == 1, fake, nil, @"dfake", YES, 42.0, 0, 1.0, 215.0);
         return;
     }
 #endif
     if (!gLAMR.ok) return;
     unsigned gen = ++gLANPGen;
-    NSString *haveKey = gLAItems[@"np"].artKey;
+    NSData *haveArtData = gLAItems[@"np"].artData;
     dispatch_async(DMLAQueue(), ^{ gLAMR.playing(DMLAQueue(), ^(Boolean playing) {
         gLAMR.info(DMLAQueue(), ^(CFDictionaryRef infoRef) {
             NSDictionary *info = [(__bridge NSDictionary *)infoRef copy] ?: @{};
@@ -4902,19 +5009,30 @@ static void DMLANowPlayingRead(void) {
             double (^num)(NSString *) = ^double(NSString *k) { id v = info[k]; return [v isKindOfClass:[NSNumber class]] ? [v doubleValue] : 0.0; };
             NSString *title = str(@"kMRMediaRemoteNowPlayingInfoTitle"), *artist = str(@"kMRMediaRemoteNowPlayingInfoArtist"), *album = str(@"kMRMediaRemoteNowPlayingInfoAlbum");
             double duration = num(@"kMRMediaRemoteNowPlayingInfoDuration"), elapsed = num(@"kMRMediaRemoteNowPlayingInfoElapsedTime");
+            BOOL validElapsed=[info[@"kMRMediaRemoteNowPlayingInfoElapsedTime"] isKindOfClass:NSNumber.class] &&
+                                isfinite(elapsed) && elapsed>=0.;
             double rate = info[@"kMRMediaRemoteNowPlayingInfoPlaybackRate"] ? num(@"kMRMediaRemoteNowPlayingInfoPlaybackRate") : 1.0;
             id stamp = info[@"kMRMediaRemoteNowPlayingInfoTimestamp"];
             double age = [stamp isKindOfClass:[NSDate class]] ? -[(NSDate *)stamp timeIntervalSinceNow] : 0.0;
             NSData *data = [info[@"kMRMediaRemoteNowPlayingInfoArtworkData"] isKindOfClass:[NSData class]] ? info[@"kMRMediaRemoteNowPlayingInfoArtworkData"] : nil;
-            id ident = info[@"kMRMediaRemoteNowPlayingInfoArtworkIdentifier"];
-            NSString *key = data ? ([ident isKindOfClass:[NSString class]] ? ident : [NSString stringWithFormat:@"%lu.%lu", (unsigned long)data.length, (unsigned long)data.hash]) : nil;
+            id contentID = info[@"kMRMediaRemoteNowPlayingInfoContentItemIdentifier"];
+            id persistentID = info[@"kMRMediaRemoteNowPlayingInfoPersistentID"];
+            NSString *identity = nil;
+            if ([contentID isKindOfClass:NSString.class] && [contentID length])
+                identity = [@"c" stringByAppendingString:contentID];
+            else if ([persistentID isKindOfClass:NSNumber.class] && [persistentID unsignedLongLongValue])
+                identity = [@"p" stringByAppendingString:[persistentID stringValue]];
             UIImage *art = nil;
-            if (data && ![key isEqual:haveKey]) { UIImage *full = [UIImage imageWithData:data]; art = [full imageByPreparingThumbnailOfSize:CGSizeMake(128, 128)] ?: full; }   // (another picture: decoded here)
+            // The source can resend the same bytes with a different artwork ID on each lyric.
+            if (data.length && ![data isEqualToData:haveArtData]) {
+                UIImage *full = [UIImage imageWithData:data];
+                art = [full imageByPreparingThumbnailOfSize:CGSizeMake(128,128)] ?: full;
+            }
             NSString *line = artist.length ? artist : album;
             void (^show)(NSString *) = ^(NSString *bid) {
                 dispatch_async(dispatch_get_main_queue(), ^{
                     if (gen != gLANPGen) return;
-                    DMLANowPlayingApply(bid, title, line, playing, art, key, elapsed, age, rate, duration);
+                    DMLANowPlayingApply(bid, title, line, playing, art, data, identity, validElapsed, elapsed, age, rate, duration);
                 });
             };
             if (!gLAMR.app) { show(nil); return; }
@@ -5064,7 +5182,7 @@ static void DMLATimersApply(NSArray *timers) {
         it.current = hasCurrent ? ((BOOL (*)(id, SEL))objc_msgSend)(t, sel_registerName("isCurrentTimer")) : timers.count == 1;
         it.timerObj = t;
         id title = hasTitle ? ((id (*)(id, SEL))objc_msgSend)(t, sel_registerName("displayTitle")) : nil;
-        it.title = [title isKindOfClass:[NSString class]] && [title length] ? title : @"Timer";
+        it.title = [title isKindOfClass:[NSString class]] && [title length] ? title : MSBDZH(@"Timer");
         if (state == kMSBDLATimerRinging) { if (it.endedAt <= 0) DMLAEnd(it, @"it rang"); }
         else if (it.endedAt > 0) it.endedAt = 0;   // (restarted: live again)
         if (fresh) { DMLAUpsert(it, state == kMSBDLATimerRunning ? @"running" : @"paused"); continue; }
@@ -5438,7 +5556,9 @@ static CGFloat DMLAConfigurePill(DMLAPill *p, DMLAItem *it, int plus, CGFloat H,
     if (it.kind == kMSBDLANowPlaying) {
         CGFloat art = H - round(6.0 * k), bw = [DMLABars widthForScale:k], bh = round(9.0 * k);
         p.glyph.hidden = NO; p.label.hidden = YES; p.bars.hidden = NO;
-        p.glyph.image = it.art ?: DMLAGlyph(@"music.note", round(9.0 * k));
+        // Keep an already displayed cover (the same UIImage) during metadata refreshes.
+        if (it.art) { if (p.glyph.image != it.art) p.glyph.image=it.art; }
+        else p.glyph.image=DMLAGlyph(@"music.note",round(9.0*k));
         p.glyph.contentMode = it.art ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;
         p.glyph.clipsToBounds = YES; p.glyph.layer.cornerRadius = round(3.0 * k);
         p.glyph.backgroundColor = it.art ? nil : [UIColor colorWithWhite:0.25 alpha:1.0];
@@ -5477,7 +5597,7 @@ static NSString *DMLAAXLabel(DMLAItem *it) {
         case kMSBDLACall: return @"Call";
         case kMSBDLATimer: return @"Timer";
         case kMSBDLANowPlaying: return @"Now Playing";
-        default: return it.title.length ? it.title : @"Live Activity";
+        default: return it.title.length ? it.title : MSBDZH(@"Live Activity");
     }
 }
 static DMLAPill *DMLAMakePill(UIView *fg) {
@@ -5525,7 +5645,7 @@ static CGFloat DMLALayoutPills(UIView *fg, CGFloat left, CGFloat midY, CGFloat k
         [use addObject:p];
     }
     DMLAPill *plusPill = byUid[@"+"];
-    if (!plusPill) { plusPill = DMLAMakePill(fg); plusPill.uid = @"+"; plusPill.accessibilityLabel = @"More Live Activities"; [pills addObject:plusPill]; plusPill.hidden = YES; }
+    if (!plusPill) { plusPill = DMLAMakePill(fg); plusPill.uid = @"+"; plusPill.accessibilityLabel = MSBDZH(@"More Live Activities"); [pills addObject:plusPill]; plusPill.hidden = YES; }
     double plusW = DMLAConfigurePill(plusPill, nil, n > 9 ? 99 : 9, H, k);   // (its width for the count's digits)
     CGFloat gap = round(6.0 * k), end = left - round(10.0 * k);
     int plus = 0, shown = MSBDLAFit(widths, n, MSBDLARoom(end, fg.bounds.size.width, round(12.0 * k)), gap, plusW, &plus);
@@ -5626,7 +5746,9 @@ static BOOL DMLAPillsEdge(UIView *fg, UIWindow *w, BOOL rtl, CGFloat *edge) {
 static NSString *DMLAItemSignature(DMLAItem *it) {
     BOOL ended = it.endedAt > 0;
     switch (it.kind) {
-        case kMSBDLANowPlaying: return [NSString stringWithFormat:@"np|%@|%@|%@|%@", it.title, it.subtitle, it.artKey, it.bundleID];
+        // Keep the Now Playing view across every metadata update. The title
+        // control resolves the current player when tapped, not when built.
+        case kMSBDLANowPlaying: return @"np";
         case kMSBDLATimer: return [NSString stringWithFormat:@"timer|%d|%d|%d|%@", it.timerState, ended, DMLATimerHasButtons(it), it.title];
         case kMSBDLACall: return [NSString stringWithFormat:@"call|%d|%d|%d|%d|%@", ended, it.connected, it.held, it.muted, it.title];
         default: return [NSString stringWithFormat:@"app|%d|%@|%@", ended, it.title, it.bundleID];
@@ -5672,9 +5794,12 @@ static UIButton *DMLAPlainButton(NSString *symbol, CGFloat pt, NSString *ax, voi
 static UIControl *DMLATitleControl(DMLAItem *it, NSString *ax) {
     UIControl *c = [UIControl new];
     c.isAccessibilityElement = YES; c.accessibilityTraits = UIAccessibilityTraitButton;
-    c.accessibilityLabel = ax; c.accessibilityHint = @"Opens the app.";
-    NSString *bid = it.bundleID, *uid = it.uid; BOOL fake = it.fake;
+    c.accessibilityLabel = ax; c.accessibilityHint = MSBDZH(@"Opens the app.");
+    NSString *builtBid=it.bundleID, *uid=it.uid; BOOL builtFake=it.fake, music=it.kind==kMSBDLANowPlaying;
     [c addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) {
+        DMLAItem *current=music ? gLAItems[uid] : nil;
+        NSString *bid=music ? current.bundleID : builtBid;
+        BOOL fake=music ? current.fake : builtFake;
         DMLog([NSString stringWithFormat:@"[liveact] card title: opening the app of %@", DMLAShort(uid)]);
         DMCloseOverlay();
         if (fake || !bid.length) return;
@@ -5703,7 +5828,7 @@ static UILabel *DMLALabel(CGFloat pt, UIFontWeight w, UIColor *color, BOOL mono)
     _track.backgroundColor = [UIColor tertiaryLabelColor]; _fill.backgroundColor = [UIColor labelColor];
     _knob.backgroundColor = [UIColor labelColor];
     for (UIView *v in @[_track, _fill, _knob]) { v.userInteractionEnabled = NO; [self addSubview:v]; }
-    self.isAccessibilityElement = YES; self.accessibilityLabel = @"Track Position"; self.accessibilityTraits = UIAccessibilityTraitAdjustable;
+    self.isAccessibilityElement = YES; self.accessibilityLabel = MSBDZH(@"Track Position"); self.accessibilityTraits = UIAccessibilityTraitAdjustable;
     return self;
 }
 - (void)layoutSubviews {
@@ -5734,6 +5859,8 @@ static UILabel *DMLALabel(CGFloat pt, UIFontWeight w, UIColor *color, BOOL mono)
 
 @interface DMLANowSection : DMLASection
 @property (nonatomic, strong) UIImageView *art;
+@property (nonatomic, strong) UIImage *fallbackArt, *shownArt;
+@property (nonatomic, strong) UIControl *head;
 @property (nonatomic, strong) UILabel *title, *line, *from, *to;
 @property (nonatomic, strong) DMLAScrubber *scrub;
 @property (nonatomic, strong) UIButton *play;
@@ -5742,6 +5869,20 @@ static UILabel *DMLALabel(CGFloat pt, UIFontWeight w, UIColor *color, BOOL mono)
 - (void)dm_refresh {
     DMLAItem *it = gLAItems[self.uid];
     if (!it) return;
+    NSString *title=it.title ?: MSBDZH(@"Not Playing"), *line=it.subtitle ?: @"";
+    if (![self.title.text isEqualToString:title] || ![self.line.text isEqualToString:line]) {
+        self.title.text=title;
+        self.line.text=line;
+        self.head.accessibilityLabel=line.length ? [NSString stringWithFormat:@"%@, %@",title,line] : title;
+    }
+    if (self.shownArt != it.art || !self.art.image) {
+        self.shownArt=it.art;
+        [UIView performWithoutAnimation:^{
+            self.art.image=it.art ?: self.fallbackArt;
+            self.art.contentMode=it.art ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;
+            self.art.backgroundColor=it.art ? nil : [UIColor tertiarySystemFillColor];
+        }];
+    }
     double pos = MSBDLAElapsedNow(it.elapsed, CACurrentMediaTime() - it.elapsedStamp, it.playing ? it.rate : 0.0, it.duration);
     if (!self.scrub.dragging) { self.scrub.duration = it.duration; self.scrub.position = pos; [self.scrub setNeedsLayout]; }
     double shown = self.scrub.dragging ? self.scrub.position : pos;
@@ -5750,7 +5891,7 @@ static UILabel *DMLALabel(CGFloat pt, UIFontWeight w, UIColor *color, BOOL mono)
     self.from.text = it.duration > 0 ? @(a) : @"";
     self.to.text = it.duration > 0 ? [@"-" stringByAppendingString:@(b)] : @"";
     [self.play setImage:DMLAGlyph(it.playing ? @"pause.fill" : @"play.fill", LZ(24.0)) forState:UIControlStateNormal];
-    self.play.accessibilityLabel = it.playing ? @"Pause" : @"Play";
+    self.play.accessibilityLabel = it.playing ? MSBDZH(@"Pause") : MSBDZH(@"Play");
     self.alpha = 1.0;
 }
 @end
@@ -5760,16 +5901,16 @@ static DMLASection *DMLANowSectionFor(DMLAItem *it, CGFloat W) {
     CGFloat pad = LZ(14.0), art = LZ(52.0), y = pad;
     UIControl *head = DMLATitleControl(it, [NSString stringWithFormat:@"%@, %@", it.title ?: @"Now Playing", it.subtitle ?: @""]);
     head.frame = CGRectMake(pad, y, W - 2 * pad, art);
+    s.head=head;
     [s addSubview:head];
     s.art = [[UIImageView alloc] initWithFrame:CGRectMake(0, 0, art, art)];
     s.art.layer.cornerRadius = LZ(8.0); s.art.layer.cornerCurve = kCACornerCurveContinuous; s.art.clipsToBounds = YES;
-    s.art.image = it.art ?: DMLAGlyph(@"music.note", LZ(22.0)); s.art.tintColor = [UIColor secondaryLabelColor];
-    s.art.contentMode = it.art ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;
-    s.art.backgroundColor = it.art ? nil : [UIColor tertiarySystemFillColor];
+    s.fallbackArt=DMLAGlyph(@"music.note",LZ(22.0));
+    s.art.tintColor=[UIColor secondaryLabelColor];
     [head addSubview:s.art];
     CGFloat tx = art + LZ(12.0), tw = W - 2 * pad - tx;
-    s.title = DMLALabel(LZ(14.0), UIFontWeightSemibold, [UIColor labelColor], NO); s.title.frame = CGRectMake(tx, LZ(7.0), tw, LZ(19.0)); s.title.text = it.title ?: @"Not Playing";
-    s.line = DMLALabel(LZ(13.0), UIFontWeightRegular, [UIColor secondaryLabelColor], NO); s.line.frame = CGRectMake(tx, LZ(27.0), tw, LZ(18.0)); s.line.text = it.subtitle;
+    s.title = DMLALabel(LZ(14.0), UIFontWeightSemibold, [UIColor labelColor], NO); s.title.frame = CGRectMake(tx, LZ(7.0), tw, LZ(19.0));
+    s.line = DMLALabel(LZ(13.0), UIFontWeightRegular, [UIColor secondaryLabelColor], NO); s.line.frame = CGRectMake(tx, LZ(27.0), tw, LZ(18.0));
     [head addSubview:s.title]; [head addSubview:s.line];
     y += art + LZ(10.0);
     s.scrub = [DMLAScrubber new];
@@ -5818,7 +5959,7 @@ static DMLASection *DMLANowSectionFor(DMLAItem *it, CGFloat W) {
     if (self.toggle) {
         BOOL running = it.timerState == kMSBDLATimerRunning;
         [self.toggle setImage:DMLAGlyph(running ? @"pause.fill" : @"play.fill", round(self.toggle.bounds.size.width * 0.42)) forState:UIControlStateNormal];
-        self.toggle.accessibilityLabel = running ? @"Pause" : @"Resume";
+        self.toggle.accessibilityLabel = running ? MSBDZH(@"Pause") : MSBDZH(@"Resume");
     }
 }
 @end
@@ -5834,7 +5975,7 @@ static DMLASection *DMLATimerSectionFor(DMLAItem *it, CGFloat W) {
     UIImageView *g = [[UIImageView alloc] initWithImage:DMLAGlyph(@"timer", LZ(13.0))];
     g.tintColor = [UIColor systemOrangeColor]; g.frame = CGRectMake(0, LZ(1), LZ(16), LZ(16)); g.contentMode = UIViewContentModeCenter;
     UILabel *name = DMLALabel(LZ(13.0), UIFontWeightSemibold, [UIColor secondaryLabelColor], NO);
-    name.frame = CGRectMake(LZ(21), 0, head.bounds.size.width - LZ(21), LZ(18)); name.text = ended ? [NSString stringWithFormat:@"%@ ended", it.title ?: @"Timer"] : it.title;
+    name.frame = CGRectMake(LZ(21), 0, head.bounds.size.width - LZ(21), LZ(18)); name.text = ended ? [NSString stringWithFormat:MSBDZH(@"%@ ended"), it.title ?: MSBDZH(@"Timer")] : it.title;
     s.countLabel = DMLALabel(LZ(30.0), UIFontWeightMedium, ended ? [UIColor tertiaryLabelColor] : [UIColor systemOrangeColor], YES);
     s.countLabel.frame = CGRectMake(0, LZ(20), head.bounds.size.width, LZ(38));
     for (UIView *v in @[g, name, s.countLabel]) [head addSubview:v];
@@ -5916,7 +6057,7 @@ static DMLASection *DMLAAppSectionFor(DMLAItem *it, CGFloat W) {
     iv.alpha = ended ? 0.5 : 1.0;
     UILabel *name = DMLALabel(LZ(14.0), UIFontWeightSemibold, [UIColor labelColor], NO); name.frame = CGRectMake(icon + LZ(10), 0, head.bounds.size.width - icon - LZ(10), LZ(19)); name.text = it.title;
     UILabel *what = DMLALabel(LZ(12.0), UIFontWeightRegular, [UIColor secondaryLabelColor], NO); what.frame = CGRectMake(icon + LZ(10), LZ(19), head.bounds.size.width - icon - LZ(10), LZ(17));
-    what.text = ended ? @"Ended" : @"Live Activity";
+    what.text = ended ? MSBDZH(@"Ended") : MSBDZH(@"Live Activity");
     for (UIView *v in @[iv, name, what]) [head addSubview:v];
     y += icon;
     CGFloat hostedH = 0;
@@ -5977,7 +6118,7 @@ static UIView *DMLAMakeCard(NSArray<NSString *> *uids, CGFloat maxH, NSString **
         [scroll addSubview:s];
         y += s.frame.size.height;
     }
-    host.accessibilityLabel = uids.count > 1 ? @"Live Activities" : @"Live Activity";
+    host.accessibilityLabel = uids.count > 1 ? MSBDZH(@"Live Activities") : MSBDZH(@"Live Activity");
     host.accessibilityContainerType = UIAccessibilityContainerTypeSemanticGroup;
     if ([UIApplication sharedApplication].userInterfaceLayoutDirection == UIUserInterfaceLayoutDirectionRightToLeft) DMForceLeftToRight(host, 0);   // (our menus' rule)
     return host;
@@ -6515,7 +6656,7 @@ static BOOL DMLATrigger(NSString *cmd) {
     if ([cmd hasPrefix:@"la_fake_timer_"]) {
         double secs = MAX(1.0, [[cmd substringFromIndex:14] doubleValue]);
         DMLAItem *it = [DMLAItem new]; it.kind = kMSBDLATimer; it.uid = [NSString stringWithFormat:@"fake:timer%.0f", secs]; it.fake = YES; it.current = YES;
-        it.timerState = kMSBDLATimerRunning; it.fireAt = CACurrentMediaTime() + secs; it.rank = secs; it.title = @"Timer"; it.bundleID = @"com.apple.mobiletimer";
+        it.timerState = kMSBDLATimerRunning; it.fireAt = CACurrentMediaTime() + secs; it.rank = secs; it.title = MSBDZH(@"Timer"); it.bundleID = @"com.apple.mobiletimer";
         DMLAUpsert(it, @"test"); return YES;
     }
     if ([cmd hasPrefix:@"la_fake_np_"]) { gLAFakeNP = [[cmd substringFromIndex:11] intValue]; if (!gLAFakeNP) [gLAItems removeObjectForKey:@"np"]; DMLANowPlayingRead(); DMLAChanged(@"fake Now Playing"); return YES; }
@@ -6627,7 +6768,7 @@ static NSString *DMStorageString(void) {
         if (fabs(log(marketed[i] / total)) < fabs(log(best / total))) best = marketed[i];
     NSString *cap = best >= 1000 ? [NSString stringWithFormat:@"%.0f TB", best / 1000.0]
                                  : [NSString stringWithFormat:@"%.0f GB", best];
-    return avail > 0 ? [NSString stringWithFormat:@"%@ (%.0f GB available)", cap, avail] : cap;
+    return avail > 0 ? [NSString stringWithFormat:MSBDZH(@"%@ (%.0f GB available)"), cap, avail] : cap;
 }
 
 // The screen's size in inches as Settings > General > About names it ("11", "10.9"), from its pixels (264 ppi; 326 on an iPad mini), or nil.
@@ -6643,16 +6784,16 @@ static NSString *DMScreenInches(NSString *name) {
 __attribute__((unused)) static NSString *DMDisplayString(void) {
     CGSize px = [UIScreen mainScreen].nativeBounds.size;
     NSString *size = DMScreenInches(DMMG(@"marketing-name"));
-    return size ? [NSString stringWithFormat:@"%@-inch (%.0f × %.0f)", size, MAX(px.width, px.height), MIN(px.width, px.height)] : nil;
+    return size ? [NSString stringWithFormat:MSBDZH(@"%@-inch (%.0f × %.0f)"), size, MAX(px.width, px.height), MIN(px.width, px.height)] : nil;
 }
 static NSString *DMUptimeString(void) {
     struct timeval boot; size_t len = sizeof(boot);
     if (sysctlbyname("kern.boottime", &boot, &len, NULL, 0) != 0) return nil;
     long secs = (long)(time(NULL) - boot.tv_sec);
     long d = secs / 86400, h = (secs % 86400) / 3600, m = (secs % 3600) / 60;
-    if (d > 0) return [NSString stringWithFormat:@"%ld day%@, %ld hour%@", d, d == 1 ? @"" : @"s", h, h == 1 ? @"" : @"s"];
-    if (h > 0) return [NSString stringWithFormat:@"%ld hour%@, %ld min", h, h == 1 ? @"" : @"s", m];
-    return [NSString stringWithFormat:@"%ld min", m];
+    if (d > 0) return [NSString stringWithFormat:@"%ld 天 %ld 小时", d, h];
+    if (h > 0) return [NSString stringWithFormat:@"%ld 小时 %ld 分钟", h, m];
+    return [NSString stringWithFormat:@"%ld 分钟", m];
 }
 
 // The jailbreak this iPad runs, from the marker it leaves in its root (JailbreakInfo.h, 1.4.3 S-4): About This iPad > Jailbreak and the Shut Down
@@ -6717,7 +6858,7 @@ static DMAboutLinks *gAboutLinks;
 // The fine print under the first section when the chip can run virtual machines (smaller than a footer, links to the official pages).
 static NSAttributedString *DMAboutVirtualizationNote(void) {
     if (!DMHypervisorFrameworkPresent() || !DMHypervisorCapable()) return nil;
-    NSString *text = @"This iPad can run virtual machines with UTM, and macOS itself with VirtualMac.";
+    NSString *text = MSBDZH(@"This iPad can run virtual machines with UTM, and macOS itself with VirtualMac.");
     NSMutableParagraphStyle *ps = [NSMutableParagraphStyle new]; ps.alignment = NSTextAlignmentCenter;   // (centered, like the two lines above it)
     NSMutableAttributedString *a = [[NSMutableAttributedString alloc] initWithString:text attributes:@{
         NSFontAttributeName: [UIFont systemFontOfSize:11.0], NSForegroundColorAttributeName: [UIColor secondaryLabelColor], NSParagraphStyleAttributeName: ps}];
@@ -6731,7 +6872,7 @@ static NSArray *DMAboutHardwareRows(void) {
     NSString *product = DMMG(@"ProductVersion"), *build = DMMG(@"BuildVersion");
     NSMutableArray *rows = [NSMutableArray array];
     struct { NSString *label; NSString *value; } items[] = {
-        {@"Chip",          [NSString stringWithFormat:@"%@ (%d-core CPU)", DMChipName(), (int)[[NSProcessInfo processInfo] processorCount]]},
+        {@"Chip",          [NSString stringWithFormat:MSBDZH(@"%@ (%d-core CPU)"), DMChipName(), (int)[[NSProcessInfo processInfo] processorCount]]},
         {@"Memory",        DMMemoryString()},
         {@"Storage",       DMStorageString()},
         {@"Serial number", MSBDShotSerial(DMMG(@"SerialNumber"))},
@@ -6742,8 +6883,8 @@ static NSArray *DMAboutHardwareRows(void) {
     // Requirement (2026-09-24): at the bottom of the first section, whether the Hypervisor framework is there and whether this chip can run virtual machines.
     BOOL framework = DMHypervisorFrameworkPresent();
     // Requirement (later the same day): these two lines are centered like the device name header (a third element "center" marks such a row).
-    [rows addObject:@[@"Hypervisor framework", framework ? @"Yes" : @"No", @"center"]];
-    if (framework) [rows addObject:@[@"Virtualization capability", DMHypervisorCapable() ? [@"Yes - " stringByAppendingString:DMChipName()] : @"No - Chip not capable", @"center"]];
+    [rows addObject:@[@"Hypervisor framework", framework ? MSBDZH(@"Yes") : MSBDZH(@"No"), @"center"]];
+    if (framework) [rows addObject:@[@"Virtualization capability", DMHypervisorCapable() ? [MSBDZH(@"Yes - ") stringByAppendingString:DMChipName()] : MSBDZH(@"No - Chip not capable"), @"center"]];
     return rows;
 }
 
@@ -6756,10 +6897,10 @@ static NSArray *DMAboutJailbreakRows(void) {
     NSMutableArray *rows = [NSMutableArray array];
     struct { NSString *label; NSString *value; } items[] = {
         {@"Jailbreak",       DMJailbreakTitle()},
-        {@"Type",            @"Rootless"},
+        {@"Type",            MSBDZH(@"Rootless")},
         {@"Injection",       ellekit ? [@"ElleKit " stringByAppendingString:ellekit] : @"ElleKit"},
         {@"Package manager", sileo ? [@"Sileo " stringByAppendingString:sileo] : nil},
-        {@"Tweaks",          tweaks ? [NSString stringWithFormat:@"%lu installed", (unsigned long)tweaks] : nil},
+        {@"Tweaks",          tweaks ? [NSString stringWithFormat:MSBDZH(@"%lu installed"), (unsigned long)tweaks] : nil},
         {@"Kernel",          [NSString stringWithFormat:@"Darwin %s", u.release]},
         {@"Uptime",          DMUptimeString()},
     };
@@ -6821,7 +6962,7 @@ static void DMShowInfoPanel(UIView *host, UIView *icon, NSString *title, NSStrin
             if (pair.count > 2 && [pair[2] isEqual:@"center"]) {   // one centered line: the label (like the table's labels), then the value
                 if (!centeredBefore) y += 4.0;
                 centeredBefore = YES;
-                NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:pair[0] attributes:@{
+                NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:MSBDZH(pair[0]) attributes:@{
                     NSFontAttributeName: [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold], NSForegroundColorAttributeName: [UIColor secondaryLabelColor]}];
                 [line appendAttributedString:[[NSAttributedString alloc] initWithString:[@"  " stringByAppendingString:pair[1]] attributes:@{
                     NSFontAttributeName: [UIFont systemFontOfSize:13.0], NSForegroundColorAttributeName: [UIColor labelColor]}]];
@@ -6836,7 +6977,7 @@ static void DMShowInfoPanel(UIView *host, UIView *icon, NSString *title, NSStrin
                 continue;
             }
             UILabel *l = [UILabel new];
-            l.text = pair[0];
+            l.text = MSBDZH(pair[0]);
             l.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
             l.textColor = [UIColor secondaryLabelColor];
             l.textAlignment = NSTextAlignmentRight;
@@ -6920,12 +7061,12 @@ static void DMShowInfoPanel(UIView *host, UIView *icon, NSString *title, NSStrin
         UIView *vLine = [[UIView alloc] initWithFrame:CGRectMake(kAboutW / 2.0, bodyH, 0.5, kAboutFooterH)];
         vLine.backgroundColor = [UIColor separatorColor];
         [box.contentView addSubview:vLine];
-        [box.contentView addSubview:DMDialogButton(@"Done", NO, [UIColor systemBlueColor],
+        [box.contentView addSubview:DMDialogButton(MSBDZH(@"Done"), NO, [UIColor systemBlueColor],
             CGRectMake(0, bodyH, kAboutW / 2.0, kAboutFooterH), ^{ DMCloseOverlay(); })];
         [box.contentView addSubview:DMDialogButton(secondTitle, YES, [UIColor systemBlueColor],
             CGRectMake(kAboutW / 2.0, bodyH, kAboutW / 2.0, kAboutFooterH), ^{ DMCloseThen(secondAction)(); })];
     } else {
-        [box.contentView addSubview:DMDialogButton(@"Done", YES, [UIColor systemBlueColor],
+        [box.contentView addSubview:DMDialogButton(MSBDZH(@"Done"), YES, [UIColor systemBlueColor],
             CGRectMake(0, bodyH, kAboutW, kAboutFooterH), ^{ DMCloseOverlay(); })];
     }
 
@@ -6961,6 +7102,12 @@ static void DMAboutNames(NSString **title, NSString **subtitle) {
     }
     NSString *inches = [marketing containsString:@"-inch"] ? nil : DMScreenInches(marketing);
     if (inches) s = s.length ? [NSString stringWithFormat:@"%@-inch, %@", inches, s] : [inches stringByAppendingString:@"-inch"];
+    if (s.length) {
+        s = [s stringByReplacingOccurrencesOfString:@"([0-9]+)(?:st|nd|rd|th) generation" withString:@"第 $1 代"
+                                            options:NSRegularExpressionSearch range:NSMakeRange(0, s.length)];
+        s = [s stringByReplacingOccurrencesOfString:@"-inch" withString:@" 英寸"];
+        s = [s stringByReplacingOccurrencesOfString:@", " withString:@"，"];
+    }
     *title = t; *subtitle = s;
 }
 // Whether one of MobileGestalt's colour answers ("#e1e4e3", "white", "black") is a light colour: 1 light, 0 dark, -1 not one we can read.
@@ -7140,13 +7287,13 @@ static DMAboutParts *DMAboutBuildModern(CGSize room, UIUserInterfaceStyle styleN
         if (gi++ > 0) y += M->groupGap;
         for (NSArray *pair in g) {
             if (pair.count > 2 && [pair[2] isEqual:@"center"]) {
-                NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:pair[0] attributes:@{NSFontAttributeName: rowF, NSForegroundColorAttributeName: DMAboutCol(label)}];
+                NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:MSBDZH(pair[0]) attributes:@{NSFontAttributeName: rowF, NSForegroundColorAttributeName: DMAboutCol(label)}];
                 [line appendAttributedString:[[NSAttributedString alloc] initWithString:[@"  " stringByAppendingString:pair[1]] attributes:@{NSFontAttributeName: rowF, NSForegroundColorAttributeName: DMAboutCol(value)}]];
                 UILabel *c = DMAboutLabelAt(nil, rowF, nil, NSTextAlignmentCenter, M->sideMargin, W - 2 * M->sideMargin, y);
                 c.attributedText = line; c.adjustsFontSizeToFitWidth = YES; c.minimumScaleFactor = 0.75;
                 [scroll addSubview:c];
             } else {
-                UILabel *l = DMAboutLabelAt(pair[0], rowF, DMAboutCol(label), NSTextAlignmentRight, M->sideMargin, M->labelRight - M->sideMargin, y);
+                UILabel *l = DMAboutLabelAt(MSBDZH(pair[0]), rowF, DMAboutCol(label), NSTextAlignmentRight, M->sideMargin, M->labelRight - M->sideMargin, y);
                 UILabel *v = DMAboutLabelAt(pair[1], rowF, DMAboutCol(value), NSTextAlignmentLeft, M->valueLeft, W - M->valueLeft - M->sideMargin, y);
                 v.adjustsFontSizeToFitWidth = YES; v.minimumScaleFactor = 0.75;
                 l.accessibilityValue = pair[1]; v.isAccessibilityElement = NO;   // (one element per row, "Chip, A12Z": 1.3.7, audit M-3)
@@ -7211,7 +7358,7 @@ static DMAboutParts *DMAboutBuildModern(CGSize room, UIUserInterfaceStyle styleN
     card.unlitDots = unlit;
     UIButton *close = [UIButton buttonWithType:UIButtonTypeCustom];   // (the red light's touch area: 32 pt round it)
     close.frame = CGRectMake(M->lightFirstX - 16.0, M->lightY - 16.0, 32.0, 32.0);
-    close.accessibilityLabel = @"Close";
+    close.accessibilityLabel = MSBDZH(@"Close");
     __weak UIImageView *wx = xGlyph;
     [close addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMAboutXShow(wx, YES, 0); }] forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
     [close addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMAboutXShow(wx, NO, 0); }] forControlEvents:UIControlEventTouchCancel | UIControlEventTouchDragExit];
@@ -7258,6 +7405,7 @@ static void DMShowAboutWindow(UIView *host, UIImage *picture, NSString *title, N
 
 #import <UIKit/UIKit.h>
 #include "../common/AboutClassicRule.h"
+#import "../common/MSBDAboutPicture.h"
 #include "../common/SmoothDrag.h"
 #include "../common/MemoryMonitorModel.h"
 #include "../common/CrashExplain.h"
@@ -7335,6 +7483,7 @@ static void DMAboutAttachSmoothDrag(UIView *win, UIView *handle, UIView *boundsH
 
 // ---- Procedural Monterey-Style Circular OS Emblem & Silver Internal Drive Icon ----
 static UIImage *DMAboutClassicEmblem(int major, CGFloat diameter) {
+    UIImage *custom = MSBDAboutPictureRead();
     const CGFloat pad = 8.0;
     CGSize total = CGSizeMake(diameter + pad * 2.0, diameter + pad * 2.0);
     UIGraphicsImageRendererFormat *fmt = [UIGraphicsImageRendererFormat preferredFormat];
@@ -7355,6 +7504,7 @@ static UIImage *DMAboutClassicEmblem(int major, CGFloat diameter) {
         CGContextSaveGState(c);
         [[UIBezierPath bezierPathWithOvalInRect:inner] addClip];
 
+        if (custom) { [custom drawInRect:inner]; } else {
         CGFloat baseCols[8];
         CGFloat wave1[4], wave2[4];
         if (major <= 15) {
@@ -7413,6 +7563,7 @@ static UIImage *DMAboutClassicEmblem(int major, CGFloat diameter) {
         [p2 closePath];
         [[UIColor colorWithRed:wave2[0] green:wave2[1] blue:wave2[2] alpha:wave2[3]] setFill];
         [p2 fill];
+        }
 
         CGContextRestoreGState(c);
 
@@ -7452,7 +7603,7 @@ static UIButton *DMAboutClassicPushButton(NSString *title, CGRect frame, dispatc
     face.userInteractionEnabled = NO;
     [b addSubview:face];
 
-    [b setTitle:title forState:UIControlStateNormal];
+    [b setTitle:MSBDZH(title) forState:UIControlStateNormal];
     b.titleLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightRegular];
     [b setTitleColor:DMAboutCCol(buttonText) forState:UIControlStateNormal];
     [b bringSubviewToFront:b.titleLabel];
@@ -7633,7 +7784,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     card.unlitDots = unlit;
     UIButton *close = [UIButton buttonWithType:UIButtonTypeCustom];
     close.frame = CGRectMake(M->lightFirstX - 15.0, M->lightY - 15.0, 30.0, 30.0);
-    close.accessibilityLabel = @"Close";
+    close.accessibilityLabel = MSBDZH(@"Close");
     __weak UIImageView *wx = xGlyph;
     [close addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMAboutXShow(wx, YES, 0); }] forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
     [close addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMAboutXShow(wx, NO, 0); }] forControlEvents:UIControlEventTouchCancel | UIControlEventTouchDragExit];
@@ -7645,7 +7796,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     [toolbar addSubview:close];
 
     // 5-Tab Segmented Bar
-    UISegmentedControl *tabs = [[UISegmentedControl alloc] initWithItems:@[@"Overview", @"Displays", @"Storage", @"Memory", @"Support"]];
+    UISegmentedControl *tabs = [[UISegmentedControl alloc] initWithItems:@[MSBDZH(@"Overview"), MSBDZH(@"Displays"), MSBDZH(@"Storage"), MSBDZH(@"Memory"), MSBDZH(@"Support")]];
     tabs.frame = CGRectMake(P.segLeft, P.segTop, P.segWidth, M->segHeight);
     [tabs setTitleTextAttributes:@{NSFontAttributeName: [UIFont systemFontOfSize:11.5 weight:UIFontWeightMedium]} forState:UIControlStateNormal];
     [tabs addTarget:card action:@selector(dm_tabChanged:) forControlEvents:UIControlEventValueChanged];
@@ -7672,7 +7823,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UILabel *verSub = [[UILabel alloc] initWithFrame:CGRectMake(P.rightColLeft, 49.0, P.rightColWidth, 14.0)];
     verSub.font = [UIFont systemFontOfSize:11.0];
     verSub.textColor = DMAboutCCol(secondaryText);
-    verSub.text = bldStr.length ? [NSString stringWithFormat:@"Version %@ (%@)", verStr, bldStr] : [NSString stringWithFormat:@"Version %@", verStr];
+    verSub.text = bldStr.length ? [NSString stringWithFormat:MSBDZH(@"Version %@ (%@)"), verStr, bldStr] : [NSString stringWithFormat:MSBDZH(@"Version %@"), verStr];
     [pOverview addSubview:verSub];
 
     NSString *fullModel = modelSubtitle.length ? [NSString stringWithFormat:@"%@ (%@)", modelTitle ?: @"iPad", modelSubtitle] : (modelTitle ?: @"iPad");
@@ -7692,7 +7843,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UIFont *bFont = [UIFont systemFontOfSize:11.0 weight:UIFontWeightSemibold];
     UIFont *rFont = [UIFont systemFontOfSize:11.0 weight:UIFontWeightRegular];
     for (NSArray *pair in specRows) {
-        NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", pair[0]]
+        NSMutableAttributedString *line = [[NSMutableAttributedString alloc] initWithString:[NSString stringWithFormat:@"%@  ", MSBDZH(pair[0])]
             attributes:@{NSFontAttributeName: bFont, NSForegroundColorAttributeName: DMAboutCCol(primaryText)}];
         [line appendAttributedString:[[NSAttributedString alloc] initWithString:pair[1]
             attributes:@{NSFontAttributeName: rFont, NSForegroundColorAttributeName: DMAboutCCol(secondaryText)}]];
@@ -7760,15 +7911,15 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
         dn.textColor = DMAboutCCol(primaryText);
         dn.textAlignment = NSTextAlignmentCenter;
         BOOL proMotion = sc.maximumFramesPerSecond >= 120;
-        dn.text = (si == 0) ? (proMotion ? @"Built-in Liquid Retina Display" : @"Built-in Retina Display") : @"External Display";
+        dn.text = (si == 0) ? (proMotion ? MSBDZH(@"Built-in Liquid Retina Display") : MSBDZH(@"Built-in Retina Display")) : MSBDZH(@"External Display");
         [pDisplays addSubview:dn];
 
         CGSize npx = sc.nativeBounds.size;
         NSString *inch = (si == 0) ? DMScreenInches(DMMG(@"marketing-name")) : nil;
         NSString *resLine = inch.length
-            ? [NSString stringWithFormat:@"%@-inch (%.0f × %.0f)", inch, MAX(npx.width, npx.height), MIN(npx.width, npx.height)]
-            : [NSString stringWithFormat:@"%.0f × %.0f pixels", MAX(npx.width, npx.height), MIN(npx.width, npx.height)];
-        NSString *hzLine = proMotion ? @"ProMotion up to 120 Hz" : [NSString stringWithFormat:@"%ld Hz Refresh Rate", (long)MAX(60, sc.maximumFramesPerSecond)];
+            ? [NSString stringWithFormat:MSBDZH(@"%@-inch (%.0f × %.0f)"), inch, MAX(npx.width, npx.height), MIN(npx.width, npx.height)]
+            : [NSString stringWithFormat:MSBDZH(@"%.0f × %.0f pixels"), MAX(npx.width, npx.height), MIN(npx.width, npx.height)];
+        NSString *hzLine = proMotion ? MSBDZH(@"ProMotion up to 120 Hz") : [NSString stringWithFormat:MSBDZH(@"%ld Hz Refresh Rate"), (long)MAX(60, sc.maximumFramesPerSecond)];
         UILabel *ds = [[UILabel alloc] initWithFrame:CGRectMake(colW * si + 16.0, 170.0, colW - 32.0, 38.0)];
         ds.numberOfLines = 2;
         ds.font = [UIFont systemFontOfSize:11.5];
@@ -7803,7 +7954,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UILabel *stSum = [[UILabel alloc] initWithFrame:CGRectMake(barX, 66.0, barW - 96.0, 18.0)];
     stSum.font = [UIFont monospacedDigitSystemFontOfSize:12.0 weight:UIFontWeightMedium];
     stSum.textColor = DMAboutCCol(primaryText);
-    stSum.text = DMStorageString() ?: @"Calculating storage…";
+    stSum.text = DMStorageString() ?: MSBDZH(@"Calculating storage…");
     [pStorage addSubview:stSum];
     card.storageSummaryLbl = stSum;
 
@@ -7828,7 +7979,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UILabel *apfsNote = [[UILabel alloc] initWithFrame:CGRectMake(barX, 124.0, barW, 16.0)];
     apfsNote.font = [UIFont systemFontOfSize:11.0];
     apfsNote.textColor = DMAboutCCol(secondaryText);
-    apfsNote.text = @"APFS Encrypted Flash Storage";
+    apfsNote.text = MSBDZH(@"APFS Encrypted Flash Storage");
     [pStorage addSubview:apfsNote];
     [card addSubview:pStorage];
 
@@ -7843,7 +7994,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
         char bAvail[40], bTot[40];
         MSBDFormatBytes(av, bAvail, sizeof(bAvail));
         MSBDFormatBytes(tot, bTot, sizeof(bTot));
-        NSString *line = tot > 0 ? [NSString stringWithFormat:@"%s available of %s", bAvail, bTot] : nil;
+        NSString *line = tot > 0 ? [NSString stringWithFormat:MSBDZH(@"%s available of %s"), bAvail, bTot] : nil;
         dispatch_async(dispatch_get_main_queue(), ^{
             DMAboutClassicCardView *c = weakCard;
             if (!c) return;
@@ -7865,7 +8016,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     ramBig.font = [UIFont systemFontOfSize:24.0 weight:UIFontWeightSemibold];
     ramBig.textColor = DMAboutCCol(primaryText);
     ramBig.textAlignment = NSTextAlignmentCenter;
-    ramBig.text = DMMemoryString() ?: @"RAM";
+    ramBig.text = DMMemoryString() ?: MSBDZH(@"RAM");
     [ramCircle addSubview:ramBig];
     [pMemory addSubview:ramCircle];
     card.ramCircleView = ramCircle;
@@ -7875,13 +8026,13 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     memTitle.textColor = DMAboutCCol(primaryText);
     NSString *chip = DMChipName() ?: @"";
     BOOL isUnified = [chip hasPrefix:@"Apple M"] || (chip.length >= 2 && [chip characterAtIndex:0] == 'M' && [chip characterAtIndex:1] >= '1' && [chip characterAtIndex:1] <= '9');
-    memTitle.text = isUnified ? [NSString stringWithFormat:@"%@ Unified Memory", DMMemoryString() ?: @""] : [NSString stringWithFormat:@"%@ High-Speed iPad Memory", DMMemoryString() ?: @""];
+    memTitle.text = isUnified ? [NSString stringWithFormat:MSBDZH(@"%@ Unified Memory"), DMMemoryString() ?: @""] : [NSString stringWithFormat:MSBDZH(@"%@ High-Speed iPad Memory"), DMMemoryString() ?: @""];
     [pMemory addSubview:memTitle];
 
     UILabel *memSub = [[UILabel alloc] initWithFrame:CGRectMake(P.rightColLeft, 70.0, P.rightColWidth, 16.0)];
     memSub.font = [UIFont systemFontOfSize:11.5];
     memSub.textColor = DMAboutCCol(secondaryText);
-    memSub.text = @"Your iPad contains integrated on-package memory.";
+    memSub.text = MSBDZH(@"Your iPad contains integrated on-package memory.");
     [pMemory addSubview:memSub];
 
     UILabel *memStats = [[UILabel alloc] initWithFrame:CGRectMake(P.rightColLeft, 98.0, P.rightColWidth, 110.0)];
@@ -7900,7 +8051,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UILabel *sH1 = [[UILabel alloc] initWithFrame:CGRectMake(sLeftX, 36.0, sColW, 20.0)];
     sH1.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightBold];
     sH1.textColor = DMAboutCCol(primaryText);
-    sH1.text = @"iPadOS Resources";
+    sH1.text = MSBDZH(@"iPadOS Resources");
     [pSupport addSubview:sH1];
 
     [pSupport addSubview:DMAboutClassicPushButton(@"iPad User Guide…", CGRectMake(sLeftX, 66.0, 146.0, 30.0), ^{
@@ -7913,7 +8064,7 @@ static DMAboutParts *DMAboutClassicBuild(CGSize room, UIUserInterfaceStyle style
     UILabel *sH2 = [[UILabel alloc] initWithFrame:CGRectMake(sRightX, 36.0, sColW, 20.0)];
     sH2.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightBold];
     sH2.textColor = DMAboutCCol(primaryText);
-    sH2.text = @"Hardware & Diagnostics";
+    sH2.text = MSBDZH(@"Hardware & Diagnostics");
     [pSupport addSubview:sH2];
 
     [pSupport addSubview:DMAboutClassicPushButton(@"Specifications…", CGRectMake(sRightX, 66.0, 146.0, 30.0), ^{
@@ -8148,14 +8299,14 @@ static NSArray *DMAppAboutRows(SBApplication *app, id proxy) {
 
     add(@"Developer", vendor);
     add(@"Bundle ID", bid);
-    add(@"Source", [type isEqualToString:@"System"] ? @"System App" : (itemID ? @"App Store" : @"Sideloaded"));
+    add(@"Source", [type isEqualToString:@"System"] ? MSBDZH(@"System App") : (itemID ? @"App Store" : MSBDZH(@"Sideloaded")));
     if (appBytes > 8192 && dataBytes > 8192)
-        add(@"Size", [NSString stringWithFormat:@"%@ app, %@ data", DMBytesString(appBytes), DMBytesString(dataBytes)]);
+        add(@"Size", [NSString stringWithFormat:MSBDZH(@"%@ app, %@ data"), DMBytesString(appBytes), DMBytesString(dataBytes)]);
     else if (appBytes > 8192)
-        add(@"Size", [DMBytesString(appBytes) stringByAppendingString:@" app"]);
-    add(@"Memory", footprint ? [NSString stringWithFormat:@"%@ in use now", DMBytesString(footprint)] : nil);
+        add(@"Size", [NSString stringWithFormat:MSBDZH(@"%@ app"), DMBytesString(appBytes)]);
+    add(@"Memory", footprint ? [NSString stringWithFormat:MSBDZH(@"%@ in use now"), DMBytesString(footprint)] : nil);
     add(@"Process ID", pid > 0 ? [NSString stringWithFormat:@"%d", pid] : nil);
-    add(@"Requires", minOS ? [NSString stringWithFormat:@"iPadOS %@ or later", minOS] : nil);
+    add(@"Requires", minOS ? [NSString stringWithFormat:MSBDZH(@"iPadOS %@ or later"), minOS] : nil);
     add(@"App Store ID", itemID ? [NSString stringWithFormat:@"%llu", itemID] : nil);
     return rows;
 }
@@ -8168,8 +8319,8 @@ static void DMShowAppAbout(UIView *host, SBApplication *app) {
     NSString *build = DMCall(proxy, @"bundleVersion");
     NSString *subtitle = version.length
         ? ((build.length && ![build isEqualToString:version])
-              ? [NSString stringWithFormat:@"Version %@ (%@)", version, build]
-              : [NSString stringWithFormat:@"Version %@", version])
+              ? [NSString stringWithFormat:MSBDZH(@"Version %@ (%@)"), version, build]
+              : [NSString stringWithFormat:MSBDZH(@"Version %@"), version])
         : nil;
     NSArray *rows = DMAppAboutRows(app, proxy);
     DMLog([NSString stringWithFormat:@"[appabout] %@: %lu rows, proxy %@", bid, (unsigned long)rows.count, proxy ? @"ok" : @"MISSING"]);
@@ -8186,7 +8337,7 @@ static void DMShowAppAbout(UIView *host, SBApplication *app) {
     NSURL *dataURL = DMCall(proxy, @"dataContainerURL");
     BOOL filza = dataURL.path.length &&
         [[UIApplication sharedApplication] canOpenURL:[NSURL URLWithString:@"filza://"]];
-    NSString *secondTitle = filza ? @"Open Data in Filza" : nil;
+    NSString *secondTitle = filza ? MSBDZH(@"Open Data in Filza") : nil;
     dispatch_block_t secondAction = filza ? ^{
         DMOpenURL([@"filza://view" stringByAppendingString:dataURL.path], @"open data in filza");
     } : nil;
@@ -8773,7 +8924,7 @@ static void DMAudioRefreshOpenRows(void) {
 static NSArray *DMAudioMenuItems(NSUInteger *countOut) {
     NSMutableArray *items = [NSMutableArray array];
 
-    DMRow *toggle = [[DMRow alloc] initWithTitle:@"Audio Mixing" enabled:YES handler:DMCloseThen(^{
+    DMRow *toggle = [[DMRow alloc] initWithTitle:MSBDZH(@"Audio Mixing") enabled:YES handler:DMCloseThen(^{
         BOOL now = !DMMixAudioOn();
         CFPreferencesSetValue(CFSTR("mixAudio"), now ? kCFBooleanTrue : kCFBooleanFalse, MSB_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
         CFPreferencesSynchronize(MSB_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
@@ -8804,7 +8955,7 @@ static NSArray *DMAudioMenuItems(NSUInteger *countOut) {
             [items addObject:row];
         }
     } else {
-        [items addObject:[[DMRow alloc] initWithTitle:@"No Apps Playing Audio" enabled:NO handler:nil]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"No Apps Playing Audio") enabled:NO handler:nil]];
     }
     if (countOut) *countOut = bids.count;
     return items;
@@ -8911,7 +9062,7 @@ static UIImageView *DMMuteIcon(UIView *fg, CGFloat k) {   // (k: our items' scal
         icon.contentMode = UIViewContentModeScaleAspectFit;
         icon.userInteractionEnabled = NO;   // (only a sign, like Apple's own status icons)
         icon.isAccessibilityElement = YES;   // (read like Apple's own status icons: 1.3.7, audit M-3)
-        icon.accessibilityLabel = @"Silent Mode";
+        icon.accessibilityLabel = MSBDZH(@"Silent Mode");
         icon.accessibilityValue = @"On";
         icon.accessibilityTraits = UIAccessibilityTraitStaticText;
         icon.hidden = YES;

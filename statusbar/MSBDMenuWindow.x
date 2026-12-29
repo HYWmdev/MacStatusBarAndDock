@@ -6,6 +6,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -400,7 +401,7 @@ static DMRow *gDMRowFiring;   // (the row a finger or a click fires, while its h
     // those users set the level with it, and the pointer's "Enter Value" is a fair extra then. Without them it stays out, as above. (The row is
     // made each time the Audio menu opens, so the answer is fresh.)
     _slider.isAccessibilityElement = DMAXRunning();
-    _slider.accessibilityLabel = [NSString stringWithFormat:@"%@ Volume", title ?: @"App"];
+    _slider.accessibilityLabel = [NSString stringWithFormat:MSBDZH(@"%@ Volume"), title ?: MSBDZH(@"App")];
     [_slider addTarget:self action:@selector(sliderChanged) forControlEvents:UIControlEventValueChanged];
     [_slider addTarget:self action:@selector(sliderCommitted) forControlEvents:UIControlEventTouchUpInside | UIControlEventTouchUpOutside | UIControlEventTouchCancel];
     [self addSubview:_slider];
@@ -1380,7 +1381,7 @@ MSBD_MENU_BAR_SHARED UIView *DMMakeBarMenuPanel(NSArray *items, UIView *host, CG
 static UIButton *DMDialogButton(NSString *title, BOOL bold, UIColor *color, CGRect frame, dispatch_block_t action) {
     UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
     b.frame = frame;
-    [b setTitle:title forState:UIControlStateNormal];
+    [b setTitle:MSBDZH(title) forState:UIControlStateNormal];
     b.titleLabel.font = [UIFont systemFontOfSize:17.0 weight:bold ? UIFontWeightSemibold : UIFontWeightRegular];
     [b setTitleColor:color forState:UIControlStateNormal];
     [b addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { action(); }]
@@ -1394,14 +1395,14 @@ static void DMShowConfirm(UIView *host, NSString *title, NSString *message,
 
     const CGFloat W = 280.0, pad = 20.0, buttonH = 46.0;
     UILabel *t = [UILabel new];
-    t.text = title;
+    t.text = MSBDZH(title);
     t.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightSemibold];
     t.textColor = [UIColor labelColor];
     t.textAlignment = NSTextAlignmentCenter;
     t.numberOfLines = 0;
     t.accessibilityTraits = UIAccessibilityTraitHeader;   // (read first when the dialog opens; escape = Cancel -- 1.3.7, audit M-3)
     UILabel *m = [UILabel new];
-    m.text = message;
+    m.text = MSBDZH(message);
     m.font = [UIFont systemFontOfSize:13.0];
     m.textColor = [UIColor secondaryLabelColor];
     m.textAlignment = NSTextAlignmentCenter;
@@ -1430,7 +1431,7 @@ static void DMShowConfirm(UIView *host, NSString *title, NSString *message,
     [box.contentView addSubview:vLine];
 
     UIColor *confirmColor = destructive ? [UIColor systemRedColor] : [UIColor systemBlueColor];
-    [box.contentView addSubview:DMDialogButton(@"Cancel", NO, [UIColor systemBlueColor],
+    [box.contentView addSubview:DMDialogButton(MSBDZH(@"Cancel"), NO, [UIColor systemBlueColor],
         CGRectMake(0, y, W / 2.0, buttonH), ^{ DMCloseOverlay(); })];
     [box.contentView addSubview:DMDialogButton(confirmTitle, YES, confirmColor,
         CGRectMake(W / 2.0, y, W / 2.0, buttonH), ^{
@@ -1568,7 +1569,7 @@ MSBD_MENU_BAR_SHARED void DMOpenMenu(UIButton *btn) {
     // names -- its own display's front, DMBarFrontOfTitle, which is DMForceQuitTargetApp's answer with the iPad alone).
     NSString *frontKey = nil; BOOL frontOther = NO;
     SBApplication *front = DMBarFrontOfTitle(btn, &frontKey, &frontOther);
-    NSString *fqTitle = front ? [NSString stringWithFormat:@"Force Quit %@", [front displayName] ?: @"App"]
+    NSString *fqTitle = front ? [NSString stringWithFormat:MSBDZH(@"Force Quit %@"), [front displayName] ?: @"App"]
                               : @"Force Quit";
     NSArray *runningApps = DMUserRunningApps();   // the apps "Force Quit All Apps…" would quit
 
@@ -1590,7 +1591,7 @@ MSBD_MENU_BAR_SHARED void DMOpenMenu(UIButton *btn) {
     NSMutableArray *updateRows = [NSMutableArray array];
     if (update && updateURL) {
         DM_FEATURE_MARK("apple-menu-update");
-        [updateRows addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"Update Available (%@)…", update] enabled:YES handler:DMCloseThen(^{
+        [updateRows addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"Update Available (%@)…"), update] enabled:YES handler:DMCloseThen(^{
             // (a package manager started by the link drops it while it starts up -- Sileo opened on Featured: once it runs, the link again)
             id mgrApp = ((id (*)(id, SEL, id))objc_msgSend)(DMCall(objc_getClass("SBApplicationController"), @"sharedInstance"), NSSelectorFromString(@"applicationWithBundleIdentifier:"), managerID);
             BOOL running = [mgrApp respondsToSelector:NSSelectorFromString(@"isRunning")] && ((BOOL (*)(id, SEL))objc_msgSend)(mgrApp, NSSelectorFromString(@"isRunning"));
@@ -1601,14 +1602,14 @@ MSBD_MENU_BAR_SHARED void DMOpenMenu(UIButton *btn) {
         })]];
     }
     NSArray *items = [@[
-        [[DMRow alloc] initWithTitle:@"About This iPad" enabled:YES handler:^{ DMShowAbout(host); }]] arrayByAddingObjectsFromArray:[updateRows arrayByAddingObjectsFromArray:@[
+        [[DMRow alloc] initWithTitle:MSBDZH(@"About This iPad") enabled:YES handler:^{ DMShowAbout(host); }]] arrayByAddingObjectsFromArray:[updateRows arrayByAddingObjectsFromArray:@[
         [NSNull null],
-        [[DMRow alloc] initWithTitle:@"App Store…" enabled:YES handler:DMCloseThen(^{ DMAppStoreUpdates(); })],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"App Store…") enabled:YES handler:DMCloseThen(^{ DMAppStoreUpdates(); })],
         [NSNull null],
         [[DMRow alloc] initWithTitle:fqTitle enabled:(front != nil)
                              handler:DMCloseThen(^{ if (front && frontOther && frontKey.length) DMBarFrontInUseBarAction(frontKey); if (front) DMForceQuit(front); })],   // (B81: another display's bar -- the display in use stays)
-        [[DMRow alloc] initWithTitle:@"Force Quit Apps…" enabled:YES handler:^{ DMShowForceQuitList(host); }],
-        [[DMRow alloc] initWithTitle:@"Force Quit All Apps…" enabled:(runningApps.count > 0) handler:^{
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Force Quit Apps…") enabled:YES handler:^{ DMShowForceQuitList(host); }],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Force Quit All Apps…") enabled:(runningApps.count > 0) handler:^{
             DMShowConfirm(host, runningApps.count == 1 ? @"Force quit the open app?" : [NSString stringWithFormat:@"Force quit all %lu apps?", (unsigned long)runningApps.count],
                           @"Every open app will be quit at once, and anything you have not saved in them will be lost.",
                           @"Force Quit All", YES, ^{ DMForceQuitAll(); });
@@ -1621,25 +1622,25 @@ MSBD_MENU_BAR_SHARED void DMOpenMenu(UIButton *btn) {
 #endif
     if (gMSWOn) {   // Mac Switcher (MacSwitcher.h): our Mission Control, and iPadOS's own App Switcher, which it will replace, kept reachable
         items = [items arrayByAddingObjectsFromArray:@[
-            [[DMRow alloc] initWithTitle:@"Mac Switcher" enabled:YES handler:DMCloseThen(^{ DMMSWOpenOn(menuScreen, menuScreen ? @"the TV's Apple menu" : @"Apple menu"); })],   // (1.8.7: on the display the menu is on)
-            [[DMRow alloc] initWithTitle:@"Show App Switcher" enabled:DMMSWAppSwitcherAvailableOn(menuScreen) handler:DMCloseThen(^{ DMMSWShowAppSwitcherOn(menuScreen); })],   // (1.8.7: the TV's on its bar)
+            [[DMRow alloc] initWithTitle:MSBDZH(@"Mac Switcher") enabled:YES handler:DMCloseThen(^{ DMMSWOpenOn(menuScreen, menuScreen ? @"the TV's Apple menu" : @"Apple menu"); })],   // (1.8.7: on the display the menu is on)
+            [[DMRow alloc] initWithTitle:MSBDZH(@"Show App Switcher") enabled:DMMSWAppSwitcherAvailableOn(menuScreen) handler:DMCloseThen(^{ DMMSWShowAppSwitcherOn(menuScreen); })],   // (1.8.7: the TV's on its bar)
             [NSNull null]]];
     }
     items = [items arrayByAddingObjectsFromArray:@[
-        [[DMRow alloc] initWithTitle:@"Respring…" enabled:YES handler:^{
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Respring…") enabled:YES handler:^{
             if (DMRespringNeedsVPNWarning()) { DMCloseThen(^{ DMRespringChecked(); })(); return; }   // (the menu closes; the VPN warning instead of the usual question)
             DMShowConfirm(host, @"Respring?", @"SpringBoard will restart and your tweaks will reload.",
                           @"Respring", NO, ^{ DMRespringChecked(); });
         }],
-        [[DMRow alloc] initWithTitle:@"Safe Mode…" enabled:YES handler:^{
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Safe Mode…") enabled:YES handler:^{
             DMShowConfirm(host, @"Enter Safe Mode?",
                           @"SpringBoard will restart with all tweaks turned off until you exit Safe Mode.",
                           @"Enter Safe Mode", YES, ^{ DMEnterSafeMode(); });
         }],
         [NSNull null],
-        [[DMRow alloc] initWithTitle:@"Lock Screen" enabled:YES handler:DMCloseThen(^{ DMLock(); })],
-        [[DMRow alloc] initWithTitle:@"Sleep" enabled:YES handler:DMCloseThen(^{ DMSleep(); })],
-        [[DMRow alloc] initWithTitle:@"Shut Down…" enabled:YES handler:^{
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Lock Screen") enabled:YES handler:DMCloseThen(^{ DMLock(); })],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Sleep") enabled:YES handler:DMCloseThen(^{ DMSleep(); })],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Shut Down…") enabled:YES handler:^{
             DMShowConfirm(host, @"Shut down this iPad?", DMJailbreakAfterRestart(),   // (names the jailbreak in use: DMJailbreakInfo, 1.4.3 S-4)
                           @"Shut Down", YES, ^{ DMShutDown(); });
         }],

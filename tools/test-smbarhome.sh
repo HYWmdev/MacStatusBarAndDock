@@ -44,7 +44,7 @@ int main(void) {
     return fails != 0;
 }
 C
-clang -O2 -Wall -Werror -I ../common -o "$W/t" "$W/t.c"
+"${CC:-clang}" -O2 -Wall -Werror -I ../common -o "$W/t" "$W/t.c"
 "$W/t"
 fails=0
 # sites <StatusBar.x>: the number of site checks that fail on that file (printed with PASS / FAIL when $2 is "show")
@@ -86,8 +86,8 @@ sites() {
   ck "  ... a screen in the App Switcher by that screen's own switcher" \
     "fn 'static BOOL DMSMScreenInSwitcher(UIScreen *screen) {' && grep -qF 'BOOL read = DMSwitcherEnvOfScreen(screen, &env);' \$W/fn \
      && grep -qF 'return MSBDSMInSwitcher(read, env, gEnvMode, screen == [UIScreen mainScreen]);' \$W/fn"
-  ck "a card is scaled in the App Switcher (its bar the card's) only by its own display's App Switcher" \
-    "fn 'static void DMSMChrome(UIView *card) {' && grep -qF '> 0.05) && DMSMCardInSwitcher(card);' \$W/fn && ! grep -q 'gEnvMode' \$W/fn"
+  ck "a card hides its custom title bar only in its own display's App Switcher" \
+    "fn 'static void DMSMChrome(UIView *card) {' && grep -qF 'const BOOL overview = want && DMSMCardInSwitcher(card);' \$W/fn && ! grep -q 'gEnvMode' \$W/fn"
   ck "a touch on the menu bar is the bar's except in that screen's own App Switcher" \
     "fn 'static BOOL DMSMScreenPointOnMenuBar(CGPoint sp, UIScreen *screen) {' && grep -qF '|| DMSMScreenInSwitcher(screen)) return NO;' \$W/fn && ! grep -q 'gEnvMode' \$W/fn"
   ck "a touch on the full-screen window under windows is its own except in its display's own App Switcher" \
@@ -118,7 +118,7 @@ mutate "the main switcher read for every display" 's/UIWindowScene \*scene = v\.
 mutate "the layout state only (not where the transition goes)" 's/id state = DMSwitcherObjCall\(lc, @"transitioningToLayoutState"\) \?: DMSwitcherObjCall\(lc, @"layoutState"\);/id state = DMSwitcherObjCall(lc, @"layoutState");/'
 mutate "the rule's fallback on every display" 's/return MSBDSMBarGoesHome\(read, env, gEnvMode, DMSnapScreenOf\(card\) == \[UIScreen mainScreen\]\);/return MSBDSMBarGoesHome(read, env, gEnvMode, YES);/'
 mutate "the rule not included" 's/^#include "..\/common\/SMBarHome.h"\n//m'
-mutate "DMSMChrome's scaled by the last event" 's/scaled = \(fabs\(tr\.a - 1\.0\) > 0\.02 \|\| fabs\(card\.layer\.presentationLayer\.transform\.m11 - 1\.0\) > 0\.05\) && DMSMCardInSwitcher\(card\);/scaled = gEnvMode == 2 && (fabs(tr.a - 1.0) > 0.02 || fabs(card.layer.presentationLayer.transform.m11 - 1.0) > 0.05);/'
+mutate "DMSMChrome's overview by the last event" 's/const BOOL overview = want .*DMSMCardInSwitcher.card.;/const BOOL overview = want \&\& gEnvMode == 2;/'
 mutate "the menu bar's touch by the last event" 's/if \(!screen \|\| DMTestFlag\("\/tmp\/msb-sm-bartouch-asbuilt"\) \|\| DMSMScreenInSwitcher\(screen\)\) return NO;/if (gEnvMode == 2 || !screen || DMTestFlag("\/tmp\/msb-sm-bartouch-asbuilt")) return NO;/'
 mutate "the full-screen window's own touch by the last event" 's/!= screen \|\| DMSMCardInSwitcher\(card\)\) return NO;/!= screen || gEnvMode == 2) return NO;/'
 mutate "a screen's switcher read from the iPad's scene" 's/\(\(\(UIWindowScene \*\)sc\)\.screen \?: \[UIScreen mainScreen\]\) != screen\) continue;/0) continue;/'
@@ -128,9 +128,9 @@ mkdir -p "$W/common"
 mhead() {   # mhead <label> <perl substitution>
   perl -0pe "$2" ../common/SMBarHome.h > "$W/common/SMBarHome.h"
   if cmp -s ../common/SMBarHome.h "$W/common/SMBarHome.h"; then echo "FAIL  made-to-fail header '$1': the substitution changed nothing"; fails=1; return; fi
-  if clang -O2 -Wall -Werror -I "$W/common" -o "$W/tm" "$W/t.c" 2>/dev/null && ! "$W/tm" > /dev/null; then echo "PASS  made-to-fail header '$1' fails its C cases"; else echo "FAIL  made-to-fail header '$1' passed"; fails=1; fi
+  if "${CC:-clang}" -O2 -Wall -Werror -I "$W/common" -o "$W/tm" "$W/t.c" 2>/dev/null && ! "$W/tm" > /dev/null; then echo "PASS  made-to-fail header '$1' fails its C cases"; else echo "FAIL  made-to-fail header '$1' passed"; fails=1; fi
 }
-mhead "the last event first" 's/if \(ownRead\) return ownEnv == mode;/if (lastEventEnv == mode) return 1; if (ownRead) return ownEnv == mode;/'
+mhead "the last event first" 's/if \(ownRead\) return ownEnv == mode;/if (lastEventEnv == mode) { return 1; } if (ownRead) return ownEnv == mode;/'
 mhead "the last event on every display when not read" 's/return onMain && lastEventEnv == mode;/return lastEventEnv == mode;/'
 mhead "the App Switcher read as Home" 's/MSBDSMOwnEnvIs\(ownRead, ownEnv, lastEventEnv, onMain, kMSBDEnvSwitcher\)/MSBDSMOwnEnvIs(ownRead, ownEnv, lastEventEnv, onMain, kMSBDEnvHome)/'
 [ $fails = 0 ] && echo "test-smbarhome: all passed" || { echo "test-smbarhome: FAILED"; exit 1; }

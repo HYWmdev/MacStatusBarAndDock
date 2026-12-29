@@ -5,6 +5,7 @@
 // Linked into MacStatusBarCore.dylib via statusbar/Makefile; initialized from StatusBar.x's single central %ctor.
 
 #import "MSBDSystemUtilities.h"
+#import "../common/MSBDChinese.h"
 #import <CoreSpotlight/CoreSpotlight.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
@@ -283,7 +284,7 @@ typedef NS_ENUM(NSInteger, DMAMFilter) { DMAMFilterAll = 0, DMAMFilterMine, DMAM
     _filterButton.titleLabel.font = [UIFont systemFontOfSize:13.0];
     [_filterButton addTarget:self action:@selector(dm_filterTapped) forControlEvents:UIControlEventTouchUpInside];
     [_toolbar addSubview:_filterButton];
-    _search = [UISearchBar new]; _search.searchBarStyle = UISearchBarStyleMinimal; _search.placeholder = @"Search"; _search.delegate = self;
+    _search = [UISearchBar new]; _search.searchBarStyle = UISearchBarStyleMinimal; _search.placeholder = MSBDZH(@"Search"); _search.delegate = self;
     [_toolbar addSubview:_search];
 
     _headerBar = [UIView new]; _headerBar.backgroundColor = [UIColor secondarySystemBackgroundColor]; [c addSubview:_headerBar];
@@ -367,7 +368,7 @@ typedef NS_ENUM(NSInteger, DMAMFilter) { DMAMFilterAll = 0, DMAMFilterMine, DMAM
 - (void)dm_applyColumns {
     const char *titles[MSBD_AM_MAX_COLUMNS];
     _colCount = MSBDActMonTitles((int)_tab, titles);
-    for (int i = 0; i < 5; i++) _cols[i].text = (i < _colCount) ? @(titles[i]) : @"";
+    for (int i = 0; i < 5; i++) _cols[i].text = (i < _colCount) ? MSBDZH(@(titles[i])) : @"";
     [self dm_markSortColumn];
     [self setNeedsLayout];
 }
@@ -525,19 +526,19 @@ static dispatch_queue_t DMAMSampleQueue(void) {
         MSBDFormatBytes(_mem.used, buf, sizeof buf); NSString *used = @(buf);
         MSBDFormatBytes(_mem.available, buf, sizeof buf); NSString *avail = @(buf);
         MSBDFormatBytes(_mem.total, buf, sizeof buf);
-        _sumLeft.text = [NSString stringWithFormat:@"%lu processes", (unsigned long)_rows.count];
-        _sumRight.text = [NSString stringWithFormat:@"Used %@   Available %@   Total %@", used, avail, @(buf)];
+        _sumLeft.text = [NSString stringWithFormat:MSBDZH(@"%lu processes"), (unsigned long)_rows.count];
+        _sumRight.text = [NSString stringWithFormat:MSBDZH(@"Used %@   Available %@   Total %@"), used, avail, @(buf)];
         double frac = _mem.total ? (double)_mem.used / _mem.total : 0.0;
         _memFill.backgroundColor = frac > 0.9 ? [UIColor systemRedColor] : frac > 0.75 ? [UIColor systemOrangeColor] : [UIColor systemGreenColor];
         _memTrack.hidden = NO;
     } else {
         _memTrack.hidden = YES;
         if (_tab == DMAMTabCPU && _haveTicks) {
-            _sumLeft.text = [NSString stringWithFormat:@"CPU Load %.0f%%", _cpuLoad * 100.0];
-            _sumRight.text = [NSString stringWithFormat:@"User %.0f%%   System %.0f%%   Idle %.0f%%   %u cores   %lu processes",
+            _sumLeft.text = [NSString stringWithFormat:MSBDZH(@"CPU Load %.0f%%"), _cpuLoad * 100.0];
+            _sumRight.text = [NSString stringWithFormat:MSBDZH(@"User %.0f%%   System %.0f%%   Idle %.0f%%   %u cores   %lu processes"),
                               _cpuUser * 100.0, _cpuSystem * 100.0, (1.0 - _cpuLoad) * 100.0, _cores, (unsigned long)_rows.count];
         } else {
-            _sumLeft.text = [NSString stringWithFormat:@"%lu processes", (unsigned long)_rows.count];
+            _sumLeft.text = [NSString stringWithFormat:MSBDZH(@"%lu processes"), (unsigned long)_rows.count];
             _sumRight.text = @"";   // (the plain note, if any, is set below; nothing here suggests a figure is coming)
         }
     }
@@ -639,15 +640,15 @@ static dispatch_queue_t DMAMSampleQueue(void) {
         ? [NSString stringWithFormat:@"PID %d  (parent %d)\n%% CPU %@\nCPU Time %@\nMemory %@\nResident %@\nDisk %@\nThreads %d",
            p.pid, p.ppid, p.cpuPercent >= 0 ? [NSString stringWithFormat:@"%.1f", p.cpuPercent] : @"–", [self dm_cpuTime:p.cpuNs], @(f), @(r), @(d), p.threads]
         : [NSString stringWithFormat:@"PID %d  (parent %d)\n%@", p.pid, p.ppid, @(MSBDActMonInspectNote(0))];
-    [self sheetTitle:p.name message:msg field:nil action:@"Done" destructive:NO then:^(NSString *t) {}];
+    [self sheetTitle:p.name message:msg field:nil action:MSBDZH(@"Done") destructive:NO then:^(NSString *t) {}];
 }
 - (void)dm_quitTapped {
     id app = [self dm_appForSelected];
     if (!app) return;   // (only apps can be quit; the button is off otherwise)
     NSString *name = DMCall(app, @"displayName") ?: _selected.name;
-    [self sheetTitle:[NSString stringWithFormat:@"Quit %@?", name]
+    [self sheetTitle:[NSString stringWithFormat:MSBDZH(@"Quit %@?"), name]
              message:@"The app is asked to quit, as if you swiped it up in the App Switcher."
-               field:nil action:@"Quit" destructive:YES then:^(NSString *t) {
+               field:nil action:MSBDZH(@"Quit") destructive:YES then:^(NSString *t) {
         id a = [self dm_appForSelected];   // (re-checked: it may have gone while the sheet was up)
         if (a) { DMForceQuit((SBApplication *)a); _quit.enabled = NO; }
     }];
@@ -915,20 +916,20 @@ static void DMMemMonEvaluateAlertsOnMain(MSBDMemDetailed det, NSArray<MSBDMemApp
                 : [NSString stringWithFormat:@"Only %@ of %@ RAM is available.", DMMemFmtBytes(det.available), DMMemFmtBytes(det.total)];
             UIWindow *w = MSBDMakeAlertWindow(UIWindowLevelAlert + 8.0);
             gMemWarnWindow = w;
-            UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Low Memory" message:msg preferredStyle:UIAlertControllerStyleAlert];
-            [a addAction:[UIAlertAction actionWithTitle:@"Dismiss" style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) {
+            UIAlertController *a = [UIAlertController alertControllerWithTitle:MSBDZH(@"Low Memory") message:msg preferredStyle:UIAlertControllerStyleAlert];
+            [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Dismiss") style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) {
                 w.hidden = YES; if (gMemWarnWindow == w) gMemWarnWindow = nil;
             }]];
             if (top.bundleID.length) {
                 NSString *qBid = top.bundleID;
                 int qPid = top.rootPid;
-                [a addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:@"Quit %@", top.displayName] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *act) {
+                [a addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:MSBDZH(@"Quit %@"), top.displayName] style:UIAlertActionStyleDestructive handler:^(UIAlertAction *act) {
                     w.hidden = YES; if (gMemWarnWindow == w) gMemWarnWindow = nil;
                     DMCrashNoteUserQuit(qBid, qPid);
                     DMForceQuitBundle(qBid);
                 }]];
             }
-            [a addAction:[UIAlertAction actionWithTitle:@"Optimize Performance…" style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
+            [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Optimize Performance…") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) {
                 w.hidden = YES; if (gMemWarnWindow == w) gMemWarnWindow = nil;
                 DMOpenOptimizePerformanceSettings();
             }]];
@@ -987,7 +988,7 @@ static void DMMemMonEvaluateAlertsOnMain(MSBDMemDetailed det, NSArray<MSBDMemApp
 
         if (g.canQuit && g.bundleID.length) {
             _quitButton = [UIButton buttonWithType:UIButtonTypeSystem];
-            [_quitButton setTitle:@"Quit" forState:UIControlStateNormal];
+            [_quitButton setTitle:MSBDZH(@"Quit") forState:UIControlStateNormal];
             _quitButton.titleLabel.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightMedium];
             _quitButton.backgroundColor = [UIColor colorWithWhite:0.5 alpha:0.18];
             _quitButton.layer.cornerRadius = 9.0;
@@ -995,7 +996,7 @@ static void DMMemMonEvaluateAlertsOnMain(MSBDMemDetailed det, NSArray<MSBDMemApp
             [self addSubview:_quitButton];
 
             _relaunchButton = [UIButton buttonWithType:UIButtonTypeSystem];
-            [_relaunchButton setTitle:@"Relaunch" forState:UIControlStateNormal];
+            [_relaunchButton setTitle:MSBDZH(@"Relaunch") forState:UIControlStateNormal];
             _relaunchButton.titleLabel.font = [UIFont systemFontOfSize:11.5 weight:UIFontWeightMedium];
             _relaunchButton.backgroundColor = [UIColor colorWithWhite:0.5 alpha:0.18];
             _relaunchButton.layer.cornerRadius = 9.0;
@@ -1090,7 +1091,7 @@ static CGFloat DMMemMonLayoutIcon(UIView *fg, CGFloat left, CGFloat midY, UIFont
         objc_setAssociatedObject(fg, kMemMenuTextKey, pill.textLabel, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         DMAXButton *mb = [DMAXButton buttonWithType:UIButtonTypeCustom];
         mb.pointerInteractionEnabled = DMButtonPointerEffects();
-        mb.accessibilityLabel = @"Memory Monitor";
+        mb.accessibilityLabel = MSBDZH(@"Memory Monitor");
         mb.axValue = ^NSString *{
             MSBDMemDetailed d = gMemLastDetailed;
             if (!gMemHaveDetailed) MSBDMemDetailedNow(&d);
@@ -1129,10 +1130,10 @@ static NSArray *DMMemMenuItems(void) {
     [items addObject:subRow];
 
     [items addObject:[NSNull null]];
-    [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:@"Using Significant Memory"]];
+    [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:MSBDZH(@"Using Significant Memory")]];
     NSUInteger count = MIN((NSUInteger)6, gMemTopGroups.count);
     if (count == 0) {
-        [items addObject:[[DMRow alloc] initWithTitle:@"Sampling running apps…" enabled:NO handler:nil]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Sampling running apps…") enabled:NO handler:nil]];
     } else {
         for (NSUInteger i = 0; i < count; i++) {
             [items addObject:[[DMMemAppMenuRow alloc] initWithGroup:gMemTopGroups[i]]];
@@ -1140,8 +1141,8 @@ static NSArray *DMMemMenuItems(void) {
     }
 
     [items addObject:[NSNull null]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Open Activity Monitor…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMActivityMonitorOpen(); })]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Optimize Performance…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenOptimizePerformanceSettings(); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Open Activity Monitor…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMActivityMonitorOpen(); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Optimize Performance…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenOptimizePerformanceSettings(); })]];
     return items;
 }
 
@@ -2499,7 +2500,7 @@ static void DMAMAfterMenu(void (^block)(void)) {   // (once the menu has closed 
 }
 static UIMenu *DMAMMenu(id location) {
     NSMutableArray *rows = [NSMutableArray array];
-    [rows addObject:[UIAction actionWithTitle:@"Open" image:[UIImage systemImageNamed:@"macwindow"] identifier:nil handler:^(UIAction *a) {
+    [rows addObject:[UIAction actionWithTitle:MSBDZH(@"Open") image:[UIImage systemImageNamed:@"macwindow"] identifier:nil handler:^(UIAction *a) {
         DMAMAfterMenu(^{ DMALOpen(location); });
     }]];
     if (gDMAMReady && gDMALOn) {
@@ -2508,12 +2509,12 @@ static UIMenu *DMAMMenu(id location) {
         BOOL runningHere = DMAMLocationInDock(location) && (DMAMLocationIsDock(location) ? gDMAMTemp : YES);
         MSBDActMonRow row = MSBDActMonMenuRow(inList && !gDMAMTemp, runningHere);
         if (row == MSBDActMonRowRemove) {
-            [rows addObject:[UIAction actionWithTitle:@"Remove from Dock" image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(UIAction *a) {
+            [rows addObject:[UIAction actionWithTitle:MSBDZH(@"Remove from Dock") image:[UIImage systemImageNamed:@"minus.circle"] identifier:nil handler:^(UIAction *a) {
                 DMAMAfterMenu(^{ DMAMUnkeep(@"Remove from Dock in its menu"); });
             }]];
         } else {
             BOOL keep = row == MSBDActMonRowKeep, room = inList || DMAMDockHasRoom(DMAMDockList(), DMALIcon());
-            UIAction *add = [UIAction actionWithTitle:keep ? @"Keep in Dock" : @"Add to Dock" image:[UIImage systemImageNamed:@"plus.circle"] identifier:nil handler:^(UIAction *a) {
+            UIAction *add = [UIAction actionWithTitle:keep ? MSBDZH(@"Keep in Dock") : MSBDZH(@"Add to Dock") image:[UIImage systemImageNamed:@"plus.circle"] identifier:nil handler:^(UIAction *a) {
                 DMAMAfterMenu(^{ DMAMKeep(keep ? @"Keep in Dock in its menu" : @"Add to Dock in its menu"); });
             }];
             if (!room) { add.attributes = UIMenuElementAttributesDisabled; if (@available(iOS 15.0, *)) add.subtitle = @"Dock full"; }
@@ -3379,7 +3380,7 @@ static NSDictionary *DMSpotRow(NSString *group, NSString *title, NSString *detai
 }
 static NSArray<NSDictionary *> *DMSpotActionRows(void) {
     NSMutableArray *rows = [NSMutableArray array];
-    NSMutableDictionary *show = [DMSpotRow(@"a", @"Show Desktop", @"Puts every window aside", @"show desktop hide windows", @"menubar.dock.rectangle", nil, ^{ DMSpotShowDesktop(); }) mutableCopy];
+    NSMutableDictionary *show = [DMSpotRow(@"a", MSBDZH(@"Show Desktop"), MSBDZH(@"Puts every window aside"), @"show desktop hide windows", @"menubar.dock.rectangle", nil, ^{ DMSpotShowDesktop(); }) mutableCopy];
     show[@"clear"] = @YES;
     [rows addObject:show];
     if (DMMSWForMain() && DMMSWMulti()) {   // (the Mac Switcher's desktops, two or more: each by its id, so a desktop removed meanwhile is never mistaken for another -- the iPad's, 1.8.7)
@@ -3399,21 +3400,21 @@ static NSArray<NSDictionary *> *DMSpotActionRows(void) {
     }
     if (MSBDCoreIsFinderOn()) {
         NSString *dl = DMSpotDownloadsFolder();
-        if (dl) [rows addObject:DMSpotRow(@"a", @"Downloads", @"Opens the Downloads folder in Finder", @"downloads download", @"arrow.down.circle", nil, ^{ DMSpotOpenFolder(dl); })];
-        [rows addObject:DMSpotRow(@"a", @"New Finder Window", @"Finder", @"new finder window", @"folder", nil, ^{ DMFinderOpen(nil, YES); })];
+        if (dl) [rows addObject:DMSpotRow(@"a", MSBDZH(@"Downloads"), MSBDZH(@"Opens the Downloads folder in Finder"), @"downloads download", @"arrow.down.circle", nil, ^{ DMSpotOpenFolder(dl); })];
+        [rows addObject:DMSpotRow(@"a", MSBDZH(@"New Finder Window"), MSBDZH(@"Finder"), @"new finder window", @"folder", nil, ^{ DMFinderOpen(nil, YES); })];
     }
-    [rows addObject:DMSpotRow(@"a", @"Activity Monitor", @"Opens Activity Monitor", @"activity monitor processes cpu memory ram", @"chart.bar.xaxis", nil, ^{ DMActivityMonitorOpen(); })];
-    [rows addObject:DMSpotRow(@"a", @"Lock Screen", @"Locks this iPad", @"lock screen", @"lock", nil, ^{ DMLock(); })];
+    [rows addObject:DMSpotRow(@"a", MSBDZH(@"Activity Monitor"), MSBDZH(@"Opens Activity Monitor"), @"activity monitor processes cpu memory ram", @"chart.bar.xaxis", nil, ^{ DMActivityMonitorOpen(); })];
+    [rows addObject:DMSpotRow(@"a", MSBDZH(@"Lock Screen"), MSBDZH(@"Locks this iPad"), @"lock screen", @"lock", nil, ^{ DMLock(); })];
     SBApplication *front = DMForceQuitTargetApp();   // (the app the menu bar names, as the Apple menu's Force Quit row)
     NSString *fb = [front bundleIdentifier], *fn = [front displayName] ?: fb;
     BOOL listed = NO;   // (an app the Force Quit Applications panel lists: no background service, no app hidden with AppHider)
     for (SBApplication *a in DMUserRunningApps()) if (fb.length && [[a bundleIdentifier] isEqualToString:fb]) listed = YES;
     if (listed) {
-        NSMutableDictionary *fq = [DMSpotRow(@"a", [NSString stringWithFormat:@"Force Quit %@…", fn], @"Asks before quitting it", @"force quit", @"xmark.octagon", nil, ^{ DMSpotForceQuit(fb, fn); }) mutableCopy];
+        NSMutableDictionary *fq = [DMSpotRow(@"a", [NSString stringWithFormat:MSBDZH(@"Force Quit %@…"), fn], @"Asks before quitting it", @"force quit", @"xmark.octagon", nil, ^{ DMSpotForceQuit(fb, fn); }) mutableCopy];
         fq[@"m"] = @"Force Quit";   // (found by "force quit", not by the app's name: that finds its window)
         [rows addObject:fq];
     }
-    else [rows addObject:DMSpotRow(@"a", @"Force Quit Applications…", @"Choose an app to force quit", @"force quit", @"xmark.octagon", nil, ^{ DMSpotForceQuit(nil, nil); })];
+    else [rows addObject:DMSpotRow(@"a", MSBDZH(@"Force Quit Applications…"), MSBDZH(@"Choose an app to force quit"), @"force quit", @"xmark.octagon", nil, ^{ DMSpotForceQuit(nil, nil); })];
     return rows;
 }
 

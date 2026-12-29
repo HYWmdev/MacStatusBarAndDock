@@ -10,6 +10,7 @@
 // Nothing runs while the page is not on screen: the lease is let go and the check cancelled when it goes away or Settings goes to the
 // background. Shown only while MSBD_ADVDIAG_SHIPPED (common/AdvDiag.h) is 1 (MSBOptimizePerformanceController leaves its row out otherwise).
 #import <Foundation/Foundation.h>
+#import "../../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <notify.h>
 #import <Preferences/PSListController.h>
@@ -48,7 +49,7 @@
 - (void)refreshCellContentsWithSpecifier:(PSSpecifier *)specifier {
 	[super refreshCellContentsWithSpecifier:specifier];
 	self.textLabel.text = nil; self.detailTextLabel.text = nil;   // (this cell draws the whole row)
-	_title.text = @"Address Spaces";
+	_title.text = MSBDZH(@"Address Spaces");
 	_sub.text = [specifier propertyForKey:@"msbdAsidSub"];
 	int level = [[specifier propertyForKey:@"msbdAsidLevel"] intValue];
 	_state.text = [specifier propertyForKey:@"msbdAsidState"];
@@ -147,20 +148,20 @@ static NSString *MSBDiagNum(double v, int decimals) {
 	return [f stringFromNumber:@(v)] ?: @"";
 }
 - (PSSpecifier *)msb_row:(NSString *)ident name:(NSString *)name value:(NSString *)value {
-	PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:name target:self set:NULL get:@selector(msb_value:) detail:Nil cell:PSTitleValueCell edit:Nil];
+	PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:MSBDZH(name) target:self set:NULL get:@selector(msb_value:) detail:Nil cell:PSTitleValueCell edit:Nil];
 	[s setProperty:ident forKey:@"id"];
-	_values[ident] = value ?: @"";
+	_values[ident] = MSBDZH(value) ?: @"";
 	return s;
 }
 - (id)msb_value:(PSSpecifier *)spec { return _values[spec.identifier] ?: @""; }
 - (PSSpecifier *)msb_group:(NSString *)ident label:(NSString *)label footer:(NSString *)footer {
-	PSSpecifier *g = [PSSpecifier groupSpecifierWithName:label];
+	PSSpecifier *g = [PSSpecifier groupSpecifierWithName:MSBDZH(label)];
 	[g setProperty:ident forKey:@"id"];
-	if (footer) [g setProperty:footer forKey:@"footerText"];
+	if (footer) [g setProperty:MSBDZH(footer) forKey:@"footerText"];
 	return g;
 }
 - (PSSpecifier *)msb_button:(NSString *)ident name:(NSString *)name action:(SEL)action {
-	PSSpecifier *b = [PSSpecifier preferenceSpecifierNamed:name target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+	PSSpecifier *b = [PSSpecifier preferenceSpecifierNamed:MSBDZH(name) target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
 	[b setProperty:ident forKey:@"id"];
 	b.buttonAction = action;
 	return b;
@@ -196,13 +197,13 @@ static NSString *MSBDiagNum(double v, int decimals) {
 			[out addObject:[self msb_row:[@"ADV_PART_" stringByAppendingString:nm] name:nm value:MSBDiagBytes(bytes[i])]];
 			[sh appendFormat:@"p:%@;", nm];
 		}
-		if (rows < n) { [out addObject:[self msb_row:@"ADV_PART_OTHER" name:[NSString stringWithFormat:@"%d other parts", n - rows] value:MSBDiagBytes(other)]]; [sh appendFormat:@"o:%d;", n - rows]; }
+		if (rows < n) { [out addObject:[self msb_row:@"ADV_PART_OTHER" name:[NSString stringWithFormat:MSBDZH(@"%d other parts"), n - rows] value:MSBDiagBytes(other)]]; [sh appendFormat:@"o:%d;", n - rows]; }
 		MSBDTCPart mine[32]; int m = MSBDTCWalkSelf(mine, 32); uint64_t inSettings = 0;
 		for (int i = 0; i < m; i++) inSettings += mine[i].resident;
 		[out addObject:[self msb_row:@"ADV_SETTINGS_PARTS" name:@"In Settings (this page's parts)" value:MSBDiagBytes(inSettings)]];
 		double cpu = [cost[@"cpu"] doubleValue], wk = [cost[@"wakeups"] doubleValue];
 		[out addObject:[self msb_row:@"ADV_SB_CPU" name:@"SpringBoard CPU" value:cpu >= 0 ? [NSString stringWithFormat:@"%@ %%", MSBDiagNum(cpu, cpu < 10 ? 1 : 0)] : @"Measuring…"]];
-		[out addObject:[self msb_row:@"ADV_SB_WAKE" name:@"SpringBoard Wakeups" value:wk >= 0 ? [NSString stringWithFormat:@"%@ per second", MSBDiagNum(wk, 0)] : @"Measuring…"]];
+		[out addObject:[self msb_row:@"ADV_SB_WAKE" name:@"SpringBoard Wakeups" value:wk >= 0 ? [NSString stringWithFormat:MSBDZH(@"%@ per second"), MSBDiagNum(wk, 0)] : @"Measuring…"]];
 		[sh appendString:@"cost;"];
 	}
 	// 2. System Address-Space Health (shown by its answer)
@@ -213,22 +214,22 @@ static NSString *MSBDiagNum(double v, int decimals) {
 	BOOL waiting = !answered && now - _asidAskedAt < 5.0;
 	if (show != kMSBDAsidShowHidden) {
 		[out addObject:[self msb_group:@"ADV_ASID_GROUP" label:@"System Address-Space Health" footer:@"Some jailbreaks slowly use up the system's address spaces until apps stop opening. A restart resets it."]];
-		PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:@"Address Spaces" target:self set:NULL get:NULL detail:Nil cell:PSStaticTextCell edit:Nil];
+		PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Address Spaces") target:self set:NULL get:NULL detail:Nil cell:PSStaticTextCell edit:Nil];
 		[row setProperty:@"ADV_ASID_STATE" forKey:@"id"];
 		[row setProperty:[MSBAsidStateCell class] forKey:@"cellClass"];
 		[row setProperty:@60 forKey:@"height"];
 		long leaked = [as[@"leaked"] longValue];
 		int level = show == kMSBDAsidShowState ? MSBDAsidLevel(leaked) : kMSBDAsidUnknown;
 		[row setProperty:@(level) forKey:@"msbdAsidLevel"];
-		[row setProperty:waiting ? @"Reading…" : [NSString stringWithUTF8String:MSBDAsidLevelName(level)] forKey:@"msbdAsidState"];
-		if (level != kMSBDAsidUnknown) [row setProperty:[NSString stringWithFormat:@"%@ leaked since the last restart", MSBDiagNum((double)leaked, 0)] forKey:@"msbdAsidSub"];
+		[row setProperty:MSBDZH(waiting ? @"Reading…" : [NSString stringWithUTF8String:MSBDAsidLevelName(level)]) forKey:@"msbdAsidState"];
+		if (level != kMSBDAsidUnknown) [row setProperty:[NSString stringWithFormat:MSBDZH(@"%@ leaked since the last restart"), MSBDiagNum((double)leaked, 0)] forKey:@"msbdAsidSub"];
 		[out addObject:row];
 		[out addObject:[self msb_button:@"ADV_ASID_REFRESH" name:@"Refresh" action:@selector(msb_refreshAsid:)]];
 		[sh appendFormat:@"asid:%d:%d:%ld:%d;", show, level, leaked, waiting];
 	} else [sh appendString:@"asid:hidden;"];
 	// 3. Performance Check
 	[out addObject:[self msb_group:@"ADV_PERF_GROUP" label:@"Performance Check" footer:@"Runs only when you tap it."]];
-	NSString *btn = _running ? [NSString stringWithFormat:@"Cancel (%d %%)", (int)((_run ? _run->progress : 0) * 100)] : @"Run Performance Check";
+	NSString *btn = _running ? [NSString stringWithFormat:MSBDZH(@"Cancel (%d %%)"), (int)((_run ? _run->progress : 0) * 100)] : @"Run Performance Check";
 	[out addObject:[self msb_button:@"ADV_PERF_RUN" name:btn action:@selector(msb_runCheck:)]];
 	NSArray *results = [self msb_results];
 	NSDictionary *last = results.count ? results[0] : nil, *prev = results.count > 1 ? results[1] : nil;
@@ -237,12 +238,12 @@ static NSString *MSBDiagNum(double v, int decimals) {
 		NSString *(^val)(NSString *, int, NSString *) = ^NSString *(NSString *k, int dec, NSString *unit) {
 			double v = [last[k] doubleValue];
 			NSString *s = [NSString stringWithFormat:@"%@%@", MSBDiagNum(v, dec), unit];
-			return prev[k] ? [NSString stringWithFormat:@"%@  (last %@)", s, MSBDiagNum([prev[k] doubleValue], dec)] : s;
+			return prev[k] ? [NSString stringWithFormat:MSBDZH(@"%@  (last %@)"), s, MSBDiagNum([prev[k] doubleValue], dec)] : s;
 		};
 		[out addObject:[self msb_row:@"ADV_PERF_SINGLE" name:@"Single-Core" value:val(@"single", 0, @"")]];
 		[out addObject:[self msb_row:@"ADV_PERF_MULTI" name:@"Multi-Core" value:val(@"multi", 0, @"")]];
 		[out addObject:[self msb_row:@"ADV_PERF_COPY" name:@"Memory Copy" value:val(@"copyGBs", 1, @" GB/s")]];
-		[out addObject:[self msb_row:@"ADV_PERF_TIMER" name:@"Timer Accuracy" value:[last[@"lateMedMs"] doubleValue] >= 0 ? val(@"lateMedMs", 2, @" ms late") : @"Not measured"]];
+		[out addObject:[self msb_row:@"ADV_PERF_TIMER" name:@"Timer Accuracy" value:[last[@"lateMedMs"] doubleValue] >= 0 ? val(@"lateMedMs", 2, MSBDZH(@" ms late")) : @"Not measured"]];
 		[sh appendString:@"perf:rows;"];
 	}
 	[sh appendFormat:@"run:%d;", _running];

@@ -5,6 +5,7 @@
 // modification already changing (its state file: part labels only, never a name). The picture: Initials by default; "Choose from Photos..." is the
 // system's own picker (it runs outside Settings and gives only the picture picked: no permission prompt), a small copy kept beside our files.
 #import <Foundation/Foundation.h>
+#import "../../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <PhotosUI/PhotosUI.h>
 #import <notify.h>
@@ -136,7 +137,7 @@ NSString *MSBMacLockScreenValue(void) { return MLSettingsFrom(MLSStored(), MLSOS
 - (NSArray *)specifiers {
 	if (_specifiers) return _specifiers;
 	if (!MSBDLineEnabled(@"MacStatusBar")) {
-		self.title = @"Lock Screen";
+		self.title = MSBDZH(@"Lock Screen");
 		PSSpecifier *note = [PSSpecifier groupSpecifierWithID:@"MLS_NOTE_GROUP"];
 		[note setProperty:@"MacStatusBar is off, and with it the Lock Screen features. Turn it on in Status Bar to change these settings. Takes effect after a respring." forKey:@"footerText"];
 		_specifiers = [NSMutableArray arrayWithObject:note];

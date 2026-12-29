@@ -420,6 +420,7 @@ static void DMCtxPlaceArrow(UIView *menu) {
     BOOL ok = rec.count == 4 && DMContextMenuTheme() && fabs([rec[2] doubleValue] - sz.width) < 0.6 && fabs([rec[3] doubleValue] - sz.height) < 0.6;
     if (!ok) { if (arrow && !arrow.hidden) arrow.hidden = YES; return; }
     int dir = [rec[0] intValue];
+    BOOL flatArrow = dir == MSBDArrowRight; // avoid the second masked backdrop on reflected Dock
     CGFloat off = [rec[1] doubleValue], W = kMSBDArrowWidth, H = kMSBDArrowHeight, o = 0.5;
     UIVisualEffectView *fx = nil;
     if (!arrow) {
@@ -427,21 +428,29 @@ static void DMCtxPlaceArrow(UIView *menu) {
         arrow.userInteractionEnabled = NO;
         arrow.accessibilityElementsHidden = YES;
         objc_setAssociatedObject(arrow, kCtxArrowViewKey, (id)kCFBooleanTrue, OBJC_ASSOCIATION_RETAIN_NONATOMIC);   // (marks it: DMCtxMenuBackdrop leaves it out)
-        fx = [[UIVisualEffectView alloc] initWithEffect:[UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];   // (until the menu's own is there, below)
+        fx = [[UIVisualEffectView alloc] initWithEffect:flatArrow ? nil : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial]];
+        if (flatArrow) fx.backgroundColor = [UIColor.systemBackgroundColor colorWithAlphaComponent:0.87];   // (until the menu's own is there, below)
         fx.userInteractionEnabled = NO;
         [arrow addSubview:fx];
         objc_setAssociatedObject(menu, kCtxArrowViewKey, arrow, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         [menu insertSubview:arrow atIndex:0];   // (under the list: the 0.5 pt that overlaps the menu's edge lies under its own material)
     } else for (UIView *v in arrow.subviews) if ([v isKindOfClass:[UIVisualEffectView class]]) fx = (UIVisualEffectView *)v;
-    static char kLookKey;
+    static char kLookKey, kFlatArrowKey;
+    NSNumber *oldFlat = objc_getAssociatedObject(arrow, &kFlatArrowKey);
+    if ((oldFlat && oldFlat.boolValue != flatArrow) || (flatArrow && !oldFlat && fx.effect)) {
+        fx.effect = flatArrow ? nil : [UIBlurEffect effectWithStyle:UIBlurEffectStyleSystemMaterial];
+        fx.backgroundColor = flatArrow ? [UIColor.systemBackgroundColor colorWithAlphaComponent:0.87] : UIColor.clearColor;
+        objc_setAssociatedObject(arrow, &kLookKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    if (flatArrow || oldFlat) objc_setAssociatedObject(arrow, &kFlatArrowKey, @(flatArrow), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     BOOL redraw = NO;
     if (!objc_getAssociatedObject(arrow, &kLookKey)) {   // (the menu's own material and shadow: its list -- and its blur -- come after the menu's first layout pass)
         UIVisualEffectView *look = DMCtxMenuBackdrop(menu);
         if (look) {
             objc_setAssociatedObject(arrow, &kLookKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
-            fx.effect = look.effect;
+            if (!flatArrow) fx.effect = look.effect;
             id effects = nil; @try { effects = [look valueForKey:@"backgroundEffects"]; } @catch (id e) {}   // (UIKit's own menus set their blur this way)
-            if ([effects isKindOfClass:[NSArray class]] && [effects count]) { @try { [fx setValue:effects forKey:@"backgroundEffects"]; } @catch (id e) {} }
+            if (!flatArrow && [effects isKindOfClass:[NSArray class]] && [effects count]) { @try { [fx setValue:effects forKey:@"backgroundEffects"]; } @catch (id e) {} }
             CALayer *shadowFrom = nil;   // (the list's shadow, if UIKit gave it one)
             for (CALayer *l = look.layer; l && l != menu.layer.superlayer; l = l.superlayer) if (l.shadowOpacity > 0.01) { shadowFrom = l; break; }
             if (shadowFrom) {

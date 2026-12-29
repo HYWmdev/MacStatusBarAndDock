@@ -5,6 +5,7 @@
 // (behaviour-preserving mechanical move from StatusBar.x, Wave 2 M03)
 #define MSBD_DISP_MODULE_TU 1
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -625,7 +626,7 @@ static void DMDispMenuOpenPlain(UIButton *btn, int os, BOOL onTV) {
                 if ([sc isKindOfClass:[UIWindowScene class]] && ((UIWindowScene *)sc).screen && ((UIWindowScene *)sc).screen != main) extended = YES;
         } @catch (NSException *e) {}
     }
-    NSArray *items = @[ [[DMRow alloc] initWithTitle:@"External Display" enabled:NO handler:nil],
+    NSArray *items = @[ [[DMRow alloc] initWithTitle:MSBDZH(@"External Display") enabled:NO handler:nil],
                         [[DMRow alloc] initWithTitle:(extended ? @"Extended Display" : @"Mirroring the iPad") enabled:NO handler:nil] ];
 #if MSBD_EXT15
     // (iPadOS 15: the switch, or why it cannot be turned on. The two rows above stay as they are: tools/test-displayrows.sh reads them)
@@ -719,7 +720,7 @@ __attribute__((noinline)) static void DMDispMenuOpen(UIButton *btn) {
 #endif
     if (os >= 16 && display) {
         [items addObject:[NSNull null]];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Display Settings…" enabled:extended handler:DMCloseThen(^{ DMDispSettingsOpen(display, onTV); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Display Settings…") enabled:extended handler:DMCloseThen(^{ DMDispSettingsOpen(display, onTV); })]];
     }
     DMPresentMenu(btn, kDispLabelKey, kDispPillKey, items);
     DMLog([NSString stringWithFormat:@"[display] menu opened on the %@'s bar: %@ (%@, %@, settings %@)", onTV ? @"TV" : @"iPad", display ?: @"no key", line,
@@ -905,7 +906,7 @@ static UILabel *DMDispLabel(NSString *t, UIFont *f, UIColor *c) {
         [_stack addArrangedSubview:DMDispLabel(@MSBD_DISP_TEXT_USE_IPAD_ASK, [UIFont systemFontOfSize:12], [UIColor labelColor])];
         [_stack addArrangedSubview:[self dm_gap:6]];
         UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem];
-        [cancel setTitle:@"Cancel" forState:UIControlStateNormal];
+        [cancel setTitle:MSBDZH(@"Cancel") forState:UIControlStateNormal];
         [cancel addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { ws.askingUseIPad = NO; [ws dm_reload]; }] forControlEvents:UIControlEventTouchUpInside];
         [buttons addArrangedSubview:cancel];
         UIButton *ok = [UIButton buttonWithType:UIButtonTypeSystem];
@@ -995,7 +996,7 @@ static void DMDispSettingsOpenIPad(NSString *display) {
         CGRect d = DMNativeDesktop();
         CGFloat sc = MSBDScreenScaleForWindow(gNativeLayer);
         CGFloat width = 460, height = MIN(MAX(320.0, d.size.height - 60.0), 640.0);
-        w = [[DMDispSettingsWindow alloc] initWithTitle:@"Display Settings" frame:MSBDPixelSnapRect(CGRectMake(CGRectGetMidX(d) - width / 2.0, CGRectGetMidY(d) - height / 2.0, width, height), sc)];
+        w = [[DMDispSettingsWindow alloc] initWithTitle:MSBDZH(@"Display Settings") frame:MSBDPixelSnapRect(CGRectMake(CGRectGetMidX(d) - width / 2.0, CGRectGetMidY(d) - height / 2.0, width, height), sc)];
         w.appName = @"Display Settings";
         w.minSize = CGSizeMake(380, 300);
         DMDispSettingsView *v = [[DMDispSettingsView alloc] initWithDisplay:display];
@@ -1133,14 +1134,14 @@ static void DMDispSettingsOpenTV(NSString *display) {
     UIView *bar = [[UIView alloc] initWithFrame:CGRectMake(0, 0, W, T)];
     bar.backgroundColor = [UIColor secondarySystemBackgroundColor];
     UILabel *title = [[UILabel alloc] initWithFrame:bar.bounds];
-    title.text = @"Display Settings"; title.textAlignment = NSTextAlignmentCenter; title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
+    title.text = MSBDZH(@"Display Settings"); title.textAlignment = NSTextAlignmentCenter; title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold];
     [bar addSubview:title];
     UIButton *red = [UIButton buttonWithType:UIButtonTypeCustom];   // (the red light: closes it; its touch area round it)
     red.frame = CGRectMake(2, -1, 32, 32);
     UIView *dot = [[UIView alloc] initWithFrame:CGRectMake(11, 9, 14, 14)];
     dot.backgroundColor = DMLightColor(0); dot.layer.cornerRadius = 7; dot.userInteractionEnabled = NO;
     [red addSubview:dot];
-    red.accessibilityLabel = @"Close";
+    red.accessibilityLabel = MSBDZH(@"Close");
     [red addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMDispPanelClose(@"the red light"); }] forControlEvents:UIControlEventTouchUpInside];
     [bar addSubview:red];
     if (!gDMDispPanelMover) gDMDispPanelMover = [DMDispPanelMover new];
@@ -1872,7 +1873,7 @@ static void DMCheckExtDisplayNotice(void) {
     DMWelcomeSetPref(CFSTR("extDisplayNoticeShown"), kCFBooleanTrue);   // (set as it appears: whatever happens next, it is never shown again)
     UIWindow *w = MSBDMakeAlertWindow(UIWindowLevelAlert + 10.0); DMSnapInvalidate();   // (marked: other alerts of ours wait for it; on the iPad)
     gExtNoticeWindow = w;
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"External Display"
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:MSBDZH(@"External Display")
         message:[NSString stringWithFormat:@"To use windowed apps on this display, open them from its App Library. Apps opened from the Dock or Spotlight open on the iPad, and windows can't be moved between displays yet. For apps anywhere on this display, turn off Enable Windowing in %@ and use Stage Manager.", MSBDWindowsSettingsPath()]   // (1.6.0: Enable Windowing is on the Windows & Multitasking page)
         preferredStyle:UIAlertControllerStyleAlert];
     void (^close)(NSString *) = ^(NSString *how) {
@@ -1880,8 +1881,8 @@ static void DMCheckExtDisplayNotice(void) {
         gExtNoticeWindow.hidden = YES; gExtNoticeWindow = nil;
         DMLog([NSString stringWithFormat:@"[extnotice] closed: %@", how]);
     };
-    [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) { close(@"OK"); }]];
-    [a addAction:[UIAlertAction actionWithTitle:@"Open Settings" style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) { close(@"Open Settings"); DMOpenStatusBarSettings(3); }]];   // (the Windows & Multitasking page: Enable Windowing is there since 1.6.0)
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"OK") style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) { close(@"OK"); }]];
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Open Settings") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) { close(@"Open Settings"); DMOpenStatusBarSettings(3); }]];   // (the Windows & Multitasking page: Enable Windowing is there since 1.6.0)
     [w.rootViewController presentViewController:a animated:YES completion:nil];
     MSBDAlertCloseOnLock(w, ^{ gExtNoticeWindow = nil; DMLog(@"[extnotice] put away: locked (counts as shown)"); });
     DMLog([NSString stringWithFormat:@"[extnotice] shown%@", forced ? @" (debug trigger)" : @""]);

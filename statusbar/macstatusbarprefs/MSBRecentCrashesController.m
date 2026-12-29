@@ -2,6 +2,7 @@
 // Lists recent crash reports from /var/mobile/Library/Logs/CrashReporter (filtered by Include Background Daemon Crashes)
 // and asks SpringBoard to open any tapped report in DMCrashReportWindow (or presents sanitized text directly if SpringBoard is unavailable).
 #import <Foundation/Foundation.h>
+#import "../../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <notify.h>
 #import <Preferences/PSListController.h>
@@ -16,7 +17,7 @@
 
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	self.title = @"Recent Crash Reports";
+	self.title = MSBDZH(@"Recent Crash Reports");
 }
 
 - (NSArray *)specifiers {
@@ -70,7 +71,7 @@
 
 	NSUInteger limit = MIN((NSUInteger)25, items.count);
 	if (limit == 0) {
-		PSSpecifier *empty = [PSSpecifier preferenceSpecifierNamed:@"No recent crash reports" target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
+		PSSpecifier *empty = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"No recent crash reports") target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
 		[empty setProperty:@NO forKey:@"enabled"];
 		[specs addObject:empty];
 	} else {

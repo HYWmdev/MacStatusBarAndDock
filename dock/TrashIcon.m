@@ -7,6 +7,7 @@
 // Finder's (Move to Trash, or the drives ejected). An app dragged off the Dock onto it (SpringBoard's own icon drag) leaves the Dock: a drop
 // interaction here, the app goes to the Home Screen as Remove from Dock in its menu does (Dock.x).
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #include <notify.h>
@@ -350,8 +351,8 @@ static NSUInteger DMTrashPublishedCount(void) {
     return [UIContextMenuConfiguration configurationWithIdentifier:nil previewProvider:nil actionProvider:^UIMenu *(NSArray *s) {
         DM_FEATURE_MARK("dock-trash-menu");
         NSUInteger n = DMTrashPublishedCount();
-        UIAction *open = [UIAction actionWithTitle:@"Open" image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *a) { notify_post(kMSBDTrashOpenName); }];
-        UIAction *empty = [UIAction actionWithTitle:@"Empty Trash" image:[UIImage systemImageNamed:@"trash.slash"] identifier:nil handler:^(UIAction *a) {
+        UIAction *open = [UIAction actionWithTitle:MSBDZH(@"Open") image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *a) { notify_post(kMSBDTrashOpenName); }];
+        UIAction *empty = [UIAction actionWithTitle:MSBDZH(@"Empty Trash") image:[UIImage systemImageNamed:@"trash.slash"] identifier:nil handler:^(UIAction *a) {
             DMLog(@"[trash] Empty Trash from the Dock: Finder asks first"); notify_post(kMSBDTrashEmptyName); }];
         empty.attributes = n ? UIMenuElementAttributesDestructive : UIMenuElementAttributesDisabled;
         return [UIMenu menuWithTitle:@"" children:@[open, [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[empty]]]];

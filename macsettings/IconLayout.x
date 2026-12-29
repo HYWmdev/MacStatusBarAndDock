@@ -85,11 +85,57 @@ static int ILDockPosition(void) {
     return chosen ? chosen() : 0;
 }
 
+// 1.9.4plusx: B20B verified folder guard, no diagnostic branches.
+// The existing ILCheckSoon re-entry is guarded too.
+#import <sys/sysctl.h>
+typedef struct { unsigned short cols, rows; } ILB19Grid;
+
+static id ILB19Object(id obj, const char *name) {
+    SEL s = sel_registerName(name);
+    Method m = obj ? class_getInstanceMethod(object_getClass(obj), s) : NULL;
+    if (!m || strcmp(method_getTypeEncoding(m) ?: "", "@16@0:8")) return nil;
+    return ((id (*)(id, SEL))objc_msgSend)(obj, s);
+}
+
+static unsigned ILB19FolderColumns(UIView *list) {
+    static BOOL device;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        char hw[64] = {0}; size_t n = sizeof hw;
+        NSOperatingSystemVersion v = NSProcessInfo.processInfo.operatingSystemVersion;
+        device = v.majorVersion == 17 && v.minorVersion == 1 && v.patchVersion == 1 &&
+            sysctlbyname("hw.machine", hw, &n, NULL, 0) == 0 &&
+            (!strcmp(hw, "iPad11,1") || !strcmp(hw, "iPad11,2"));
+    });
+    if (!device || !NSThread.isMainThread || list.window.screen != UIScreen.mainScreen) return NO;
+    @try {
+        // A temporary zoom wrapper can replace the normal parent. Use the native
+        // folder location and 48-cell model, independent of bounds and orientation.
+        id loc = ILB19Object(list, "iconLocation");
+        if (![loc isKindOfClass:NSString.class] || ![loc isEqualToString:@"SBIconLocationFolder"]) return NO;
+        id model = ILB19Object(list, "model");
+        SEL s = sel_registerName("gridSize");
+        Method m = model ? class_getInstanceMethod(object_getClass(model), s) : NULL;
+        if (!m || method_getNumberOfArguments(m) != 2) return NO;
+        char ret[64] = {0}; method_getReturnType(m, ret, sizeof ret);
+        if (strcmp(ret, "{SBHIconGridSize=SS}")) return NO;
+        ILB19Grid g = ((ILB19Grid (*)(id, SEL))objc_msgSend)(model, s);
+        if ((g.cols == 6 && g.rows == 8) || (g.cols == 8 && g.rows == 6)) return g.cols;
+        return 0;
+    } @catch (NSException *e) { return NO; }
+}
+
+
+
 static void ILAfterLayout(UIView *list) {
     if (MSTestFlag("/tmp/macsettings-noiconfix")) return;
     if (!list.window || list.bounds.size.width < 100 || ILEditing(list)) return;
     NSString *cls = NSStringFromClass([list class]);
-    if (![cls isEqualToString:@"SBIconListView"]) return;   // (the Dock's and folders' lists are left alone)
+    if (![cls isEqualToString:@"SBIconListView"]) return;
+    unsigned cols = ILB19FolderColumns(list);
+    if (cols) {
+        return;
+    }
     long long o = [list respondsToSelector:@selector(layoutOrientation)] ? [(SBIconListView *)list layoutOrientation] : 0;
     ILLoad();
     Class iconViewClass = ILIconViewClass();
@@ -115,7 +161,9 @@ static void ILAfterLayout(UIView *list) {
     for (UIView *iv in list.subviews) {
         if (![iv isKindOfClass:iconViewClass] || iv.hidden) continue;
         CGRect f = iv.frame;
-        if (f.origin.x < -1 || CGRectGetMaxX(f) > w + 1) { off = YES; break; }
+        if (f.origin.x < -1 || CGRectGetMaxX(f) > w + 1) {
+            off = YES; break;
+        }
     }
     if (!off) return;
     int moved = 0, missing = 0;
@@ -128,7 +176,8 @@ static void ILAfterLayout(UIView *list) {
         CGSize s = iv.bounds.size;
         p.x = MIN(MAX(p.x, s.width / 2), w - s.width / 2);   // (always fully on the screen)
         p.y = MIN(MAX(p.y, s.height / 2), h - s.height / 2);
-        if (!CGPointEqualToPoint(iv.center, p)) { iv.center = p; moved++; }
+        CGPoint before = iv.center;
+        if (!CGPointEqualToPoint(before, p)) { iv.center = p; moved++; }
     }
     if (moved || missing) ILMLog([NSString stringWithFormat:@"[iconlayout] portrait list %p: %d icon(s) moved to their landscape places, %d without one", list, moved, missing]);
 }

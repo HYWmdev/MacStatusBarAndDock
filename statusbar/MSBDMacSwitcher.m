@@ -6,6 +6,7 @@
 // What it uses from the rest of the core comes through MSBDMacSwitcherCore.h; what the core uses from it, through MSBDMacSwitcher.h.
 #define MSBD_MSW_MODULE_TU 1
 #import <mach-o/loader.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <objc/runtime.h>
@@ -1131,7 +1132,7 @@ static NSInteger DMMSWCurId(void) { return gMSWDesks.count ? gMSWDesks[MIN(gMSWC
 //  "stages": an AerialStage, a ZetsuWindow, an AXWindowView --; Stage Manager by its stages, MacSwitcherSM.h; no engine: Finder's windows)
 static BOOL DMMSWDesktopsHere(void) { return gMSWOn; }
 static BOOL DMMSWMulti(void) { return DMMSWDesktopsHere() && gMSWDesks.count > 1; }
-static NSString *DMMSWDeskName(NSUInteger i) { return [NSString stringWithFormat:@"Desktop %lu", (unsigned long)i + 1]; }
+static NSString *DMMSWDeskName(NSUInteger i) { return [NSString stringWithFormat:MSBDZH(@"Desktop %lu"), (unsigned long)i + 1]; }
 static NSString *DMMSWStatePath(void) { return [NSHomeDirectory() stringByAppendingPathComponent:@MSBD_MSW_STATE_FILE]; }   // (common/DisplayPrefs.h: the registry reads it too)
 // The desktops kept while the Mac Switcher is off (DMMSWKeepForLater / DMMSWBringBack): a file of their own beside the desktops file, written as it
 // goes off and read once as it comes on -- nothing in between touches it (a respring, a save of the one desktop). gMSWKept: the same, in this run.
@@ -8318,7 +8319,7 @@ static UIWindow *DMRStripEnsureWindow(void) {
         [root addSubview:handle];
         UIView *touch = [[UIView alloc] initWithFrame:CGRectZero];
         touch.backgroundColor = [UIColor clearColor]; touch.hidden = YES;
-        touch.isAccessibilityElement = YES; touch.accessibilityLabel = @"Recent Windows Strip"; touch.accessibilityHint = @"Shows the recent windows"; touch.accessibilityTraits = UIAccessibilityTraitButton;
+        touch.isAccessibilityElement = YES; touch.accessibilityLabel = MSBDZH(@"Recent Windows Strip"); touch.accessibilityHint = @"Shows the recent windows"; touch.accessibilityTraits = UIAccessibilityTraitButton;
         [touch addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:[DMRStripTarget shared] action:@selector(handleTap:)]];
         [touch addGestureRecognizer:[[UIPanGestureRecognizer alloc] initWithTarget:[DMRStripTarget shared] action:@selector(handlePan:)]];
         [root addSubview:touch];
@@ -9538,7 +9539,7 @@ static void DMRStripCardMenu(DMRStripCard *c, NSString *how) {
     if (!host || DMGARefuses(@"menu")) return;
     NSString *k = [c.key copy], *name = DMRStripIsNativeKey(k) ? [k substringFromIndex:7] : (DMCall(DMProxyForBundle(k), @"localizedName") ?: k);
     NSArray<DMNativeWindow *> *members = DMRStripIsNativeKey(k) ? [gRStripGroups[k] copy] : nil;
-    NSMutableArray *items = [NSMutableArray arrayWithObject:[[DMRow alloc] initWithTitle:members.count > 1 ? @"Bring Back All" : @"Bring Back" enabled:YES handler:DMCloseThen(^{ DMRStripCard *x = gRStripCards[k]; if (x) DMRStripPick(x, YES, @"the card's Bring Back"); })]];
+    NSMutableArray *items = [NSMutableArray arrayWithObject:[[DMRow alloc] initWithTitle:members.count > 1 ? MSBDZH(@"Bring Back All") : MSBDZH(@"Bring Back") enabled:YES handler:DMCloseThen(^{ DMRStripCard *x = gRStripCards[k]; if (x) DMRStripPick(x, YES, @"the card's Bring Back"); })]];
     if (members.count > 1) {   // (each of its windows by name: back alone, no swap, as a Mac's pile's pick)
         [items addObject:[NSNull null]];
         for (DMNativeWindow *nw in members) {
@@ -9547,7 +9548,7 @@ static void DMRStripCardMenu(DMRStripCard *c, NSString *how) {
         }
         [items addObject:[NSNull null]];
     }
-    [items addObject:[[DMRow alloc] initWithTitle:members.count > 1 ? @"Close Windows" : @"Close Window" enabled:YES handler:DMCloseThen(^{ DMRStripCloseCard(k); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:members.count > 1 ? MSBDZH(@"Close Windows") : MSBDZH(@"Close Window") enabled:YES handler:DMCloseThen(^{ DMRStripCloseCard(k); })]];
     UIControl *o = DMMakeOverlayFor(host, 0.0, YES);
     [o addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMCloseOverlay(); }] forControlEvents:UIControlEventTouchUpInside];
     CGRect anchor = [host convertRect:DMRStripCardScreenRect(c) fromCoordinateSpace:[UIScreen mainScreen].coordinateSpace];
@@ -11716,7 +11717,7 @@ static NSArray *DMMSWSMCollect(UIView *root) {
         for (DMNativeWindow *w in [gNativeWindows copy]) {
             if (w.hidden || !w.superview || w.alpha < 0.05) continue;
             DMMSWTile *t = [DMMSWTile new];
-            t.kind = DMMSWKindNative; t.source = w; t.title = w.title.length ? w.title : (w.appName ?: @"Window"); t.native = w;
+            t.kind = DMMSWKindNative; t.source = w; t.title = w.title.length ? w.title : (w.appName ?: MSBDZH(@"Window")); t.native = w;
             t.inner = [[UIView alloc] initWithFrame:root.bounds];
             t.inner.userInteractionEnabled = NO;
             CGRect r = CGRectNull;

@@ -7,6 +7,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <mach-o/loader.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <objc/runtime.h>
@@ -294,7 +295,7 @@ static DMLightGroup *DMLightGroupAttach(UIView *container, NSArray<UIControl *> 
             NSInteger which = -1;
             for (UIView *sub in b.subviews) if (sub.tag >= 300 && sub.tag <= 302) { which = sub.tag - 300; break; }
             if (which < 0) { NSUInteger i = [buttons indexOfObjectIdenticalTo:b]; if (i < dots.count && dots[i].tag >= 300 && dots[i].tag <= 302) which = dots[i].tag - 300; }
-            if (which >= 0) b.accessibilityLabel = which == 0 ? @"Close" : (which == 1 ? @"Minimize" : @"Full Screen");
+            if (which >= 0) b.accessibilityLabel = which == 0 ? MSBDZH(@"Close") : (which == 1 ? MSBDZH(@"Minimize") : MSBDZH(@"Full Screen"));
         }
         if ([[b actionsForTarget:g forControlEvent:UIControlEventTouchDown] count]) continue;
         [b addTarget:g action:@selector(down) forControlEvents:UIControlEventTouchDown | UIControlEventTouchDragEnter];
@@ -1701,7 +1702,7 @@ static void DMOpenWindowMenu(UIButton *btn) {
         @[ @[@"Small", @"small"], @[@"Large", @"large"] ] ];
     NSMutableArray *items = [NSMutableArray array];
     if (DMActiveEngine() != DMEngineNone) {   // "Open Apps as Windows" (Aerial's Control Center toggle / our own switch with MilkyWay) and "Fit to Window", in a section of their own at the top
-        DMRow *openRow = [[DMRow alloc] initWithTitle:@"Open Apps as Windows" enabled:YES handler:DMCloseThen(^{
+        DMRow *openRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Open Apps as Windows") enabled:YES handler:DMCloseThen(^{
             BOOL now = !DMWindowedLaunchOn();
             DMSetWindowedLaunch(now);
             DMLog([NSString stringWithFormat:@"[window] Open Apps as Windows switched %@", now ? @"on" : @"off"]);
@@ -1709,34 +1710,34 @@ static void DMOpenWindowMenu(UIButton *btn) {
         openRow.checked = DMWindowedLaunchOn();
         [items addObject:openRow];
         BOOL fit = DMFitEnabled();
-        DMRow *fitRow = [[DMRow alloc] initWithTitle:@"Fit to Window" enabled:YES handler:DMCloseThen(^{
+        DMRow *fitRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Fit to Window") enabled:YES handler:DMCloseThen(^{
             BOOL now = !DMFitEnabled();
             DMSetFitEnabled(now);
             DMLog([NSString stringWithFormat:@"[window] Fit to Window switched %@", now ? @"on" : @"off"]);
         })];
         fitRow.checked = fit;
         [items addObject:fitRow];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Minimize All Windows" enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Minimize All Windows") enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
         // Bring All to Front, as on a Mac: the front app's windows above the other apps' windows -- and the windows tucked behind a full-screen app over it,
         // as this row did alone before 1.8.4.1 (WindowFront.h DMBringAllToFrontNow; item 6). Send All to Back, ours: the windows behind the full-screen app
         // again, offered while they are pinned in front of it (also after a Dock tap brought the full-screen app over the windows with Windows Behind
         // Full-Screen Apps off: DMBringFullScreenAppForward).
-        if (aboutActive && DMVisibleWindowCount() > 0) [items addObject:[[DMRow alloc] initWithTitle:@"Bring All to Front" enabled:YES handler:DMCloseThen(^{ DMBringAllToFrontNow(); })]];
+        if (aboutActive && DMVisibleWindowCount() > 0) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Bring All to Front") enabled:YES handler:DMCloseThen(^{ DMBringAllToFrontNow(); })]];
         if ((gWindowsBehindApps || gFullScreenRaised) && gWindowsPinnedForward && DMVisibleWindowCount() > 0)
-            [items addObject:[[DMRow alloc] initWithTitle:@"Send All to Back" enabled:YES handler:DMCloseThen(^{ DMToggleWindowsForward(); })]];
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Send All to Back") enabled:YES handler:DMCloseThen(^{ DMToggleWindowsForward(); })]];
         // (the Recent Windows Strip, 1.8.8.4: Move to Strip, the window in front into it, as Command-M with the switch on; stepped aside under a window,
         //  Show Recent Windows brings it out over the windows, as the pointer at the edge does, 1.8.8.2 F29)
-        if (aboutActive && DMRStripMoveOffered()) [items addObject:[[DMRow alloc] initWithTitle:@"Move to Strip" enabled:YES handler:DMCloseThen(^{ DMMinimizeActiveApp(); })]];
-        if (DMRStripMenuOffered()) [items addObject:[[DMRow alloc] initWithTitle:@"Show Recent Windows" enabled:YES handler:DMCloseThen(^{ DMRStripMenuReveal(); })]];
+        if (aboutActive && DMRStripMoveOffered()) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Move to Strip") enabled:YES handler:DMCloseThen(^{ DMMinimizeActiveApp(); })]];
+        if (DMRStripMenuOffered()) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Show Recent Windows") enabled:YES handler:DMCloseThen(^{ DMRStripMenuReveal(); })]];
     } else if (DMSMEngine()) {   // (the same rows as with our other engines)
-        DMRow *openRow = [[DMRow alloc] initWithTitle:@"Open Apps as Windows" enabled:YES handler:DMCloseThen(^{
+        DMRow *openRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Open Apps as Windows") enabled:YES handler:DMCloseThen(^{
             BOOL now = !DMWindowedLaunchOn();
             DMSetWindowedLaunch(now);
             DMLog([NSString stringWithFormat:@"[window] Open Apps as Windows switched %@ (Stage Manager)", now ? @"on" : @"off"]);
         })];
         openRow.checked = DMWindowedLaunchOn();
         [items addObject:openRow];
-        DMRow *fitRow = [[DMRow alloc] initWithTitle:@"Fit to Window" enabled:YES handler:DMCloseThen(^{
+        DMRow *fitRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Fit to Window") enabled:YES handler:DMCloseThen(^{
             BOOL now = !DMFitEnabled();
             DMSetFitEnabled(now);
             DMLog([NSString stringWithFormat:@"[window] Fit to Window switched %@ (Stage Manager)", now ? @"on" : @"off"]);
@@ -1744,34 +1745,34 @@ static void DMOpenWindowMenu(UIButton *btn) {
         })];
         fitRow.checked = DMFitEnabled();
         [items addObject:fitRow];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Minimize All Windows" enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Minimize All Windows") enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
         NSString *active = [DMActiveApp() bundleIdentifier];
         if (aboutActive && [UIScreen screens].count > 1 && active.length)   // (a TV or monitor connected: the active app's window to the other screen -- Stage Manager's own move)
-            [items addObject:[[DMRow alloc] initWithTitle:@"Move to Other Display" enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Move to Other Display") enabled:YES handler:DMCloseThen(^{
                 NSString *k = DMSMFrontWindowKey();   // (the active app's front window, M-2)
                 DMSMWindowAction([DMSMKeyBundle(k) isEqualToString:active] ? k : active, @"moveToDisplay");
             })]];
         // (Bring All to Front as with the other engines -- the front app's windows above the others, or the windows over a full-screen app first; Send
         //  All to Back while the windows are in front of one: WindowFront.h, 1.8.4.1 item 6)
-        if (aboutActive && DMVisibleWindowCount() > 0) [items addObject:[[DMRow alloc] initWithTitle:@"Bring All to Front" enabled:YES handler:DMCloseThen(^{ DMBringAllToFrontNow(); })]];
+        if (aboutActive && DMVisibleWindowCount() > 0) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Bring All to Front") enabled:YES handler:DMCloseThen(^{ DMBringAllToFrontNow(); })]];
         if (DMSMFullScreenBundle().length && DMVisibleWindowCount() > 0 && !DMSMWindowsBehindFullScreen())
-            [items addObject:[[DMRow alloc] initWithTitle:@"Send All to Back" enabled:YES handler:DMCloseThen(^{ DMSMWindowsForward(NO); })]];
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Send All to Back") enabled:YES handler:DMCloseThen(^{ DMSMWindowsForward(NO); })]];
     }
     NSString *currentLayout = DMCurrentLayoutName();
     for (NSArray *section in sections) {
         if (items.count) [items addObject:[NSNull null]];
         for (NSArray *entry in section) {
             NSString *layout = entry[1];
-            DMRow *row = [[DMRow alloc] initWithTitle:entry[0] enabled:enabled handler:DMCloseThen(^{ DMWindowLayout(layout); })];
+            DMRow *row = [[DMRow alloc] initWithTitle:MSBDZH(entry[0]) enabled:enabled handler:DMCloseThen(^{ DMWindowLayout(layout); })];
             row.checked = [layout isEqualToString:currentLayout];
             [items addObject:row];
         }
     }
     if (DMActiveEngine() != DMEngineNone || DMSMEngine()) {   // swap the places of opposed windows (only active when there is something to swap)
         [items addObject:[NSNull null]];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Swap Top and Bottom" enabled:DMSwapAvailable(NO) handler:DMCloseThen(^{ DMSwapWindows(NO); })]];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Swap Left and Right" enabled:DMSwapAvailable(YES) handler:DMCloseThen(^{ DMSwapWindows(YES); })]];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Swap Half and Quarter" enabled:DMHalfQuarterAvailable() handler:DMCloseThen(^{ DMSwapHalfWithQuarter(); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Swap Top and Bottom") enabled:DMSwapAvailable(NO) handler:DMCloseThen(^{ DMSwapWindows(NO); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Swap Left and Right") enabled:DMSwapAvailable(YES) handler:DMCloseThen(^{ DMSwapWindows(YES); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Swap Half and Quarter") enabled:DMHalfQuarterAvailable() handler:DMCloseThen(^{ DMSwapHalfWithQuarter(); })]];
     }
     NSArray *listed = DMWindowListRows();   // (the front app's windows, as a Mac's Window menu lists them: a pick brings one to the front -- WindowFront.h)
     if (listed.count && aboutActive) { [items addObject:[NSNull null]]; [items addObjectsFromArray:listed]; }
@@ -1849,7 +1850,7 @@ static char kLightsInwardKey;
     if (green && green.tag == 2 && ([objc_getAssociatedObject(self, &kLightsInwardKey) boolValue] != inward || resized)) {
         objc_setAssociatedObject(self, &kLightsInwardKey, @(inward), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         green.glyph.image = [UIImage systemImageNamed:DMLightSymbolName(2, inward) withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:7.0 * k weight:UIImageSymbolWeightHeavy]];
-        green.accessibilityLabel = inward ? @"Exit Full Screen" : @"Full Screen";   // (what VoiceOver says follows the arrows: 1.3.7, audit M-3)
+        green.accessibilityLabel = inward ? MSBDZH(@"Exit Full Screen") : MSBDZH(@"Full Screen");   // (what VoiceOver says follows the arrows: 1.3.7, audit M-3)
     }
     if (resized) for (DMLightCell *c in self.cells) {
         c.dot.bounds = CGRectMake(0, 0, dot, dot);
@@ -3175,7 +3176,7 @@ __attribute__((noinline)) static DMRow *DMWindowPinMenuRow(NSString *barKey, BOO
     BOOL pinned = NO, canPin = NO;
     UIScreen *scr = [UIScreen mainScreen];
     NSString *targetKey = DMWindowPinMenuTarget(&pinned, &canPin, &scr, barKey, otherBar);
-    NSString *title = pinned ? @"Unpin Window" : @"Pin Window";
+    NSString *title = MSBDZH(pinned ? @"Unpin Window" : @"Pin Window");
     BOOL enabled = targetKey.length > 0 && canPin;
     return [[DMRow alloc] initWithTitle:title enabled:enabled handler:DMCloseThen(^{
         if (DMGARefuses(@"pin window") || !targetKey.length) return;

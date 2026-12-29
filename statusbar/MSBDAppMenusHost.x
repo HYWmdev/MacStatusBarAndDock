@@ -6,6 +6,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -855,7 +856,7 @@ static NSArray *DMAMRows(NSString *bundle, NSString *menu) {
         NSString *address = nil, *name = nil;
         BOOL page = MSBDWebAppAddToDockRow(bundle, snap[@"w"], &address, &name);
         if (items.count) [items addObject:[NSNull null]];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Add to Dock…" enabled:page handler:DMCloseThen(^{
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Add to Dock…") enabled:page handler:DMCloseThen(^{
             DMLog([NSString stringWithFormat:@"[appmenus] File > Add to Dock… picked in %@", bundle]);   // (not the page: user content, L9)
             MSBDWebAppAddToDockPick(address, name);
         })]];
@@ -921,7 +922,7 @@ MSBD_MENU_BAR_SHARED void DMOpenAppOwnMenu(UIButton *btn) {
         if (!b || b.hidden) { DMLog([NSString stringWithFormat:@"[appmenus] %@ menu of %@ not shown any more: not opened", menu, bundle]); if (switching) DMCloseOverlay(); return; }
         NSArray *items = ours ? @[] : DMAMRows(bundle, menu);
         if ([menu isEqualToString:kMSBDAppMenuView]) items = MSBDLockFirstPageViewMenuRows(items, b);   // (309: Fix View to First Page at its end; ours: alone)
-        if (!items.count) items = @[[[DMRow alloc] initWithTitle:@"Nothing here right now" enabled:NO handler:nil]];
+        if (!items.count) items = @[[[DMRow alloc] initWithTitle:MSBDZH(@"Nothing here right now") enabled:NO handler:nil]];
         if (switching) DMMenuSwitchBegin();   // (the kept menu gives way now, as any switch: MSBDMenuSwitchFor)
         DMPresentMenu(b, &gAMLabelKeys[i], &gAMPillKeys[i], items);
         if (switching) DMMenuSwitchEnd();
@@ -959,6 +960,7 @@ __attribute__((noinline)) static void DMAMApplyPref(BOOL on) {
 // The width a title takes in the bar (as DMLayoutTitle lays it out: the regular weight, the bar's font size). Measured once per size and text
 // (review L3: the layout runs many times while an app opens or closes -- DMLayoutTitle keeps its sizes for the same reason, S-5).
 MSBD_MENU_BAR_SHARED CGFloat DMAMTitleWidth(NSString *text, UIFont *baseFont) {
+    text = MSBDZH(text);
     static NSMutableDictionary<NSString *, NSNumber *> *widths;
     if (!widths) widths = [NSMutableDictionary dictionary];
     NSString *k = [NSString stringWithFormat:@"%.2f|%@", baseFont.pointSize, text ?: @""];
@@ -1193,20 +1195,20 @@ MSBD_MENU_BAR_SHARED void DMOpenFinderFileMenu(UIButton *btn) {
     DMFinderWindow *f = DMFinderMenuWindow(); BOOL sel = [f dm_selectedItem] != nil;
     BOOL change = sel && [f dm_canChangeSelection], here = f && [f dm_canWriteHere], inTrash = f && DMFinderInOwnTrash(f.path);   // (read-only places: greyed, as on a Mac)
     NSArray *items = @[
-        [[DMRow alloc] initWithTitle:@"New Finder Window" enabled:YES handler:DMCloseThen(^{ DMFinderOpen(nil, YES); })],
-        DMFinderRow(@"New Folder", @"⇧⌘N", f, here, ^(DMFinderWindow *w) { [w dm_newFolder]; }),
-        DMFinderRow(@"New Text File", nil, f, here, ^(DMFinderWindow *w) { [w dm_newTextFile]; }),
+        [[DMRow alloc] initWithTitle:MSBDZH(@"New Finder Window") enabled:YES handler:DMCloseThen(^{ DMFinderOpen(nil, YES); })],
+        DMFinderRow(MSBDZH(@"New Folder"), @"⇧⌘N", f, here, ^(DMFinderWindow *w) { [w dm_newFolder]; }),
+        DMFinderRow(MSBDZH(@"New Text File"), nil, f, here, ^(DMFinderWindow *w) { [w dm_newTextFile]; }),
         [NSNull null],
-        DMFinderRow(@"Open", @"⌘O", f, sel, ^(DMFinderWindow *w) { [w dm_openSelected]; }),
-        DMFinderRow(@"Quick Look", @"Space", f, sel, ^(DMFinderWindow *w) { [w dm_quickLookSelected]; }),
-        DMFinderRow(@"Get Info", @"⌘I", f, sel, ^(DMFinderWindow *w) { [w dm_infoSelected]; }),
-        DMFinderRow(@"Rename", @"\u21A9\uFE0E", f, change && [f dm_selectedItems].count == 1, ^(DMFinderWindow *w) { [w dm_renameSelected]; }),
-        DMFinderRow(@"Duplicate", @"⌘D", f, sel && here, ^(DMFinderWindow *w) { [w dm_duplicateSelected]; }),
+        DMFinderRow(MSBDZH(@"Open"), @"⌘O", f, sel, ^(DMFinderWindow *w) { [w dm_openSelected]; }),
+        DMFinderRow(MSBDZH(@"Quick Look"), @"Space", f, sel, ^(DMFinderWindow *w) { [w dm_quickLookSelected]; }),
+        DMFinderRow(MSBDZH(@"Get Info"), @"⌘I", f, sel, ^(DMFinderWindow *w) { [w dm_infoSelected]; }),
+        DMFinderRow(MSBDZH(@"Rename"), @"\u21A9\uFE0E", f, change && [f dm_selectedItems].count == 1, ^(DMFinderWindow *w) { [w dm_renameSelected]; }),
+        DMFinderRow(MSBDZH(@"Duplicate"), @"⌘D", f, sel && here, ^(DMFinderWindow *w) { [w dm_duplicateSelected]; }),
         [NSNull null],
-        inTrash ? DMFinderRow(@"Put Back", @"⌘⌫", f, sel, ^(DMFinderWindow *w) { [w dm_trashSelected]; })
-                : DMFinderRow(@"Move to Trash", @"⌘⌫", f, change, ^(DMFinderWindow *w) { [w dm_trashSelected]; }),
+        inTrash ? DMFinderRow(MSBDZH(@"Put Back"), @"⌘⌫", f, sel, ^(DMFinderWindow *w) { [w dm_trashSelected]; })
+                : DMFinderRow(MSBDZH(@"Move to Trash"), @"⌘⌫", f, change, ^(DMFinderWindow *w) { [w dm_trashSelected]; }),
         [NSNull null],
-        DMFinderRow(@"Close Window", @"⌘W", f, f != nil, ^(DMFinderWindow *w) { [w close]; }),
+        DMFinderRow(MSBDZH(@"Close Window"), @"⌘W", f, f != nil, ^(DMFinderWindow *w) { [w close]; }),
     ];
     items = DMDriveEjectMenuWith(items, f);   // (1.7.3: Eject after Move to Trash, where this iPadOS can eject -- DriveEject.h)
     DMPresentMenu(btn, kFileLabelKey, kFilePillKey, items);
@@ -1228,7 +1230,7 @@ static void DMOpenNativeWindowMenu(UIButton *btn) {
     DMRow *(^R)(NSString *, NSString *, dispatch_block_t) = ^DMRow *(NSString *t, NSString *k, dispatch_block_t h) { return RE(t, k, YES, h); };
     [items addObject:RE(@"Minimize", @"⌘M", w.minimizable, ^{ [w minimize]; })];
     [items addObject:RE(@"Zoom", nil, w.resizable, ^{ [w zoom]; })];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Minimize All Windows" enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Minimize All Windows") enabled:DMVisibleWindowCount() + DMNativeVisibleWindowCount() > 0 handler:DMCloseThen(^{ DMMinimizeAllWindows(); })]];
     [items addObject:[NSNull null]];
     NSArray *sections = @[ @[ @[@"Fill Screen", @"fill"], @[@"Center", @"center"] ],
                            @[ @[@"Left Half", @"left"], @[@"Right Half", @"right"], @[@"Top Half", @"top"], @[@"Bottom Half", @"bottom"] ],
@@ -1244,10 +1246,10 @@ static void DMOpenNativeWindowMenu(UIButton *btn) {
     // (the Recent Windows Strip, 1.8.8.4: the same rows as the engines' Window menu -- Move to Strip, this window into it, as its Minimize with the
     //  switch on; Show Recent Windows, the strip stepped aside brought out over the windows)
     if (w && DMRStripOn()) [items addObject:RE(@"Move to Strip", nil, w.minimizable, ^{ [w minimize]; })];
-    if (DMRStripMenuOffered()) [items addObject:[[DMRow alloc] initWithTitle:@"Show Recent Windows" enabled:YES handler:DMCloseThen(^{ DMRStripMenuReveal(); })]];
+    if (DMRStripMenuOffered()) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Show Recent Windows") enabled:YES handler:DMCloseThen(^{ DMRStripMenuReveal(); })]];
     [items addObject:[NSNull null]];
     for (DMNativeWindow *x in [gNativeWindows copy]) {
-        DMRow *r = [[DMRow alloc] initWithTitle:x.title ?: @"Finder" enabled:YES handler:DMCloseThen(^{ [x show]; })];
+        DMRow *r = [[DMRow alloc] initWithTitle:x.title ?: MSBDZH(@"Finder") enabled:YES handler:DMCloseThen(^{ [x show]; })];
         r.checked = x == w;
         [items addObject:r];
     }
@@ -1266,7 +1268,7 @@ MSBD_MENU_BAR_SHARED void DMOpenFinderViewMenu(UIButton *btn) {
 #endif
     // Sort By (1.8.4.2 item 4): the front window's folder, its choice ticked; the list's and the icons' alike. Our bar menus have no submenus, so
     // its keys are a group under a "Sort By" heading (the window's own menu on empty space has the Mac's Sort By submenu, Finder.h).
-    [items addObject:[[DMRow alloc] initWithTitle:@"Sort By" enabled:NO handler:nil]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Sort By") enabled:NO handler:nil]];
     MSBDSortChoice now = f ? [f dm_sort] : kMSBDSortDefault;
     for (int k = 0; k < MSBD_SORT_MENU_COUNT; k++) {
         int key = kMSBDSortMenuKeys[k];
@@ -1282,8 +1284,8 @@ MSBD_MENU_BAR_SHARED NSString *DMNativeActiveAppName(void) { return DMNativeActi
 
 static void DMOpenFinderMenu(UIButton *btn) {
     NSMutableArray *finder = [NSMutableArray array];
-    if (gFinderOn) [finder addObject:[[DMRow alloc] initWithTitle:@"New Finder Window" enabled:YES handler:DMCloseThen(^{ DMFinderOpen(nil, YES); })]];
-    if (DMFinderFront()) [finder addObject:[[DMRow alloc] initWithTitle:@"Empty Trash…" enabled:YES handler:DMCloseThen(^{ DMFinderWindow *f = DMFinderFront(); [f go:kFinderTrash]; [f emptyTrash]; })]];
+    if (gFinderOn) [finder addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"New Finder Window") enabled:YES handler:DMCloseThen(^{ DMFinderOpen(nil, YES); })]];
+    if (DMFinderFront()) [finder addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Empty Trash…") enabled:YES handler:DMCloseThen(^{ DMFinderWindow *f = DMFinderFront(); [f go:kFinderTrash]; [f emptyTrash]; })]];
     {
 #if MSBD_EXT15
         DMRow *pinRow = (DM_EXT15 && MSBExt15IsTVView(btn)) ? nil : DMWindowPinMenuRow(nil, NO);
@@ -1302,7 +1304,7 @@ static void DMOpenFinderMenu(UIButton *btn) {
     NSString *folderName = nil;
     id jbFolder = DMFindJailbreakFolderIcon(&folderName);
     if (jbFolder) {
-        [jailbreak addObject:[[DMRow alloc] initWithTitle:folderName.length ? folderName : @"Jailbreak" enabled:YES
+        [jailbreak addObject:[[DMRow alloc] initWithTitle:folderName.length ? folderName : MSBDZH(@"Jailbreak") enabled:YES
                                                   handler:DMCloseThen(^{ DMOpenJailbreakFolder(); })]];
     } else if (DMAppInstalled(@"com.opa334.TrollStore")) {
         [jailbreak addObject:[[DMRow alloc] initWithTitle:DMCall(DMProxyForBundle(@"com.opa334.TrollStore"), @"localizedName") enabled:YES
@@ -1317,7 +1319,7 @@ static void DMOpenFinderMenu(UIButton *btn) {
         if (items.count && !(section == folders && jbFolder)) [items addObject:[NSNull null]];
         [items addObjectsFromArray:section];
     }
-    if (!items.count) [items addObject:[[DMRow alloc] initWithTitle:@"Nothing to open" enabled:NO handler:nil]];
+    if (!items.count) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Nothing to open") enabled:NO handler:nil]];
     DMPresentMenu(btn, kAppLabelKey, kAppPillKey, items);
     DMLog([NSString stringWithFormat:@"[finder] menu opened with %lu items (%lu attached folders)", (unsigned long)items.count, (unsigned long)folders.count]);
 }
@@ -1338,13 +1340,13 @@ static DMRow *DMShortcutRow(NSString *title, NSString *hint, BOOL enabled, uint3
 static void DMOpenFinderEditMenu(UIButton *btn, DMFinderWindow *f) {
     NSArray *items = @[
         DMFinderRow([f dm_undoTitle], @"⌘Z", f, [f dm_canUndo], ^(DMFinderWindow *w) { [w dm_undo]; }),
-        [[DMRow alloc] initWithTitle:@"Redo" enabled:NO handler:nil],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Redo") enabled:NO handler:nil],
         [NSNull null],
-        [[DMRow alloc] initWithTitle:@"Cut" enabled:NO handler:nil],
-        DMFinderRow(@"Copy", @"⌘C", f, [f dm_selectedItem] != nil, ^(DMFinderWindow *w) { [w dm_keyCopy:nil]; }),
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Cut") enabled:NO handler:nil],
+        DMFinderRow(MSBDZH(@"Copy"), @"⌘C", f, [f dm_selectedItem] != nil, ^(DMFinderWindow *w) { [w dm_keyCopy:nil]; }),
         DMFinderRow(gFinderClipboard.count > 1 ? [NSString stringWithFormat:@"Paste %lu Items", (unsigned long)gFinderClipboard.count] : @"Paste Item", @"⌘V", f, gFinderClipboard.count && [f dm_canWriteHere], ^(DMFinderWindow *w) { [w dm_keyPaste:nil]; }),
         [NSNull null],
-        DMFinderRow(@"Find…", @"⌘F", f, YES, ^(DMFinderWindow *w) { [w dm_keyFind:nil]; }),
+        DMFinderRow(MSBDZH(@"Find…"), @"⌘F", f, YES, ^(DMFinderWindow *w) { [w dm_keyFind:nil]; }),
     ];
     DMPresentMenu(btn, kEditLabelKey, kEditPillKey, items);
     DMLog(@"[edit] Finder's Edit menu opened");
@@ -1406,8 +1408,8 @@ static void DMOpenNativeEditMenu(UIButton *btn, DMNativeWindow *nw, BOOL hasClip
         [NSNull null],
         mk(@"Find…", @"⌘F", kMSBDEditFind, ^{ DMNativeWindow *w = wnw; if ([w isKindOfClass:[DMActivityMonitorWindow class]]) [(DMActivityMonitorWindow *)w dm_focusSearch]; }),
         [NSNull null],
-        [[DMRow alloc] initWithTitle:DMClipboardSummary() enabled:NO handler:nil],
-        [[DMRow alloc] initWithTitle:@"Clear Clipboard" enabled:hasClip handler:DMCloseThen(^{
+        [[DMRow alloc] initWithTitle:MSBDZH(DMClipboardSummary()) enabled:NO handler:nil],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Clear Clipboard") enabled:hasClip handler:DMCloseThen(^{
             [UIPasteboard generalPasteboard].items = @[];
             DMLog(@"[edit] clipboard cleared");
         })],
@@ -1907,19 +1909,19 @@ MSBD_MENU_BAR_SHARED void DMOpenEditMenu(UIButton *btn) {
     uint32_t eff = MSBDEditEffectiveMask(answered, appMask, hasClip, barStuck, activeBundle.length > 0);
 
     NSString *b = [activeBundle copy];
-    DMRow *undoRow = [[DMRow alloc] initWithTitle:@"Undo" enabled:(eff & kMSBDEditUndo) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanUndo, nil); })];
+    DMRow *undoRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Undo") enabled:(eff & kMSBDEditUndo) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanUndo, nil); })];
     undoRow.hint = @"⌘Z";
-    DMRow *redoRow = [[DMRow alloc] initWithTitle:@"Redo" enabled:(eff & kMSBDEditRedo) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanRedo, nil); })];
+    DMRow *redoRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Redo") enabled:(eff & kMSBDEditRedo) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanRedo, nil); })];
     redoRow.hint = @"⇧⌘Z";
-    DMRow *cutRow = [[DMRow alloc] initWithTitle:@"Cut" enabled:(eff & kMSBDEditCut) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanCut, nil); })];
+    DMRow *cutRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Cut") enabled:(eff & kMSBDEditCut) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanCut, nil); })];
     cutRow.hint = @"⌘X";
-    DMRow *copyRow = [[DMRow alloc] initWithTitle:@"Copy" enabled:(eff & kMSBDEditCopy) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanCopy, nil); })];
+    DMRow *copyRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Copy") enabled:(eff & kMSBDEditCopy) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanCopy, nil); })];
     copyRow.hint = @"⌘C";
-    DMRow *pasteRow = [[DMRow alloc] initWithTitle:@"Paste" enabled:(eff & kMSBDEditPaste) != 0 handler:DMCloseThen(^{ DMEditDispatchAppPaste(b, actBarKey); })];
+    DMRow *pasteRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Paste") enabled:(eff & kMSBDEditPaste) != 0 handler:DMCloseThen(^{ DMEditDispatchAppPaste(b, actBarKey); })];
     pasteRow.hint = @"⌘V";
-    DMRow *selAllRow = [[DMRow alloc] initWithTitle:@"Select All" enabled:(eff & kMSBDEditSelectAll) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanSelectAll, nil); })];
+    DMRow *selAllRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Select All") enabled:(eff & kMSBDEditSelectAll) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanSelectAll, nil); })];
     selAllRow.hint = @"⌘A";
-    DMRow *findRow = [[DMRow alloc] initWithTitle:@"Find…" enabled:(eff & kMSBDEditFind) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanFind, nil); })];
+    DMRow *findRow = [[DMRow alloc] initWithTitle:MSBDZH(@"Find…") enabled:(eff & kMSBDEditFind) != 0 handler:DMCloseThen(^{ DMEditDispatchAppAction(b, actBarKey, MSBDABChanFind, nil); })];
     findRow.hint = @"⌘F";
 
     NSArray *items = @[
@@ -1929,8 +1931,8 @@ MSBD_MENU_BAR_SHARED void DMOpenEditMenu(UIButton *btn) {
         [NSNull null],
         findRow,
         [NSNull null],
-        [[DMRow alloc] initWithTitle:DMClipboardSummary() enabled:NO handler:nil],
-        [[DMRow alloc] initWithTitle:@"Clear Clipboard" enabled:hasClip handler:DMCloseThen(^{
+        [[DMRow alloc] initWithTitle:MSBDZH(DMClipboardSummary()) enabled:NO handler:nil],
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Clear Clipboard") enabled:hasClip handler:DMCloseThen(^{
             [UIPasteboard generalPasteboard].items = @[];
             DMLog(@"[edit] clipboard cleared");
         })],
@@ -2044,7 +2046,7 @@ MSBD_MENU_BAR_SHARED void DMOpenGoMenu(UIButton *btn) {
     for (NSDictionary *sec in gFinderOn ? DMFinderSidebar() : @[]) for (NSDictionary *r in sec[@"rows"]) {   // (Finder switched off: none)
         if ([r[@"t"] isEqualToString:@"Trash"] || [r[@"t"] isEqualToString:@"Jailbreak"]) continue;
         NSString *p = r[@"p"];
-        DMRow *row = [[DMRow alloc] initWithTitle:r[@"t"] enabled:YES handler:DMCloseThen(^{ DMFinderOpen(p, NO); })];
+        DMRow *row = [[DMRow alloc] initWithTitle:([r[@"drive"] boolValue] ? r[@"t"] : MSBDZH(r[@"t"])) enabled:YES handler:DMCloseThen(^{ DMFinderOpen(p, NO); })];
         if ([r[@"desktop"] boolValue]) row.hint = @"⇧⌘D";   // (Go > Desktop, as on a Mac)
         [places addObject:row];
     }
@@ -2054,21 +2056,21 @@ MSBD_MENU_BAR_SHARED void DMOpenGoMenu(UIButton *btn) {
 #endif
     if (DMFinderNamedInBar() && !DMExternalScreenOf(btn)) {   // (Finder's own rows: not for TextEdit, Activity Monitor or Display Settings -- audit M7 of 1.8.7.2; the iPad's bar's only, B69)
         DMFinderWindow *f = DMFinderMenuWindow();
-        [items addObject:DMFinderRow(@"Back", @"⌘[", f, YES, ^(DMFinderWindow *w) { [w goBack]; })];
-        [items addObject:DMFinderRow(@"Forward", @"⌘]", f, YES, ^(DMFinderWindow *w) { [w goForward]; })];
-        [items addObject:DMFinderRow(@"Enclosing Folder", @"⌘↑", f, YES, ^(DMFinderWindow *w) { [w goUp]; })];
+        [items addObject:DMFinderRow(MSBDZH(@"Back"), @"⌘[", f, YES, ^(DMFinderWindow *w) { [w goBack]; })];
+        [items addObject:DMFinderRow(MSBDZH(@"Forward"), @"⌘]", f, YES, ^(DMFinderWindow *w) { [w goForward]; })];
+        [items addObject:DMFinderRow(MSBDZH(@"Enclosing Folder"), @"⌘↑", f, YES, ^(DMFinderWindow *w) { [w goUp]; })];
         [items addObject:[NSNull null]];
-        [items addObject:DMFinderRow(@"Go to Folder…", @"⇧⌘G", f, YES, ^(DMFinderWindow *w) { [w dm_goToFolder]; })];
+        [items addObject:DMFinderRow(MSBDZH(@"Go to Folder…"), @"⇧⌘G", f, YES, ^(DMFinderWindow *w) { [w dm_goToFolder]; })];
         [items addObject:[NSNull null]];
     }
     [items addObjectsFromArray:places];
     if (places.count) [items addObject:[NSNull null]];
     [items addObjectsFromArray:@[
-        [[DMRow alloc] initWithTitle:@"Battery" enabled:YES
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Battery") enabled:YES
                              handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=BATTERY_USAGE", @"go: battery"); })],
-        [[DMRow alloc] initWithTitle:@"iPad Storage" enabled:YES
+        [[DMRow alloc] initWithTitle:MSBDZH(@"iPad Storage") enabled:YES
                              handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=General&path=STORAGE_MGMT", @"go: storage"); })],
-        [[DMRow alloc] initWithTitle:@"Activity Monitor" enabled:YES handler:DMCloseThen(^{ MSBDActivityMonitorOpen(); })]]];
+        [[DMRow alloc] initWithTitle:MSBDZH(@"Activity Monitor") enabled:YES handler:DMCloseThen(^{ MSBDActivityMonitorOpen(); })]]];
     NSMutableArray *apps = [NSMutableArray array];
     NSArray<NSString *> *list = DMGoAppBundleIDs();
     for (NSString *entry in list) {
@@ -2077,22 +2079,22 @@ MSBD_MENU_BAR_SHARED void DMOpenGoMenu(UIButton *btn) {
             bid = nil;
             for (NSString *t in kDMTerminalApps) if (DMAppInstalled(t)) { bid = t; break; }
             if (!bid || [list containsObject:bid]) continue;
-            [apps addObject:[[DMRow alloc] initWithTitle:@"Terminal" enabled:YES handler:DMCloseThen(^{ DMOpenApp(bid); })]];
+            [apps addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Terminal") enabled:YES handler:DMCloseThen(^{ DMOpenApp(bid); })]];
             continue;
         }
         if (!DMAppInstalled(bid)) {
             if (![bid isEqualToString:kDMReynardBundle]) continue;
             DMRow *get = [[DMRow alloc] initWithTitle:@"Reynard" enabled:YES handler:DMCloseThen(^{ DMOpenURL(kDMReynardPage, @"go: get Reynard"); })];
-            get.getBadge = YES; get.hint = @"GET";
+            get.getBadge = YES; get.hint = MSBDZH(@"GET");
             [apps addObject:get];
             continue;
         }
         NSString *title = [kDMTerminalApps containsObject:bid] ? @"Terminal" : DMCall(DMProxyForBundle(bid), @"localizedName");
-        [apps addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{ DMOpenApp(bid); })]];
+        [apps addObject:[[DMRow alloc] initWithTitle:([kDMTerminalApps containsObject:bid] ? MSBDZH(title) : title) enabled:YES handler:DMCloseThen(^{ DMOpenApp(bid); })]];
     }
     if (apps.count) { [items addObject:[NSNull null]]; [items addObjectsFromArray:apps]; }
     [items addObject:[NSNull null]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Edit Go Menu…" enabled:YES handler:DMCloseThen(^{ DMOpenStatusBarSettings(1); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Edit Go Menu…") enabled:YES handler:DMCloseThen(^{ DMOpenStatusBarSettings(1); })]];
     DMPresentMenu(btn, kGoLabelKey, kGoPillKey, items);
     DMLog([NSString stringWithFormat:@"[go] menu opened with %lu app entries", (unsigned long)apps.count]);
 }
@@ -2104,9 +2106,9 @@ MSBD_MENU_BAR_SHARED BOOL DMSSHSessionActive(void);
 MSBD_MENU_BAR_SHARED void DMOpenSSHMenu(UIButton *btn) {
     if (DMTitleTapWithMenuOpen(btn)) return;
     BOOL connected = DMSSHSessionActive();
-    DMRow *state = [[DMRow alloc] initWithTitle:@"SSH: On" enabled:NO handler:nil];
-    DMRow *detail = [[DMRow alloc] initWithTitle:connected ? @"Someone is connected" : @"Nobody is connected" enabled:NO handler:nil];
-    DMRow *off = [[DMRow alloc] initWithTitle:@"Turn SSH Off" enabled:YES handler:DMCloseThen(^{
+    DMRow *state = [[DMRow alloc] initWithTitle:MSBDZH(@"SSH: On") enabled:NO handler:nil];
+    DMRow *detail = [[DMRow alloc] initWithTitle:connected ? MSBDZH(@"Someone is connected") : MSBDZH(@"Nobody is connected") enabled:NO handler:nil];
+    DMRow *off = [[DMRow alloc] initWithTitle:MSBDZH(@"Turn SSH Off") enabled:YES handler:DMCloseThen(^{
         // (hardening: the root helper takes what to do from MacSettings' own preference -- written here as Settings does -- and the notification only
         // says "look again"; the old .disable notification is no longer acted on once the preference exists. common/SSHSwitch.h, as every switch)
         MSBDSSHAsk(0);
@@ -2153,7 +2155,7 @@ MSBD_MENU_BAR_SHARED UIImage *DMVPNGlyph(CGFloat textSize) {
 MSBD_MENU_BAR_SHARED void DMOpenVPNMenu(UIButton *btn) {
     if (DMTitleTapWithMenuOpen(btn)) return;
     NSString *name = gVPNAppName.length ? gVPNAppName : @"a VPN";
-    DMRow *state = [[DMRow alloc] initWithTitle:@"VPN: Connected" enabled:NO handler:nil];
+    DMRow *state = [[DMRow alloc] initWithTitle:MSBDZH(@"VPN: Connected") enabled:NO handler:nil];
     // (the second line: just the connected VPN's name, as Settings > VPN lists it)
     DMRow *detail = [[DMRow alloc] initWithTitle:gVPNConfigName.length ? gVPNConfigName : name enabled:NO handler:nil];
     NSMutableArray *items = [NSMutableArray arrayWithObjects:state, detail, [NSNull null], nil];
@@ -2162,7 +2164,7 @@ MSBD_MENU_BAR_SHARED void DMOpenVPNMenu(UIButton *btn) {
     if (gVPNFakeProvider) manager = [NSNull null];   // (tests: the row is shown; tapping it only logs)
 #endif
     if (manager) {   // Disconnect, the same as the switch in Settings > VPN (no Connect here: the icon shows only while connected)
-        [items addObject:[[DMRow alloc] initWithTitle:@"Disconnect" enabled:YES handler:DMCloseThen(^{
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Disconnect") enabled:YES handler:DMCloseThen(^{
             if (![manager isKindOfClass:[NEVPNManager class]]) { DMLog(@"[vpn] disconnect asked from the status bar -- test, nothing stopped"); return; }
             DMVPNDisconnect(manager);
         })]];
@@ -2170,12 +2172,12 @@ MSBD_MENU_BAR_SHARED void DMOpenVPNMenu(UIButton *btn) {
     }
     if (gVPNAppBundleID.length) {   // (the app itself, not its tunnel extension: DMVPNAppForProvider)
         NSString *app = gVPNAppBundleID;
-        [items addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"Open %@", name] enabled:YES handler:DMCloseThen(^{
+        [items addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"Open %@"), name] enabled:YES handler:DMCloseThen(^{
             DMOpenApp(app);
             DMLog([NSString stringWithFormat:@"[vpn] opened %@ from the status bar", app]);
         })]];
     }
-    [items addObject:[[DMRow alloc] initWithTitle:@"VPN & Device Management…" enabled:YES handler:DMCloseThen(^{   // (always, like macOS's "Open VPN Settings…")
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"VPN & Device Management…") enabled:YES handler:DMCloseThen(^{   // (always, like macOS's "Open VPN Settings…")
         DMOpenURL(@"prefs:root=General&path=ManagedConfigurationList", @"vpn settings");   // (path=VPN only reaches General on 15: checked on the M1)
     })]];
     DMPresentMenu(btn, kVPNMenuLabelKey, kVPNMenuPillKey, items);
@@ -2401,7 +2403,7 @@ MSBD_MENU_BAR_SHARED void DMOpenAppMenu(UIButton *btn) {
     NSString *name = [app displayName] ?: [app bundleIdentifier];
 
     NSMutableArray *items = [NSMutableArray arrayWithObjects:
-        [[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"About %@", name] enabled:YES
+        [[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"About %@"), name] enabled:YES
                              handler:^{ DMShowAppAbout(host, app); }],
         nil];
     // "Check for Updates…": whether this can do anything depends on where the app came from. A stock app updates with iPadOS itself, a sideloaded or
@@ -2409,12 +2411,12 @@ MSBD_MENU_BAR_SHARED void DMOpenAppMenu(UIButton *btn) {
     // for). Only an app that was actually downloaded from the App Store (it has an item ID) can really be checked for an update, so only that one is enabled.
     {
         unsigned long long itemID = [DMCall(DMProxyForBundle([app bundleIdentifier]), @"itemID") unsignedLongLongValue];
-        [items addObject:[[DMRow alloc] initWithTitle:@"Check for Updates…" enabled:(itemID != 0) handler:DMCloseThen(^{ DMAppStoreUpdates(); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Check for Updates…") enabled:(itemID != 0) handler:DMCloseThen(^{ DMAppStoreUpdates(); })]];
     }
     [items addObject:[NSNull null]];
     // "Settings…" like macOS, except in Settings itself, where it would only open the app you are in.
     if (![[app bundleIdentifier] isEqualToString:@"com.apple.Preferences"]) {
-        [items addObject:[[DMRow alloc] initWithTitle:@"Settings…" enabled:YES handler:DMCloseThen(^{ if (!MSBDWebAppOpenSettings([app bundleIdentifier])) DMOpenAppSettings(app); })]];   // (a web app: its own page, 1.9.0 WA5)
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Settings…") enabled:YES handler:DMCloseThen(^{ if (!MSBDWebAppOpenSettings([app bundleIdentifier])) DMOpenAppSettings(app); })]];   // (a web app: its own page, 1.9.0 WA5)
         // (An "App Permissions…" row used to follow here. iOS has no URL for one app's privacy permissions -- Privacy is organised by
         // category (Camera, Photos, ...), not by app -- so it could only open the same page as "Settings…"; the owner asked for it to go.)
         [items addObject:[NSNull null]];
@@ -2424,10 +2426,10 @@ MSBD_MENU_BAR_SHARED void DMOpenAppMenu(UIButton *btn) {
 #if MSBD_EXT15
         // (the iPadOS 15 TV desktop's bar: Minimize is about the TV's active window. A row's action runs 0.15 s after the click, DMCloseThen, when DMActiveApp
         //  no longer answers with the TV's app -- so DMMinimizeActiveApp minimized the iPad's front app from the TV's menu)
-        if (DM_EXT15 && MSBExt15IsTVView(btn)) [items addObject:[[DMRow alloc] initWithTitle:@"Minimize" enabled:(!otherBar || own.length) handler:DMCloseThen(^{ MSBExt15TVWindowAction(@"min"); })]];
+        if (DM_EXT15 && MSBExt15IsTVView(btn)) [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Minimize") enabled:(!otherBar || own.length) handler:DMCloseThen(^{ MSBExt15TVWindowAction(@"min"); })]];
         else
 #endif
-        [items addObject:[[DMRow alloc] initWithTitle:@"Minimize" enabled:(!otherBar || own.length) handler:DMCloseThen(^{ if (own.length) DMBarFrontMinimize(own); else DMMinimizeActiveApp(); })]];
+        [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Minimize") enabled:(!otherBar || own.length) handler:DMCloseThen(^{ if (own.length) DMBarFrontMinimize(own); else DMMinimizeActiveApp(); })]];
 #if MSBD_EXT15
         DMRow *pinRow = (DM_EXT15 && MSBExt15IsTVView(btn)) ? nil : DMWindowPinMenuRow(barKey, otherBar);
 #else
@@ -2440,16 +2442,16 @@ MSBD_MENU_BAR_SHARED void DMOpenAppMenu(UIButton *btn) {
     // rarer, so that one falls back to Share, where Print is usually one of the choices) and activated the same way VoiceOver would, so no hardware
     // keyboard is needed the way the Edit menu's shortcuts do. Whether the app actually has one is only known once the app itself looks (a cross-process
     // question, not something worth a round trip just to grey out a row), so both stay enabled; nothing happens if the app has neither.
-    [items addObject:[[DMRow alloc] initWithTitle:@"Print…" enabled:YES handler:DMCloseThen(^{ DMBridgeSend([app bundleIdentifier], MSBDABChanPrint, 0, nil, nil, nil); })]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Share…" enabled:YES handler:DMCloseThen(^{ DMBridgeSend([app bundleIdentifier], MSBDABChanShare, 0, nil, nil, nil); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Print…") enabled:YES handler:DMCloseThen(^{ DMBridgeSend([app bundleIdentifier], MSBDABChanPrint, 0, nil, nil, nil); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Share…") enabled:YES handler:DMCloseThen(^{ DMBridgeSend([app bundleIdentifier], MSBDABChanShare, 0, nil, nil, nil); })]];
     [items addObject:[NSNull null]];
     {   // (another display's bar: its app quits there, the display in use stays as it is -- B81, as Minimize)
         NSString *own = otherBar ? barKey : nil;
-        DMRow *quitRow = [[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"Quit %@", name] enabled:YES
+        DMRow *quitRow = [[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"Quit %@"), name] enabled:YES
                                               handler:DMCloseThen(^{ if (own.length) DMBarFrontInUseBarAction(own); DMForceQuit(app); })];
         quitRow.hint = @"⌘Q";
         [items addObject:quitRow];
-        [items addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"Force Quit %@", name] enabled:YES
+        [items addObject:[[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"Force Quit %@"), name] enabled:YES
                                               handler:DMCloseThen(^{ if (own.length) DMBarFrontInUseBarAction(own); DMForceQuit(app); })]];
     }
 

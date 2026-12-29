@@ -9,6 +9,7 @@
 // here), the Gecko engine comes from Reynard's own releases; and Mozilla's cookie-banner-rules-list (MPL 2.0), whose reject rules
 // webapps/cookies/optout-rules.json carries.
 #import <Preferences/PSListController.h>
+#import "../../common/MSBDChinese.h"
 #import <Preferences/PSSpecifier.h>
 #import "MSBAcknowledgementsController.h"
 #include "../../common/WebAppsRule.h"   // (1.9.0: MSBD_WEBAPPS_SHIPPED -- the Reynard and cookie rules credits)
@@ -98,7 +99,7 @@ static NSString *MSBAckLicense(NSString *name) {
 		rnlink.identifier = @"ACK_REYNARD_LINK";
 		rnlink.buttonAction = @selector(msb_openReynard:);
 		[s addObject:rnlink];
-		PSSpecifier *rnsrc = [PSSpecifier preferenceSpecifierNamed:@"Web Apps Source Code on GitHub" target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
+		PSSpecifier *rnsrc = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Web Apps Source Code on GitHub") target:self set:NULL get:NULL detail:Nil cell:PSButtonCell edit:Nil];
 		rnsrc.identifier = @"ACK_REYNARD_FORK_LINK";
 		rnsrc.buttonAction = @selector(msb_openWebAppsSource:);
 		[s addObject:rnsrc];
@@ -145,6 +146,6 @@ static NSString *MSBAckLicense(NSString *name) {
 #endif
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	self.title = @"Acknowledgements";
+	self.title = MSBDZH(@"Acknowledgements");
 }
 @end

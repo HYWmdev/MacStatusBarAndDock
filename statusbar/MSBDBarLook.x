@@ -7,6 +7,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -311,6 +312,7 @@ MSBD_MENU_BAR_SHARED MSBDNotch gDMNotchNow;   // (iPadOS's multitasking dots in 
 MSBD_MENU_BAR_SHARED CGFloat DMLayoutTitle(UIView *fg, BOOL rtl, const void *labelKey, const void *buttonKey, const void *pillKey,
                              NSString *text, UIFontWeight weight, UIFont *baseFont,
                              CGFloat centreY, CGFloat x, CGFloat maxRight, void (^onTap)(UIButton *)) {
+    if (labelKey != kAppLabelKey) text = MSBDZH(text);
     UILabel *label = objc_getAssociatedObject(fg, labelKey);
     UIButton *btn = objc_getAssociatedObject(fg, buttonKey);
     UIView *pill = objc_getAssociatedObject(fg, pillKey);

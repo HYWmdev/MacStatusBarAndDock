@@ -13,6 +13,7 @@
 // cannot see another app's container. The panel's footer also has a button per browser that opens its folder.
 
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <ImageIO/ImageIO.h>
 #import <AVFoundation/AVFoundation.h>
 #import <objc/runtime.h>
@@ -642,7 +643,7 @@ static void DMLoadThumbnailIn(DMDownload *d, unsigned long gen, void (^done)(UII
 }
 
 static NSString *DMSizeText(DMDownload *d) {
-    if (d.directory) return @"Folder";
+    if (d.directory) return MSBDZH(@"Folder");
     return [NSByteCountFormatter stringFromByteCount:d.size countStyle:NSByteCountFormatterCountStyleFile];
 }
 static NSString *DMAgeText(NSDate *date) {
@@ -782,14 +783,22 @@ static void DMDLItemMenuClose(void) { DMDLItemMenuLook(); if (gDLItemMenuClose) 
 }
 @end
 
+// Translate only the built-in source label, not file/folder names.
+static NSString *DMLocalDownloadSourceLabel(NSString *label) {
+    NSString *mine=@"On My iPad";
+    if ([label isEqualToString:mine]) return MSBDZH(mine);
+    NSString *prefix=[mine stringByAppendingString:@" › "];
+    if ([label hasPrefix:prefix]) return [MSBDZH(mine) stringByAppendingString:[label substringFromIndex:mine.length]];
+    return label;
+}
 static NSString *DMActiveSubText(DMDownload *d) {
     NSString *doneStr = d.size > 0 ? [NSByteCountFormatter stringFromByteCount:d.size countStyle:NSByteCountFormatterCountStyleFile] : nil;
     if (!d.indeterminate && d.totalBytes > 0) {
         NSString *totStr = [NSByteCountFormatter stringFromByteCount:d.totalBytes countStyle:NSByteCountFormatterCountStyleFile];
-        return [NSString stringWithFormat:@"%@  \u00b7  %@ of %@", d.source ?: @"Downloads", doneStr ?: @"0 KB", totStr];
+        return [NSString stringWithFormat:MSBDZH(@"%@  \u00b7  %@ of %@"), DMLocalDownloadSourceLabel(d.source) ?: MSBDZH(@"Downloads"), doneStr ?: @"0 KB", totStr];
     }
-    if (doneStr) return [NSString stringWithFormat:@"%@  \u00b7  %@  \u00b7  Downloading\u2026", d.source ?: @"Downloads", doneStr];
-    return [NSString stringWithFormat:@"%@  \u00b7  Downloading\u2026", d.source ?: @"Downloads"];
+    if (doneStr) return [NSString stringWithFormat:MSBDZH(@"%@  \u00b7  %@  \u00b7  Downloading\u2026"), DMLocalDownloadSourceLabel(d.source) ?: MSBDZH(@"Downloads"), doneStr];
+    return [NSString stringWithFormat:MSBDZH(@"%@  \u00b7  Downloading\u2026"), DMLocalDownloadSourceLabel(d.source) ?: MSBDZH(@"Downloads")];
 }
 
 @interface DMDownloadRow : UIControl
@@ -942,7 +951,7 @@ enum { DMDLLookRow = 0, DMDLLookGrid = 1, DMDLLookFan = 2 };
     }
 
     UILabel *sub = [[UILabel alloc] initWithFrame:CGRectMake(64, d.active ? 35 : 30, bodyW, 16)];
-    sub.text = d.active ? DMActiveSubText(d) : [NSString stringWithFormat:@"%@  ·  %@  ·  %@", d.source, DMSizeText(d), DMAgeText(d.date)];
+    sub.text = d.active ? DMActiveSubText(d) : [NSString stringWithFormat:@"%@  ·  %@  ·  %@", DMLocalDownloadSourceLabel(d.source), DMSizeText(d), DMAgeText(d.date)];
     sub.font = d.active ? [UIFont monospacedDigitSystemFontOfSize:11.5 weight:UIFontWeightRegular] : [UIFont systemFontOfSize:12];
     sub.textColor = [UIColor secondaryLabelColor];
     sub.userInteractionEnabled = NO;
@@ -1000,9 +1009,9 @@ enum { DMDLLookRow = 0, DMDLLookGrid = 1, DMDLLookFan = 2 };
 - (NSString *)accessibilityValue {
     if (self.download.active) {
         NSString *pct = (!self.download.indeterminate && self.download.totalBytes > 0) ? [NSString stringWithFormat:@"%d percent", (int)llround(self.download.progress * 100.0)] : @"In progress";
-        return MSBDAXJoin(@[self.download.source ?: @"", pct, DMActiveSubText(self.download) ?: @""]);
+        return MSBDAXJoin(@[DMLocalDownloadSourceLabel(self.download.source) ?: @"", pct, DMActiveSubText(self.download) ?: @""]);
     }
-    return MSBDAXJoin(@[self.download.source ?: @"", DMSizeText(self.download) ?: @"", DMAgeText(self.download.date) ?: @""]);
+    return MSBDAXJoin(@[DMLocalDownloadSourceLabel(self.download.source) ?: @"", DMSizeText(self.download) ?: @"", DMAgeText(self.download.date) ?: @""]);
 }
 - (UIAccessibilityTraits)accessibilityTraits { return self.download.active ? UIAccessibilityTraitUpdatesFrequently : UIAccessibilityTraitButton; }
 - (NSArray<UIAccessibilityCustomAction *> *)accessibilityCustomActions {
@@ -1561,12 +1570,12 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     footLine.backgroundColor = [UIColor colorWithWhite:0.5 alpha:0.35];
     [foot addSubview:footLine];
     UIButton *from = [UIButton buttonWithType:UIButtonTypeSystem];
-    [from setTitle:@"Downloads From…" forState:UIControlStateNormal];
+    [from setTitle:MSBDZH(@"Downloads From…") forState:UIControlStateNormal];
     from.titleLabel.font = [UIFont systemFontOfSize:13];
     [from setTitleColor:[UIColor secondaryLabelColor] forState:UIControlStateNormal];
     [from setTitleColor:[UIColor tertiaryLabelColor] forState:UIControlStateHighlighted];
     UIImage *gear = [UIImage systemImageNamed:@"gearshape" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:12 weight:UIImageSymbolWeightRegular]];   // (a small gear on the left: it opens Settings)
-    if (gear) { [from setImage:gear forState:UIControlStateNormal]; from.tintColor = [UIColor secondaryLabelColor]; [from setTitle:@" Downloads From…" forState:UIControlStateNormal]; }
+    if (gear) { [from setImage:gear forState:UIControlStateNormal]; from.tintColor = [UIColor secondaryLabelColor]; [from setTitle:[@" " stringByAppendingString:MSBDZH(@"Downloads From…")] forState:UIControlStateNormal]; }
     from.accessibilityLabel = @"Downloads From…"; from.accessibilityHint = @"Opens Settings to choose the apps whose downloads are shown.";   // (assistive features, 1.3.7)   // (a space between gear and text)
     [from sizeToFit];
     CGFloat fw = from.bounds.size.width + 16.0 + (gear ? 4.0 : 0.0);
@@ -1580,7 +1589,7 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     searchLine.backgroundColor = footLine.backgroundColor;
     [foot addSubview:searchLine];
     DMDownloadsSearchField *field = [[DMDownloadsSearchField alloc] initWithFrame:CGRectMake(pad + 2.0, footerH + 7.0, width - 2 * pad - 4.0, 28.0)];
-    field.placeholder = @"Search";
+    field.placeholder = MSBDZH(@"Search");
     field.font = [UIFont systemFontOfSize:14];
     field.clearButtonMode = UITextFieldViewModeAlways;   // (like the Mac: the x shows whenever there is text)
     field.autocorrectionType = UITextAutocorrectionTypeNo; field.autocapitalizationType = UITextAutocapitalizationTypeNone;
@@ -1653,8 +1662,8 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     for (NSUInteger k = 0; k < sources.count; k++) {
         UIButton *b = [UIButton buttonWithType:UIButtonTypeSystem];
         b.frame = CGRectMake(pad + k * bw, 4, bw, headerH - 8);
-        [b setTitle:[@" " stringByAppendingString:((DMDownloadSource *)sources[k]).name] forState:UIControlStateNormal];   // folder symbol + browser name
-        b.accessibilityLabel = [NSString stringWithFormat:@"%@ Downloads", ((DMDownloadSource *)sources[k]).name ?: @""];   // (the folder it opens)
+        [b setTitle:[@" " stringByAppendingString:DMLocalDownloadSourceLabel(((DMDownloadSource *)sources[k]).name)] forState:UIControlStateNormal];   // folder symbol + browser name
+        b.accessibilityLabel = [NSString stringWithFormat:MSBDZH(@"%@ Downloads"), DMLocalDownloadSourceLabel(((DMDownloadSource *)sources[k]).name) ?: @""];   // (the folder it opens)
         b.accessibilityIdentifier = @"DMDownloadsFolder";
         [b setImage:[UIImage systemImageNamed:@"folder" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightMedium]] forState:UIControlStateNormal];
         b.titleLabel.font = [UIFont systemFontOfSize:14 weight:UIFontWeightMedium];
@@ -1770,7 +1779,7 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     }
     // the top: its round button in the pictures' column, its name in the same dark pill at its left
     NSUInteger more = items.count > shown ? items.count - shown : 0;
-    NSString *title = more ? [NSString stringWithFormat:@"%lu More in Finder", (unsigned long)more] : @"Open in Finder";
+    NSString *title = more ? [NSString stringWithFormat:MSBDZH(@"%lu More in Finder"), (unsigned long)more] : MSBDZH(@"Open in Finder");
     UIButton *top = [UIButton buttonWithType:UIButtonTypeCustom];
     UILabel *pill = [UILabel new];
     pill.text = title; pill.font = [UIFont systemFontOfSize:13 weight:UIFontWeightMedium]; pill.textColor = [UIColor whiteColor]; pill.textAlignment = NSTextAlignmentCenter;
@@ -1832,7 +1841,7 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     panel.frame = CGRectMake(x, y, width, height);
     UIView *content = panel.contentView;
     UILabel *title = [[UILabel alloc] initWithFrame:CGRectMake(pad, 0, width - 2 * pad, titleH)];
-    title.text = @"Downloads"; title.textAlignment = NSTextAlignmentCenter; title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold]; title.textColor = [UIColor labelColor];
+    title.text = MSBDZH(@"Downloads"); title.textAlignment = NSTextAlignmentCenter; title.font = [UIFont systemFontOfSize:13 weight:UIFontWeightSemibold]; title.textColor = [UIColor labelColor];
     title.accessibilityTraits = UIAccessibilityTraitHeader;
     [content addSubview:title];
     UILabel *empty = [[UILabel alloc] initWithFrame:CGRectMake(0, titleH, width, listH)];
@@ -1849,7 +1858,7 @@ static BOOL DMDownloadsSwitcherVisible(void) {
     footLine.backgroundColor = [UIColor colorWithWhite:0.5 alpha:0.35];
     [content addSubview:footLine];
     UIButton *open = [UIButton buttonWithType:UIButtonTypeSystem];
-    [open setTitle:@"Open in Finder" forState:UIControlStateNormal];
+    [open setTitle:MSBDZH(@"Open in Finder") forState:UIControlStateNormal];
     open.titleLabel.font = [UIFont systemFontOfSize:13];
     [open setImage:[UIImage systemImageNamed:@"arrow.up.right.circle" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:13 weight:UIImageSymbolWeightRegular]] forState:UIControlStateNormal];
     open.semanticContentAttribute = UISemanticContentAttributeForceRightToLeft;   // (the arrow after the words, as a Mac's; arrow.up.right: a "forward" arrow turns round in a right-to-left layout)
@@ -2264,7 +2273,7 @@ static NSString *DMDLRowPoolKey(DMDownload *d) {
     [self fillList:wantResults];
     self.list.hidden = !wantResults.count;
     self.emptyLabel.hidden = wantResults.count > 0;
-    self.emptyLabel.text = q.length ? @"No Results" : @"No recent downloads";
+    self.emptyLabel.text = q.length ? MSBDZH(@"No Results") : MSBDZH(@"No recent downloads");
     [self relayoutAnimated:YES];
 }
 // The panel's height for what it shows now: the list as tall as the results need (at most 10 rows), the bottom
@@ -2360,7 +2369,7 @@ static NSString *DMDLRowPoolKey(DMDownload *d) {
     [self fillList:results];
     self.list.hidden = !results.count;
     self.emptyLabel.hidden = results.count > 0;
-    self.emptyLabel.text = q.length ? @"No Results" : @"No recent downloads";
+    self.emptyLabel.text = q.length ? MSBDZH(@"No Results") : MSBDZH(@"No recent downloads");
     [self relayoutAnimated:YES];
     DMLog([NSString stringWithFormat:@"[downloads] search: %lu characters -> %lu results (%@)", (unsigned long)q.length, (unsigned long)results.count, self.searchIndex ? @"index" : @"shown items"]);
 }
@@ -2528,7 +2537,7 @@ static BOOL DMDLHardwareKeyboard(void) {
     [self addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:self action:@selector(tapped)]];
     [self addInteraction:[[UIPointerInteraction alloc] initWithDelegate:self]];
     self.isAccessibilityElement = YES;   // ("Downloads, button", used as a tap is: 1.3.7, audit M-3)
-    self.accessibilityLabel = @"Downloads";
+    self.accessibilityLabel = MSBDZH(@"Downloads");
     self.accessibilityTraits = UIAccessibilityTraitButton;
     DMIconThemeSetDrawer(MSBDIconDownloads, ^UIImage *(CGSize size, CGFloat scale, CGFloat radius, BOOL masked) { return DMFolderDraw(size, masked); });
     [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(setNeedsLayout) name:DMIconThemeChangedNotification object:nil];
@@ -2538,9 +2547,9 @@ static BOOL DMDLHardwareKeyboard(void) {
     MSBDDLIconBarState st = self.progressState;
     if (!st.visible || st.activeCount <= 0) return nil;
     if (st.indeterminate) {
-        return st.activeCount == 1 ? @"1 download in progress" : [NSString stringWithFormat:@"%d downloads in progress", st.activeCount];
+        return st.activeCount == 1 ? MSBDZH(@"1 download in progress") : [NSString stringWithFormat:MSBDZH(@"%d downloads in progress"), st.activeCount];
     }
-    return [NSString stringWithFormat:@"%d percent downloaded", (int)llround(st.fraction * 100.0)];
+    return [NSString stringWithFormat:MSBDZH(@"%d percent downloaded"), (int)llround(st.fraction * 100.0)];
 }
 - (BOOL)accessibilityActivate { DM_FEATURE_MARK("ax-dock-items"); [self tapped]; return YES; }
 - (void)layoutSubviews {

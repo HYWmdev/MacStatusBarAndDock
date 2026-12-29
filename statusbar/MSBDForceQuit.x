@@ -6,6 +6,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <mach-o/loader.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <objc/runtime.h>
@@ -614,7 +615,7 @@ static const NSUInteger kListMaxRows = 7;
     UIView *content = self.contentView;
 
     _titleLabel = [UILabel new];
-    _titleLabel.text = @"Force Quit Applications";
+    _titleLabel.text = MSBDZH(@"Force Quit Applications");
     _titleLabel.accessibilityTraits = UIAccessibilityTraitHeader;
     _titleLabel.font = [UIFont systemFontOfSize:16.0 weight:UIFontWeightSemibold];
     _titleLabel.textColor = [UIColor labelColor];
@@ -630,7 +631,7 @@ static const NSUInteger kListMaxRows = 7;
     [content addSubview:_scroll];
 
     _emptyLabel = [UILabel new];
-    _emptyLabel.text = @"No running apps";
+    _emptyLabel.text = MSBDZH(@"No running apps");
     _emptyLabel.font = [UIFont systemFontOfSize:14.0];
     _emptyLabel.textColor = [UIColor secondaryLabelColor];
     _emptyLabel.textAlignment = NSTextAlignmentCenter;
@@ -641,7 +642,7 @@ static const NSUInteger kListMaxRows = 7;
     [content addSubview:_footerLine];
 
     _doneButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    [_doneButton setTitle:@"Done" forState:UIControlStateNormal];
+    [_doneButton setTitle:MSBDZH(@"Done") forState:UIControlStateNormal];
     _doneButton.titleLabel.font = [UIFont systemFontOfSize:17.0 weight:UIFontWeightSemibold];
     [_doneButton addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { onDone(); }]
           forControlEvents:UIControlEventTouchUpInside];
@@ -675,8 +676,8 @@ static const NSUInteger kListMaxRows = 7;
     [row addSubview:row.nameLabel];
 
     row.quitButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    [row.quitButton setTitle:@"Force Quit" forState:UIControlStateNormal];
-    row.quitButton.accessibilityLabel = [NSString stringWithFormat:@"Force Quit %@", row.nameLabel.text ?: @""];
+    [row.quitButton setTitle:MSBDZH(@"Force Quit") forState:UIControlStateNormal];
+    row.quitButton.accessibilityLabel = [NSString stringWithFormat:MSBDZH(@"Force Quit %@"), row.nameLabel.text ?: @""];
     row.quitButton.titleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
     [row.quitButton setTitleColor:[UIColor systemRedColor] forState:UIControlStateNormal];
     row.quitButton.backgroundColor = [[UIColor systemRedColor] colorWithAlphaComponent:0.16];
@@ -700,8 +701,8 @@ static const NSUInteger kListMaxRows = 7;
     if (!row || !row.quitButton.enabled) return;
     DMLog([NSString stringWithFormat:@"[fqlist] force quit tapped for %@", [row.app bundleIdentifier]]);
     row.quitButton.enabled = NO;
-    [row.quitButton setTitle:@"Quitting…" forState:UIControlStateNormal];
-    row.quitButton.accessibilityLabel = [NSString stringWithFormat:@"Quitting %@", row.nameLabel.text ?: @""];
+    [row.quitButton setTitle:MSBDZH(@"Quitting…") forState:UIControlStateNormal];
+    row.quitButton.accessibilityLabel = [NSString stringWithFormat:MSBDZH(@"Quitting %@"), row.nameLabel.text ?: @""];
     DMForceQuit(row.app);
     __weak DMForceQuitPanel *weakSelf = self;
     dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.45 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{

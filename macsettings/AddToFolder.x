@@ -13,6 +13,7 @@
 // App Menus (Settings > Home Screen on 15/16, Settings > Dock on 17/18; the Status Bar page until 1.9.0.1) > Add App to Folder in App Menus (com.besiktasliseba.macaddtofolder enabled, on by default). While the tweak
 // AddToFolder (com.anthopak.addtofolder, its rootless package too) is installed, ours stays out: one Add to Folder, not two.
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #include <sys/stat.h>
@@ -261,29 +262,29 @@ static UIMenu *ATFSubmenu(id appIcon) {
         id folderIcon = f[0], folder = ATFCall(folderIcon, @"folder");
         if (folderIcon == holder) continue;   // (the one it is in already)
         NSString *name = ATFCall(folder, @"displayName");
-        if (![name isKindOfClass:[NSString class]] || !name.length) name = @"Folder";
-        NSString *title = [names countForObject:name] > 1 ? [NSString stringWithFormat:@"%@ (%@)", name, [f[1] integerValue] ? [NSString stringWithFormat:@"Page %@", f[1]] : @"Dock"] : name;
+        if (![name isKindOfClass:[NSString class]] || !name.length) name = MSBDZH(@"Folder");
+        NSString *title = [names countForObject:name] > 1 ? [NSString stringWithFormat:@"%@ (%@)", name, [f[1] integerValue] ? [NSString stringWithFormat:MSBDZH(@"Page %@"), f[1]] : MSBDZH(@"Dock")] : name;
         BOOL full = [folder respondsToSelector:can] && !((BOOL (*)(id, SEL, id))objc_msgSend)(folder, can, appIcon);
         __weak id wf = folderIcon, wa = appIcon;
         UIAction *a = [UIAction actionWithTitle:title image:[UIImage systemImageNamed:@"folder"] identifier:nil handler:^(UIAction *x) {
             id fi = wf, ai = wa;
             if (fi && ai) ATFAfterMenu(^{ ATFMoveInto(ai, fi); });
         }];
-        if (full) { a.attributes = UIMenuElementAttributesDisabled; if (@available(iOS 15.0, *)) a.subtitle = @"Full"; }
+        if (full) { a.attributes = UIMenuElementAttributesDisabled; if (@available(iOS 15.0, *)) a.subtitle = MSBDZH(@"Full"); }
         [rows addObject:a];
     }
     __weak id wa = appIcon;
-    UIAction *newFolder = [UIAction actionWithTitle:@"New Folder" image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil handler:^(UIAction *x) {
+    UIAction *newFolder = [UIAction actionWithTitle:MSBDZH(@"New Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:nil handler:^(UIAction *x) {
         id ai = wa;
         if (ai) ATFAfterMenu(^{ ATFNewFolderWith(ai); });
     }];
     NSMutableArray *children = [NSMutableArray array];
     if (rows.count) [children addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:rows]];
     [children addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[newFolder]]];
-    return [UIMenu menuWithTitle:@"Add App to Folder" image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:@"com.besiktasliseba.addtofolder" options:0 children:children];
+    return [UIMenu menuWithTitle:MSBDZH(@"Add App to Folder") image:[UIImage systemImageNamed:@"folder.badge.plus"] identifier:@"com.besiktasliseba.addtofolder" options:0 children:children];
 }
 // Our submenu into the menu: right before Force Quit (ours, ForceQuitMenu.x), or after the app's own items -- the first section that has them.
-static BOOL ATFIsForceQuit(UIMenuElement *e) { return [e isKindOfClass:[UIAction class]] && [((UIAction *)e).title isEqualToString:@"Force Quit"]; }
+static BOOL ATFIsForceQuit(UIMenuElement *e) { return [e isKindOfClass:[UIAction class]] && ([((UIAction *)e).title isEqualToString:@"Force Quit"] || [((UIAction *)e).title isEqualToString:@"强制退出"]); }
 static UIMenu *ATFInsert(UIMenu *menu, UIMenu *ours, BOOL *done) {
     NSMutableArray *kids = [menu.children mutableCopy];
     for (NSUInteger i = 0; i < kids.count; i++) {

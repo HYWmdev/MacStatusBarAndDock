@@ -8,7 +8,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>A Mac lock screen: the Mac clock, your picture and name, and Mac-style cards, on a blurred wallpaper. Each part can go back to iPadOS's own, and your widgets and notifications always stay where iPadOS puts them.</string>
+			<string>在模糊墙纸上使用 Mac 风格时钟、头像、姓名和卡片。每个部分都可恢复为 iPadOS 原生样式，小组件和通知的位置由系统决定。</string>
 			<key>id</key>
 			<string>MLS_MASTER_GROUP</string>
 		</dict>
@@ -26,17 +26,17 @@
 			<key>key</key>
 			<string>enabled</string>
 			<key>label</key>
-			<string>Mac Lock Screen</string>
+			<string>Mac 风格锁定屏幕</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Mac shows the date above a large time, like on a Mac.</string>
+			<string>选择「Mac」后，日期会像在 Mac 上一样显示在大号时钟上方。</string>
 			<key>id</key>
 			<string>MLS_STYLE_GROUP</string>
 			<key>label</key>
-			<string>Style</string>
+			<string>样式</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -54,12 +54,12 @@
 			<key>key</key>
 			<string>clockStyle</string>
 			<key>label</key>
-			<string>Clock Style</string>
+			<string>时钟样式</string>
 			<key>validTitles</key>
 			<array>
 				<string>Mac</string>
 				<string>iPadOS</string>
-				<string>None</string>
+				<string>无</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -84,12 +84,12 @@
 			<key>key</key>
 			<string>background</string>
 			<key>label</key>
-			<string>Background</string>
+			<string>背景</string>
 			<key>validTitles</key>
 			<array>
-				<string>Wallpaper</string>
-				<string>Blurred Wallpaper</string>
-				<string>Desktop Picture</string>
+				<string>墙纸</string>
+				<string>模糊墙纸</string>
+				<string>桌面图片</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -102,11 +102,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Notifications, Now Playing and Live Activities get the Mac's card look, in iPadOS's own places. Group Notifications by App shows each app's icon with its count; tap an icon to view that app's notifications, tap again to hide them, or touch and hold to clear.</string>
+			<string>通知、播放中和实时活动采用 Mac 卡片样式，位置不变。按应用分组时会显示应用图标和通知数量，点按展开，再点按收起，长按则可清除。</string>
 			<key>id</key>
 			<string>MLS_CARDS_GROUP</string>
 			<key>label</key>
-			<string>Notifications</string>
+			<string>通知</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -122,7 +122,7 @@
 			<key>key</key>
 			<string>cards</string>
 			<key>label</key>
-			<string>Mac-Style Cards</string>
+			<string>Mac 风格卡片</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -138,13 +138,13 @@
 			<key>key</key>
 			<string>groupNotifications</string>
 			<key>label</key>
-			<string>Group Notifications by App</string>
+			<string>按应用将通知分组</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Mac-style Wi-Fi and battery at the top right, in place of the Lock Screen's own status icons.</string>
+			<string>以右上角的 Mac 风格无线局域网与电池图标替换原生锁屏状态图标。</string>
 			<key>id</key>
 			<string>MLS_PAIR_GROUP</string>
 		</dict>
@@ -162,17 +162,17 @@
 			<key>key</key>
 			<string>statusPair</string>
 			<key>label</key>
-			<string>Wi-Fi and Battery</string>
+			<string>无线局域网与电池</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Your picture and name show at the bottom like a Mac's login, with iPadOS's unlock hint under them when the Lock Screen shows one. They show to anyone who wakes the iPad.</string>
+			<string>头像和姓名会像 Mac 登录界面一样显示在底部，系统有解锁提示时会显示在下方。任何唤醒 iPad 的人都能看到这些信息。</string>
 			<key>id</key>
 			<string>MLS_USER_GROUP</string>
 			<key>label</key>
-			<string>Picture and Name</string>
+			<string>头像与姓名</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -188,7 +188,7 @@
 			<key>key</key>
 			<string>showUser</string>
 			<key>label</key>
-			<string>Picture and Name</string>
+			<string>头像与姓名</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -206,11 +206,11 @@
 			<key>key</key>
 			<string>picture</string>
 			<key>label</key>
-			<string>Picture</string>
+			<string>头像</string>
 			<key>validTitles</key>
 			<array>
-				<string>Initials</string>
-				<string>Photo</string>
+				<string>姓名首字母</string>
+				<string>照片</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -226,7 +226,7 @@
 			<key>id</key>
 			<string>MLS_PICK</string>
 			<key>label</key>
-			<string>Choose from Photos...</string>
+			<string>从照片中选取…</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -244,7 +244,7 @@
 			<key>key</key>
 			<string>name</string>
 			<key>label</key>
-			<string>Name</string>
+			<string>名称</string>
 			<key>noAutoCorrect</key>
 			<true/>
 		</dict>
@@ -252,11 +252,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Displays up to two lines at the bottom of the Lock Screen. System prompts such as Passcode, Face ID, Touch ID and accessory alerts always take priority.</string>
+			<string>在锁定屏幕底部最多显示两行。密码、面容 ID、触控 ID 和配件提醒等系统提示优先显示。</string>
 			<key>id</key>
 			<string>MLS_MESSAGE_GROUP</string>
 			<key>label</key>
-			<string>Lock Message</string>
+			<string>锁屏留言</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -272,7 +272,7 @@
 			<key>key</key>
 			<string>showLockMessage</string>
 			<key>label</key>
-			<string>Show Message When Locked</string>
+			<string>锁定时显示留言</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -290,7 +290,7 @@
 			<key>key</key>
 			<string>lockMessage</string>
 			<key>label</key>
-			<string>Message</string>
+			<string>留言</string>
 			<key>noAutoCorrect</key>
 			<true/>
 		</dict>
@@ -298,11 +298,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Skipping the Lock Screen only works when no passcode is set.</string>
+			<string>仅在未设置设备密码时才可跳过锁定屏幕。</string>
 			<key>id</key>
 			<string>LOCK_GROUP</string>
 			<key>label</key>
-			<string>Options</string>
+			<string>选项</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -318,7 +318,7 @@
 			<key>key</key>
 			<string>hideStatusBar</string>
 			<key>label</key>
-			<string>Hide Status Bar on Lock Screen</string>
+			<string>在锁定屏幕上隐藏状态栏</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -334,10 +334,10 @@
 			<key>key</key>
 			<string>skipLockAfterRespring</string>
 			<key>label</key>
-			<string>Skip Lock Screen After Respring</string>
+			<string>重启主屏幕后跳过锁定屏幕</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Lock Screen</string>
+	<string>锁定屏幕</string>
 </dict>
 </plist>

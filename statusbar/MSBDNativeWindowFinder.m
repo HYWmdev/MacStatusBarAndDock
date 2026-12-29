@@ -2,6 +2,7 @@
 // MSBDNativeWindowFinder.m -- Shared DMNativeWindow chrome, Finder, Quick Look, TextEdit, Drive Eject/Style, Dock Trash & iCleaner (Wave 1 M11).
 
 #import "MSBDNativeWindowFinder.h"
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <objc/message.h>
 #import <objc/runtime.h>
@@ -1339,7 +1340,7 @@ __attribute__((noinline)) static void DMNativeTouchBegan(UITouch *t) {   // (kep
     _titleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightSemibold];
     _titleLabel.textColor = [UIColor labelColor];
     _titleLabel.textAlignment = NSTextAlignmentCenter;
-    _titleLabel.text = title;
+    _titleLabel.text = ([self isKindOfClass:NSClassFromString(@"DMAboutWindow")] || [self isKindOfClass:NSClassFromString(@"DMActivityMonitorWindow")]) ? MSBDZH(title) : title;
     _titleLabel.accessibilityTraits = UIAccessibilityTraitHeader;   // (the window's name: a heading for assistive features, 1.3.7 audit M-3)
     [_titleBar addSubview:_titleLabel];
     // traffic lights: our shared dots (hover / press symbols through the shared light group)
@@ -1357,7 +1358,7 @@ __attribute__((noinline)) static void DMNativeTouchBegan(UITouch *t) {   // (kep
     }
     _dots = dots;
     __weak DMNativeWindow *weakSelf = self;
-    ((UIButton *)buttons[2]).accessibilityLabel = @"Zoom";   // (green zooms our windows; red and yellow are named by the light group)
+    ((UIButton *)buttons[2]).accessibilityLabel = MSBDZH(@"Zoom");   // (green zooms our windows; red and yellow are named by the light group)
     DMLightGroupAttach(_lights, buttons, dots, ^NSString *{ return DMNativeLightsTokenFor(weakSelf); });
     [_titleBar addSubview:_lights];
     UIPanGestureRecognizer *move = [[UIPanGestureRecognizer alloc] initWithTarget:self action:@selector(dm_move:)];
@@ -1381,7 +1382,7 @@ __attribute__((noinline)) static void DMNativeTouchBegan(UITouch *t) {   // (kep
     }
     return self;
 }
-- (void)setTitle:(NSString *)title { _title = [title copy]; _titleLabel.text = title; }
+- (void)setTitle:(NSString *)title { _title = [title copy]; _titleLabel.text = ([self isKindOfClass:NSClassFromString(@"DMAboutWindow")] || [self isKindOfClass:NSClassFromString(@"DMActivityMonitorWindow")]) ? MSBDZH(title) : title; }
 - (BOOL)dm_isChrome:(UIView *)v { return v && ([v isDescendantOfView:_titleBar] || [v isDescendantOfView:_gripL] || [v isDescendantOfView:_gripR]); }
 - (BOOL)dm_takesPoint:(CGPoint)q { return CGRectContainsPoint(self.bounds, q) || (!_gripL.hidden && CGRectContainsPoint(_gripL.frame, q)) || (!_gripR.hidden && CGRectContainsPoint(_gripR.frame, q)); }
 - (BOOL)pointInside:(CGPoint)q withEvent:(UIEvent *)e { return [self dm_takesPoint:q]; }   // (so the grips' parts outside the window get their touches)
@@ -1810,7 +1811,7 @@ static BOOL DMNativeWindowKeys(DMNativeWindow *w, UIKey *key) {
         sh.field = f;
     }
     CGFloat bw = (w - 18 * 2 - 10) / 2.0;
-    UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem]; [cancel setTitle:@"Cancel" forState:UIControlStateNormal];
+    UIButton *cancel = [UIButton buttonWithType:UIButtonTypeSystem]; [cancel setTitle:MSBDZH(@"Cancel") forState:UIControlStateNormal];
     UIButton *ok = [UIButton buttonWithType:UIButtonTypeSystem]; [ok setTitle:action forState:UIControlStateNormal];
     for (UIButton *b in @[cancel, ok]) { b.titleLabel.font = [UIFont systemFontOfSize:13.0 weight:b == ok ? UIFontWeightSemibold : UIFontWeightRegular]; b.layer.cornerRadius = 6.0; b.clipsToBounds = YES; [c addSubview:b]; }
     cancel.backgroundColor = [UIColor tertiarySystemFillColor]; [cancel setTitleColor:[UIColor labelColor] forState:UIControlStateNormal];
@@ -4136,7 +4137,7 @@ static void DMFinderDragBegin(DMFinderWindow *from, NSArray<DMFinderItem *> *ite
     UIImageView *icon = [[UIImageView alloc] initWithFrame:CGRectMake(8, 6, 32, 32)]; icon.contentMode = UIViewContentModeScaleAspectFit; icon.accessibilityIgnoresInvertColors = YES;
     icon.image = DMFinderIcon(it, 32.0); [tile addSubview:icon];
     UILabel *l = [[UILabel alloc] initWithFrame:CGRectMake(46, 0, 156, 44)]; l.tag = 2;
-    l.text = items.count > 1 ? [NSString stringWithFormat:@"%lu items", (unsigned long)items.count] : it.display;
+    l.text = items.count > 1 ? [NSString stringWithFormat:MSBDZH(@"%lu items"), (unsigned long)items.count] : it.display;
     l.font = [UIFont systemFontOfSize:13.0]; l.lineBreakMode = NSLineBreakByTruncatingMiddle; [tile addSubview:l];
     d.badge = [[UIImageView alloc] initWithFrame:CGRectMake(-8, -8, 22, 22)]; d.badge.hidden = YES; [tile addSubview:d.badge];
     d.tile = tile;
@@ -4401,9 +4402,9 @@ static void DMFDAskFirst(DMFDrag *d, DMFinderWindow *w, void (^go)(void), void (
                                    store == 1 ? @"One of these apps is from the App Store." : [NSString stringWithFormat:@"%lu of these apps are from the App Store.", (unsigned long)store];
             NSString *storeLine = store == 1 ? @"Its copy only opens on iPads signed in with the same Apple ID." : @"Their copies only open on iPads signed in with the same Apple ID.";
             if (total <= kFDZipAsk && !storeTitle) { go(); return; }
-            if (total <= kFDZipAsk) { [w sheetTitle:storeTitle message:storeLine field:nil action:@"Continue" destructive:NO then:^(NSString *t) { go(); } cancel:^{ stop(@"cancelled"); }]; return; }
+            if (total <= kFDZipAsk) { [w sheetTitle:storeTitle message:storeLine field:nil action:MSBDZH(@"Continue") destructive:NO then:^(NSString *t) { go(); } cancel:^{ stop(@"cancelled"); }]; return; }
             NSString *how = !onlyApps ? @"The folder is handed to the app as a zip file, made first." : apps.count == 1 ? @"The app is handed over as an .ipa file, made first." : @"The apps are handed over as .ipa files, made first.";
-            [w sheetTitle:[NSString stringWithFormat:@"Compress %@ to hand it over?", size] message:storeTitle ? [NSString stringWithFormat:@"%@ %@ %@", how, storeTitle, storeLine] : how field:nil action:@"Compress" destructive:NO
+            [w sheetTitle:[NSString stringWithFormat:@"Compress %@ to hand it over?", size] message:storeTitle ? [NSString stringWithFormat:@"%@ %@ %@", how, storeTitle, storeLine] : how field:nil action:MSBDZH(@"Compress") destructive:NO
                      then:^(NSString *t) { go(); } cancel:^{ stop(@"cancelled"); }];
         });
     });
@@ -4417,7 +4418,7 @@ static void DMFDHandOver(DMFDrag *d, NSString *bundle, NSString *scene, CGPoint 
         DMLog([NSString stringWithFormat:@"[finder] drop into %@: not handed over (%@)", bundle, why]);
         DMFDSend(d, bundle, CGPointZero, 8);
         d.told = why.length && ![why hasPrefix:@"the app"];
-        if (d.told && ![why isEqualToString:@"cancelled"]) [w sheetTitle:@"The item couldn't be handed over" message:why field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        if (d.told && ![why isEqualToString:@"cancelled"]) [w sheetTitle:@"The item couldn't be handed over" message:why field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         DMFDFinish(d, NO); if (done) done(NO);
     };
     for (DMFinderItem *it in d.items) if (it.cloud) { fail([NSString stringWithFormat:@"“%@” is in iCloud and not downloaded yet. Open it first to download it.", it.name]); return; }
@@ -4747,7 +4748,7 @@ static NSString *DMNCDateText(NSDate *d) {
     return [cal component:NSCalendarUnitYear fromDate:d] == [cal component:NSCalendarUnitYear fromDate:[NSDate date]] ? [day stringFromDate:d] : [year stringFromDate:d];
 }
 static NSString *DMNCDraggedTitle(DMFDrag *d) {
-    if (d.items.count != 1) return [NSString stringWithFormat:@"%lu items", (unsigned long)d.items.count];
+    if (d.items.count != 1) return [NSString stringWithFormat:MSBDZH(@"%lu items"), (unsigned long)d.items.count];
     DMFinderItem *it = d.items.firstObject; return it.display.length ? it.display : it.name;
 }
 // What a column's last row says (MSBDNCMoreRow: "N more", "N more folders", "More items", "Empty").
@@ -5464,7 +5465,7 @@ static void DMFinderShareTo(NSArray<DMFinderItem *> *items, NSString *bundle, DM
             DMFDHandOver(d, bundle, sceneId, mid, wfrom, 2.5, ^(BOOL ok) {
                 DMLog([NSString stringWithFormat:@"[finder] share to %@: %@", bundle, ok ? @"taken" : d.told ? @"stopped (said why)" : @"not taken"]);
                 // (not when the hand-over stopped with its own word: this sheet replaced its "couldn't be handed over", or followed a Cancel)
-                if (!ok && !d.told) [wfrom sheetTitle:[NSString stringWithFormat:@"%@ didn't take the file", DMCall(DMProxyForBundle(bundle), @"localizedName") ?: bundle] message:@"Open the place in the app where it should go (a note, a message, a folder), then share again or drag the file there." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+                if (!ok && !d.told) [wfrom sheetTitle:[NSString stringWithFormat:@"%@ didn't take the file", DMCall(DMProxyForBundle(bundle), @"localizedName") ?: bundle] message:@"Open the place in the app where it should go (a note, a message, a folder), then share again or drag the file there." field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             });
         });
     };
@@ -5475,7 +5476,7 @@ static void DMFinderShareTo(NSArray<DMFinderItem *> *items, NSString *bundle, DM
     //  question; the hand-over doesn't ask again)
     DMFDAskFirst(d, from, ^{ d.asked = YES; a(); }, ^(NSString *why) {
         DMLog([NSString stringWithFormat:@"[finder] share to %@: not handed over (%@)", bundle, why]);
-        if (![why isEqualToString:@"cancelled"]) [wfrom sheetTitle:@"The item couldn't be handed over" message:why field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        if (![why isEqualToString:@"cancelled"]) [wfrom sheetTitle:@"The item couldn't be handed over" message:why field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         DMFDFinish(d, NO);
     });
 }
@@ -5601,7 +5602,7 @@ static void DMFinderOpenWith(NSString *path, NSString *bundle, DMFinderWindow *w
             NSString *app = DMCall(DMProxyForBundle(bundle), @"localizedName") ?: bundle;
             if (!ok) {
                 DMLog([NSString stringWithFormat:@"[finder] open with %@: no copy (%@)", bundle, why]);
-                [ws sheetTitle:[NSString stringWithFormat:@"“%@” couldn't be opened in %@", name, app] message:why field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+                [ws sheetTitle:[NSString stringWithFormat:MSBDZH(@"“%@” couldn't be opened in %@"), name, app] message:why field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
                 return;
             }
             DMLog([NSString stringWithFormat:@"[finder] open with %@: a copy in its %@, the app opens as from its Dock icon", bundle, inbox ? @"Documents/Inbox" : @"folder in SpringBoard's tmp (no data container of its own)"]);
@@ -5623,7 +5624,7 @@ static UIMenu *DMFinderOpenWithMenu(DMFinderItem *it, DMFinderWindow *w, dispatc
     dispatch_block_t first = [before copy];
     NSMutableArray *rows = [NSMutableArray array];
     for (NSDictionary *a in apps) { NSString *b = a[@"b"]; [rows addObject:[UIAction actionWithTitle:a[@"t"] image:nil identifier:nil handler:^(UIAction *x) { if (first) first(); DMFinderOpenWith(path, b, ws ?: DMFinderOps()); }]]; }
-    return [UIMenu menuWithTitle:@"Open With" image:[UIImage systemImageNamed:@"arrow.up.forward.app"] identifier:nil options:0 children:rows];
+    return [UIMenu menuWithTitle:MSBDZH(@"Open With") image:[UIImage systemImageNamed:@"arrow.up.forward.app"] identifier:nil options:0 children:rows];
 }
 // ---- a Mac context menu in the native layer -----------------------------------------------------------------------------------------------
 // A UIMenu drawn as our menus are (DMMakePanel rows over a catch-all that closes it): inline groups between divider lines, a submenu (Share) as a
@@ -6087,17 +6088,17 @@ static void DMFinderDrivesCheck(NSString *why);
     _fwd = [UIButton buttonWithType:UIButtonTypeSystem]; [_fwd setImage:[UIImage systemImageNamed:@"chevron.right" withConfiguration:tc] forState:UIControlStateNormal];
     [_back addTarget:self action:@selector(goBack) forControlEvents:UIControlEventTouchUpInside];
     [_fwd addTarget:self action:@selector(goForward) forControlEvents:UIControlEventTouchUpInside];
-    _back.accessibilityLabel = @"Back"; _fwd.accessibilityLabel = @"Forward";   // (symbols only on screen: 1.3.7, audit M-3)
+    _back.accessibilityLabel = MSBDZH(@"Back"); _fwd.accessibilityLabel = MSBDZH(@"Forward");   // (symbols only on screen: 1.3.7, audit M-3)
     _folderLabel = [UILabel new]; _folderLabel.font = [UIFont systemFontOfSize:14.0 weight:UIFontWeightBold];
     _folderLabel.accessibilityTraits = UIAccessibilityTraitHeader;
     _viewSwitch = [UIButton buttonWithType:UIButtonTypeSystem];
     [_viewSwitch addTarget:self action:@selector(toggleView) forControlEvents:UIControlEventTouchUpInside];
-    _search = [UISearchBar new]; _search.searchBarStyle = UISearchBarStyleMinimal; _search.placeholder = @"Search"; _search.delegate = self;
+    _search = [UISearchBar new]; _search.searchBarStyle = UISearchBarStyleMinimal; _search.placeholder = MSBDZH(@"Search"); _search.delegate = self;
     _search.autocapitalizationType = UITextAutocapitalizationTypeNone; _search.autocorrectionType = UITextAutocorrectionTypeNo;   // (typed "filler 2" became "Filler 2")
     _search.spellCheckingType = UITextSpellCheckingTypeNo;
     _selectButton = [UIButton buttonWithType:UIButtonTypeSystem];   // (Select: taps then add / remove items, for several at once without a keyboard)
     _selectButton.titleLabel.font = [UIFont systemFontOfSize:13.0 weight:UIFontWeightMedium];
-    [_selectButton setTitle:@"Select" forState:UIControlStateNormal];
+    [_selectButton setTitle:MSBDZH(@"Select") forState:UIControlStateNormal];
     [_selectButton addTarget:self action:@selector(dm_toggleSelectMode) forControlEvents:UIControlEventTouchUpInside];
     _sel = [NSMutableOrderedSet orderedSet];
     for (UIView *v in @[_back, _fwd, _folderLabel, _viewSwitch, _selectButton, _search]) { v.tintColor = [UIColor secondaryLabelColor]; [_toolbar addSubview:v]; }
@@ -6127,13 +6128,13 @@ static void DMFinderDrivesCheck(NSString *why);
     // "Trash" twice -- KT, 1.7.2 item 13).
     _trashBar = [UIView new]; _trashBar.backgroundColor = [UIColor secondarySystemBackgroundColor]; _trashBar.hidden = YES;
     _emptyButton = [UIButton buttonWithType:UIButtonTypeSystem];
-    [_emptyButton setTitle:@"Empty" forState:UIControlStateNormal];
+    [_emptyButton setTitle:MSBDZH(@"Empty") forState:UIControlStateNormal];
     _emptyButton.titleLabel.font = [UIFont systemFontOfSize:12.0 weight:UIFontWeightMedium];
     [_emptyButton setTitleColor:[UIColor labelColor] forState:UIControlStateNormal];
     [_emptyButton setTitleColor:[UIColor tertiaryLabelColor] forState:UIControlStateDisabled];
     _emptyButton.backgroundColor = [UIColor tertiarySystemFillColor];
     _emptyButton.layer.cornerRadius = 5.0; _emptyButton.layer.cornerCurve = kCACornerCurveContinuous;
-    _emptyButton.accessibilityLabel = @"Empty Trash";
+    _emptyButton.accessibilityLabel = MSBDZH(@"Empty Trash");
     _emptyButton.enabled = NO;
     [_emptyButton addTarget:self action:@selector(dm_emptyPressed) forControlEvents:UIControlEventTouchUpInside];
     UIView *trashLine = [UIView new]; trashLine.backgroundColor = [UIColor separatorColor]; trashLine.tag = 9;
@@ -6245,7 +6246,7 @@ static void DMFinderDrivesCheck(NSString *why);
 - (void)updateViewSwitch {
     UIImageSymbolConfiguration *tc = [UIImageSymbolConfiguration configurationWithPointSize:14.0 weight:UIImageSymbolWeightMedium];
     [_viewSwitch setImage:[UIImage systemImageNamed:_icons ? @"list.bullet" : @"square.grid.2x2" withConfiguration:tc] forState:UIControlStateNormal];
-    _viewSwitch.accessibilityLabel = _icons ? @"View as List" : @"View as Icons";   // (what it does, as its symbol shows)
+    _viewSwitch.accessibilityLabel = _icons ? MSBDZH(@"View as List") : MSBDZH(@"View as Icons");   // (what it does, as its symbol shows)
 }
 - (void)toggleView { _icons = !_icons; [self updateViewSwitch]; [self setNeedsLayout]; [self reload]; }
 - (void)go:(NSString *)path {
@@ -6395,7 +6396,7 @@ static void DMFinderDrivesCheck(NSString *why);
         NSDictionary *appFolder = DMFinderAppFolderAt(self.path);
         if (appFolder && ![_folderLabel.text isEqualToString:appFolder[@"t"]]) { self.title = appFolder[@"t"]; _folderLabel.text = appFolder[@"t"]; }
     }
-    _empty.text = items ? (items.count ? nil : @"This folder is empty.") : [NSString stringWithFormat:@"The iPad doesn't let Finder open this folder.\n%@", err.localizedDescription ?: @""];
+    _empty.text = items ? (items.count ? nil : MSBDZH(@"This folder is empty.")) : [NSString stringWithFormat:@"The iPad doesn't let Finder open this folder.\n%@", err.localizedDescription ?: @""];
     NSSet *here = [NSSet setWithArray:[_all valueForKey:@"path"]];   // (selected items that are gone leave the selection)
     for (NSString *x in [_sel array]) if (![here containsObject:x]) [_sel removeObject:x];
     if (_selected && ![here containsObject:_selected]) _selected = nil;
@@ -6482,7 +6483,7 @@ static void DMFinderDrivesCheck(NSString *why);
                 [b setImage:[UIImage systemImageNamed:@"eject.fill" withConfiguration:[UIImageSymbolConfiguration configurationWithPointSize:10.0 weight:UIImageSymbolWeightSemibold]] forState:UIControlStateNormal];
                 b.tintColor = [UIColor secondaryLabelColor];
                 b.frame = CGRectMake(0, 0, 26.0, 26.0);
-                b.accessibilityLabel = [NSString stringWithFormat:@"Eject “%@”", name];
+                b.accessibilityLabel = [NSString stringWithFormat:MSBDZH(@"Eject “%@”"), name];
                 b.pointerInteractionEnabled = YES;
                 [b addAction:[UIAction actionWithHandler:^(UIAction *a) { DMDriveEject(root, name); }] forControlEvents:UIControlEventTouchUpInside];
                 cell.accessoryView = b;
@@ -6598,7 +6599,7 @@ static void DMFinderDrivesCheck(NSString *why);
 - (void)dm_showSelection {
     for (NSInteger i = 0; i < (NSInteger)_items.count; i++) { [self dm_showSelectionAt:i in:_list]; [self dm_showSelectionAt:i in:_grid]; }
     NSUInteger n = [self dm_selectedItems].count;
-    _status.text = n > 1 ? [NSString stringWithFormat:@"%lu of %lu selected", (unsigned long)n, (unsigned long)_items.count] : _statusBase;
+    _status.text = n > 1 ? [NSString stringWithFormat:MSBDZH(@"%lu of %lu selected"), (unsigned long)n, (unsigned long)_items.count] : _statusBase;
     if (n == 1) [[self dm_quickLookWindow] dm_follow:[self dm_selectedItem].path];   // (Quick Look open: it shows the item now selected, 1.8.4.2 item 3)
 }
 // What the list and the icons show as selected is UIKit's own selection, a copy of _sel, and UIKit drops it for every row it reloads (reloadData, a
@@ -6709,7 +6710,7 @@ static void DMFinderDrivesCheck(NSString *why);
 - (void)dm_selectAll { NSArray *all = [_items valueForKey:@"path"]; [self dm_setSelection:all anchor:all.firstObject]; DMLog([NSString stringWithFormat:@"[finder] select all: %lu items", (unsigned long)all.count]); }
 - (void)dm_toggleSelectMode {
     _selectMode = !_selectMode;
-    [_selectButton setTitle:_selectMode ? @"Done" : @"Select" forState:UIControlStateNormal];
+    [_selectButton setTitle:_selectMode ? MSBDZH(@"Done") : MSBDZH(@"Select") forState:UIControlStateNormal];
     _selectButton.tintColor = _selectMode ? [UIColor systemBlueColor] : [UIColor secondaryLabelColor];
     DMLog([NSString stringWithFormat:@"[finder] Select mode %@", _selectMode ? @"on" : @"off"]);
 }
@@ -7244,8 +7245,8 @@ static void DMFinderDrivesCheck(NSString *why);
     NSError *e = nil;
     BOOL ok = [[NSFileManager defaultManager] startDownloadingUbiquitousItemAtURL:[NSURL fileURLWithPath:it.path] error:&e];
     DMLog([NSString stringWithFormat:@"[finder] iCloud download of a file: %@", ok ? @"started" : e.localizedDescription]);
-    if (ok) { DMFinderNoteICloudDownload(it.path); _status.text = [NSString stringWithFormat:@"Downloading “%@” from iCloud…", it.name]; return; }
-    [self sheetTitle:[NSString stringWithFormat:@"“%@” is in iCloud", it.name] message:@"It isn't downloaded to this iPad yet, and Finder can't download it. Open it once in the Files app to download it." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+    if (ok) { DMFinderNoteICloudDownload(it.path); _status.text = [NSString stringWithFormat:MSBDZH(@"Downloading “%@” from iCloud…"), it.name]; return; }
+    [self sheetTitle:[NSString stringWithFormat:MSBDZH(@"“%@” is in iCloud"), it.name] message:@"It isn't downloaded to this iPad yet, and Finder can't download it. Open it once in the Files app to download it." field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
 }
 - (void)quickLook:(DMFinderItem *)it { if (it.cloud) { [self dm_download:it]; return; } DMQuickLookOpenFrom(it.path, self); }
 - (void)alertTitle:(NSString *)t message:(NSString *)m field:(NSString *)fieldText action:(NSString *)a destructive:(BOOL)d then:(void (^)(NSString *text))then {
@@ -7262,7 +7263,7 @@ static void DMFinderDrivesCheck(NSString *why);
 - (void)fail:(NSError *)e what:(NSString *)what {
     if (!e) return;
     NSString *title = [e.userInfo[@"title"] isKindOfClass:[NSString class]] ? e.userInfo[@"title"] : [NSString stringWithFormat:@"%@ didn't work", what];
-    [self alertTitle:title message:e.localizedDescription field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+    [self alertTitle:title message:e.localizedDescription field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
 }
 // The protected-path policy, before an operation (verb: trash, move, copy, rename, duplicate, newfolder): outside the user's own places a sheet
 // says no and nothing happens (no sheet can override it); an item into itself or an iCloud file not downloaded is refused too; iCloud Drive's
@@ -7277,18 +7278,18 @@ static void DMFinderDrivesCheck(NSString *why);
         if (!DMFinderTaken(p)) {
             NSString *stub = [p.stringByDeletingLastPathComponent stringByAppendingPathComponent:[NSString stringWithFormat:@".%@.icloud", p.lastPathComponent]];
             NSString *why = DMFinderTaken(stub) ? @"It is in iCloud and not downloaded to this iPad yet. Open it first to download it." : @"It is no longer there.";
-            [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", p.lastPathComponent, verbPast] message:why field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", p.lastPathComponent, verbPast] message:why field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         if (dir && [@[@"move", @"copy"] containsObject:verb] && DMFinderIntoItself(p, dir)) {
-            [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@ into itself", p.lastPathComponent, verbPast] message:nil field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@ into itself", p.lastPathComponent, verbPast] message:nil field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         if (itemsMatter && !DMFinderCanChange(p)) {
             DMLog([NSString stringWithFormat:@"[finder] policy: %@ refused (outside the user's places)", verb]);
             NSDictionary *appFolder = DMFinderAppFolderAt(p);   // (an app's folder in On My iPad: named as it shows, and said why -- it is the app's, as in the Files app)
-            if (appFolder) [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", appFolder[@"t"], verbPast] message:@"It is the app's own folder. What is in it can be changed." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
-            else [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", p.lastPathComponent, verbPast] message:own field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            if (appFolder) [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", appFolder[@"t"], verbPast] message:@"It is the app's own folder. What is in it can be changed." field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
+            else [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be %@", p.lastPathComponent, verbPast] message:own field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         if ([verb isEqualToString:@"trash"] && DMFinderInICloud(p)) icloudTrash = YES;
@@ -7298,16 +7299,16 @@ static void DMFinderDrivesCheck(NSString *why);
         NSString *title = [verb isEqualToString:@"newfolder"] ? [NSString stringWithFormat:@"A folder can't be made in “%@”", dir.lastPathComponent]
                         : [verb isEqualToString:@"newfile"] ? [NSString stringWithFormat:@"A file can't be made in “%@”", dir.lastPathComponent]
                         : [NSString stringWithFormat:@"%@ can't be %@ into “%@”", paths.count == 1 ? [NSString stringWithFormat:@"“%@”", [paths.firstObject lastPathComponent]] : @"Items", verbPast, dir.lastPathComponent];
-        [self sheetTitle:title message:DMFinderInOwnTrash(dir) ? @"Only Move to Trash puts items into the Trash." : own field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        [self sheetTitle:title message:DMFinderInOwnTrash(dir) ? @"Only Move to Trash puts items into the Trash." : own field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         return;
     }
     if (icloudTrash) {
         if (![[NSFileManager defaultManager] fileExistsAtPath:DMFinderICloudTrash()]) {
-            [self sheetTitle:[NSString stringWithFormat:@"%@ can't be moved to the Trash here", DMFinderNames(paths)] message:@"iCloud Drive's Trash isn't on this iPad. Use the Files app to delete iCloud Drive items." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            [self sheetTitle:[NSString stringWithFormat:@"%@ can't be moved to the Trash here", DMFinderNames(paths)] message:@"iCloud Drive's Trash isn't on this iPad. Use the Files app to delete iCloud Drive items." field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         [self sheetTitle:[NSString stringWithFormat:@"Move %@ to the iCloud Drive Trash?", DMFinderNames(paths)] message:@"It is removed from iCloud Drive on all your devices. Undo (Command-Z) or Put Back brings it back."
-                   field:nil action:@"Move to Trash" destructive:YES then:^(NSString *t) { go(); }];
+                   field:nil action:MSBDZH(@"Move to Trash") destructive:YES then:^(NSString *t) { go(); }];
         return;
     }
     go();
@@ -7438,29 +7439,29 @@ static void DMFinderDrivesCheck(NSString *why);
 - (void)dm_deleteItems:(NSArray<NSString *> *)paths {
     if (!paths.count) return;
     for (NSString *p in paths) if (!DMFinderInOwnTrash(p)) {   // (Delete Immediately exists only in Finder's own Trash)
-        [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be deleted here", p.lastPathComponent] message:@"Finder deletes items only from its own Trash. Items in iCloud Drive's Trash can be deleted in the Files app." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        [self sheetTitle:[NSString stringWithFormat:@"“%@” can't be deleted here", p.lastPathComponent] message:@"Finder deletes items only from its own Trash. Items in iCloud Drive's Trash can be deleted in the Files app." field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         return;
     }
     __weak DMFinderWindow *ws = self;
-    [self alertTitle:[NSString stringWithFormat:@"Delete %@ immediately?", DMFinderNames(paths)] message:@"You can't undo this action." field:nil action:@"Delete" destructive:YES then:^(NSString *t) {
+    [self alertTitle:[NSString stringWithFormat:@"Delete %@ immediately?", DMFinderNames(paths)] message:@"You can't undo this action." field:nil action:MSBDZH(@"Delete") destructive:YES then:^(NSString *t) {
         [ws fileWork:@"Delete" work:^NSError *{ NSError *first = nil; for (NSString *p in paths) { NSError *e = DMFinderRemove(p); if (e && !first) first = e; } return first; }];
     }];
 }
 - (void)dm_renameItem:(NSString *)path to:(NSString *)name {
     if (!name.length || [name isEqualToString:path.lastPathComponent] || [name isEqualToString:@"."] || [name isEqualToString:@".."]) return;
     if ([name containsString:@"/"]) {   // (a name, never a path: it was ignored without a word and the old name came back)
-        [self sheetTitle:[NSString stringWithFormat:@"The name “%@” can't be used", name] message:@"A name can't contain “/”. Please choose another name." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        [self sheetTitle:[NSString stringWithFormat:MSBDZH(@"The name “%@” can't be used"), name] message:MSBDZH(@"A name can't contain “/”. Please choose another name.") field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         return;
     }
     if ([name hasPrefix:@"."] && ![path.lastPathComponent hasPrefix:@"."]) {   // (a leading dot hides the item: it seemed gone. A Mac refuses it too)
-        [self sheetTitle:@"You can't use a name that begins with a dot “.”" message:@"These names are reserved for the system. Please choose another name." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+        [self sheetTitle:MSBDZH(@"You can't use a name that begins with a dot “.”") message:MSBDZH(@"These names are reserved for the system. Please choose another name.") field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
         return;
     }
     NSString *dst = [path.stringByDeletingLastPathComponent stringByAppendingPathComponent:name];
     __weak DMFinderWindow *ws = self;
     [self dm_guard:@"rename" paths:@[path] into:nil then:^{
         if (DMFinderTaken(dst) && ![dst.lowercaseString isEqualToString:path.lowercaseString]) {
-            [ws sheetTitle:[NSString stringWithFormat:@"The name “%@” is already taken", name] message:@"Please choose a different name." field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            [ws sheetTitle:[NSString stringWithFormat:MSBDZH(@"The name “%@” is already taken"), name] message:MSBDZH(@"Please choose a different name.") field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         dispatch_async(DMFinderFileQueue(), ^{
@@ -7631,7 +7632,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
 - (void)dm_goToFolder {
     DM_FEATURE_MARK("finder-go-to-folder");
     __weak DMFinderWindow *ws = self;
-    [self sheetTitle:@"Go to the folder:" message:nil field:self.path ?: @"/var/mobile" action:@"Go" destructive:NO then:^(NSString *text) {
+    [self sheetTitle:MSBDZH(@"Go to the folder:") message:nil field:self.path ?: @"/var/mobile" action:MSBDZH(@"Go") destructive:NO then:^(NSString *text) {
         DMFinderWindow *s = ws; if (!s) return;
         NSString *p = [text stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
         if (!p.length) return;
@@ -7643,7 +7644,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
         if (found) p = found;
         if (!found || ![[NSFileManager defaultManager] fileExistsAtPath:p isDirectory:&dir]) {
             DMLog(@"[finder] go to folder: not found");
-            [s sheetTitle:@"The folder can’t be found." message:p field:nil action:@"OK" destructive:NO then:^(NSString *t) {}];
+            [s sheetTitle:MSBDZH(@"The folder can’t be found.") message:p field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}];
             return;
         }
         DMLog([NSString stringWithFormat:@"[finder] go to folder: %@", dir ? @"a folder" : @"a file (its folder, the file selected)"]);
@@ -7662,7 +7663,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
 }
 - (void)emptyTrash {
     DM_FEATURE_MARK("finder-trash");
-    [self alertTitle:@"Are you sure you want to permanently erase the items in the Trash?" message:@"You can't undo this action." field:nil action:@"Empty Trash" destructive:YES then:^(NSString *t) {
+    [self alertTitle:@"Are you sure you want to permanently erase the items in the Trash?" message:@"You can't undo this action." field:nil action:MSBDZH(@"Empty Trash") destructive:YES then:^(NSString *t) {
         [self fileWork:@"Empty Trash" work:^NSError *{
             NSError *first = nil; NSUInteger failed = 0, erased = 0;
             if (!DMFinderTrashIsSound()) return DMFinderError(@"The Trash is not a folder of its own here: nothing was erased.");
@@ -7730,7 +7731,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
                    DMFinderDate(it.date), attrs[NSFileOwnerAccountName] ?: @"?", [NSString stringWithFormat:@"%lo", [attrs[NSFilePosixPermissions] unsignedLongValue]],
                    it.cloud ? @"\nIn iCloud, not downloaded" : @"", origin ? [@"\nFrom: " stringByAppendingString:[origin isEqualToString:MSBD_NOTE_TRASH_ORIGIN] ? @"the desktop (sticky note)" : origin.stringByDeletingLastPathComponent] : @""];
     NSString *m = [t stringByReplacingOccurrencesOfString:@"\x01" withString:sizeText ?: @"--"];
-    [self alertTitle:it.display message:m field:nil action:@"Copy Path" destructive:NO then:^(NSString *x) { [UIPasteboard generalPasteboard].string = it.path; }];
+    [self alertTitle:it.display message:m field:nil action:MSBDZH(@"Copy Path") destructive:NO then:^(NSString *x) { [UIPasteboard generalPasteboard].string = it.path; }];
     if (!MSBDFolderSizeWanted(it.dir, it.alias, it.locked, it.cloud)) return;
     // (a folder: its size is checked again (a kept one may be old) -- the sheet's message shows the new one once it is in, -dm_folderSizeDone:state:)
     DMNativeSheet *sh = nil; for (UIView *v in self.subviews) if ([v isKindOfClass:[DMNativeSheet class]]) sh = (DMNativeSheet *)v;
@@ -7763,24 +7764,24 @@ static NSString *DMFinderResolveTyped(NSString *p) {
     NSIndexPath *ipath = it ? (cmi.view == _list ? [_list indexPathForRowAtPoint:loc] : [_grid indexPathForItemAtPoint:loc]) : nil;
     return [UIContextMenuConfiguration configurationWithIdentifier:ipath previewProvider:nil actionProvider:^UIMenu *(NSArray *s) {
         DMFinderWindow *w = ws;
-        UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:t image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
+        UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:MSBDZH(t) image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
         NSMutableArray *top = [NSMutableArray array], *mid = [NSMutableArray array], *end = [NSMutableArray array];
         NSArray<DMFinderItem *> *many = (it && [w dm_isSelected:it] && [w dm_selectedItems].count > 1) ? [w dm_selectedItems] : nil;
         if (many) {   // (the item is one of several selected: the menu acts on them all, as on a Mac)
             NSArray<NSString *> *paths = [many valueForKey:@"path"];
             BOOL canChange = YES, files = YES, inTrash = YES, ownTrash = YES;   // (files: files and apps only -- an app goes as an .ipa; a plain folder has no Share here)
             for (DMFinderItem *x in many) { canChange = canChange && DMFinderCanChange(x.path); files = files && (!x.dir || DMFDIsApp(x)) && !x.cloud; inTrash = inTrash && DMFinderInTrash(x.path); ownTrash = ownTrash && DMFinderInOwnTrash(x.path); }
-            NSString *n = [NSString stringWithFormat:@"%lu Items", (unsigned long)many.count];
+            NSString *n = [NSString stringWithFormat:MSBDZH(@"%lu Items"), (unsigned long)many.count];
             [top addObject:A(@"Open", nil, ^{ [w dm_openSelected]; })];
             UIAction *du = A(@"Duplicate", @"plus.square.on.square", ^{ [w dm_duplicateItems:paths]; }); if (![w dm_canWriteHere]) du.attributes = UIMenuElementAttributesDisabled; [mid addObject:du];
             [mid addObject:A([@"Copy " stringByAppendingString:n], @"doc.on.doc", ^{ gFinderClipboard = [paths mutableCopy]; })];
             if (files) {
                 NSMutableArray *targets = [NSMutableArray array];
                 for (NSString *b in DMFinderShareApps()) [targets addObject:[UIAction actionWithTitle:DMCall(DMProxyForBundle(b), @"localizedName") ?: b image:nil identifier:nil handler:^(UIAction *x) { DMFinderShareTo(many, b, w); }]];
-                if (targets.count) [mid addObject:[UIMenu menuWithTitle:@"Share" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]];
+                if (targets.count) [mid addObject:[UIMenu menuWithTitle:MSBDZH(@"Share") image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]];
             }
             if (inTrash) [end addObject:A(@"Put Back", @"arrow.uturn.backward", ^{ [w dm_putBackItems:paths]; })];
-            UIAction *t = A(ownTrash ? [NSString stringWithFormat:@"Delete %@ Immediately…", n] : [NSString stringWithFormat:@"Move %@ to Trash", n], @"trash", ^{ if (ownTrash) [w dm_deleteItems:paths]; else [w dm_trashItems:paths]; });
+            UIAction *t = A(ownTrash ? [NSString stringWithFormat:MSBDZH(@"Delete %@ Immediately…"), n] : [NSString stringWithFormat:MSBDZH(@"Move %@ to Trash"), n], @"trash", ^{ if (ownTrash) [w dm_deleteItems:paths]; else [w dm_trashItems:paths]; });
             t.attributes = canChange ? UIMenuElementAttributesDestructive : UIMenuElementAttributesDisabled;
             [end addObject:t];
         } else if (it) {
@@ -7802,7 +7803,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
                     NSString *name = DMCall(DMProxyForBundle(b), @"localizedName") ?: b;
                     [targets addObject:[UIAction actionWithTitle:name image:nil identifier:nil handler:^(UIAction *x) { DMFinderShareTo(@[it], b, w); }]];
                 }
-                if (targets.count) [mid addObject:[UIMenu menuWithTitle:@"Share" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]];
+                if (targets.count) [mid addObject:[UIMenu menuWithTitle:MSBDZH(@"Share") image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]];
             }
             if (DMFinderInTrash(it.path)) {
                 UIAction *pb = A(@"Put Back", @"arrow.uturn.backward", ^{ [w dm_putBackItems:@[it.path]]; });
@@ -7815,7 +7816,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
             NSDictionary *drive = it.dir && DMDriveCanEject() ? DMFinderDriveInfo(DMFinderReal(it.path)) : nil;   // (a drive's own folder: Eject, as on a Mac -- 1.7.3)
             if (drive) {
                 NSString *root = drive[@"p"], *name = drive[@"t"];
-                UIAction *ej = A([NSString stringWithFormat:@"Eject “%@”", name], @"eject", ^{ DMDriveEject(root, name); });
+                UIAction *ej = A([NSString stringWithFormat:MSBDZH(@"Eject “%@”"), name], @"eject", ^{ DMDriveEject(root, name); });
                 if (DMDriveEjecting(root)) ej.attributes = UIMenuElementAttributesDisabled;
                 [end addObject:ej];
             }
@@ -7836,7 +7837,7 @@ static NSString *DMFinderResolveTyped(NSString *p) {
                     s.state = now.key == key ? UIMenuElementStateOn : UIMenuElementStateOff;
                     [sorts addObject:s];
                 }
-                [mid addObject:[UIMenu menuWithTitle:@"Sort By" image:[UIImage systemImageNamed:@"arrow.up.arrow.down"] identifier:nil options:0 children:sorts]];
+                [mid addObject:[UIMenu menuWithTitle:MSBDZH(@"Sort By") image:[UIImage systemImageNamed:@"arrow.up.arrow.down"] identifier:nil options:0 children:sorts]];
             }
             [mid addObject:A(@"Copy Path", @"link", ^{ [UIPasteboard generalPasteboard].string = w.path; })];
             if ([w dm_canUndo]) [top addObject:A([w dm_undoTitle], @"arrow.uturn.backward", ^{ [w dm_undo]; })];
@@ -8017,14 +8018,14 @@ static NSString *DMFinderResolveTyped(NSString *p) {
     if (!d) return;
     NSString *name = d[@"t"];
     __weak DMFinderWindow *ws = self;
-    UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:t image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
+    UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:MSBDZH(t) image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
     NSMutableArray *groups = [NSMutableArray array];
     [groups addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
         A(@"Open", nil, ^{ [ws go:root]; }), A(@"Open in New Window", nil, ^{ DMFinderOpen(root, YES); }) ]]];
     [groups addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[
         A(@"Get Info", @"info.circle", ^{ DMFinderItem *it = DMFinderItemFor(root); if (it) [ws getInfo:it]; }) ]]];
     if (DMDriveCanEject()) {
-        UIAction *ej = A([NSString stringWithFormat:@"Eject “%@”", name], @"eject", ^{ DMDriveEject(root, name); });
+        UIAction *ej = A([NSString stringWithFormat:MSBDZH(@"Eject “%@”"), name], @"eject", ^{ DMDriveEject(root, name); });
         if (DMDriveEjecting(root)) ej.attributes = UIMenuElementAttributesDisabled;
         [groups addObject:[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[ej]]];
     }
@@ -8150,10 +8151,10 @@ static void DMFinderLooseSheet(NSString *title, NSString *message, NSString *act
     void (^no)(void) = ^{ DMCloseOverlay(); if (cancel) cancel(); };
     objc_setAssociatedObject(o, kOverlayEscapeKey, single ? ok : no, OBJC_ASSOCIATION_COPY_NONATOMIC);
     UIColor *actionColor = destructive ? [UIColor systemRedColor] : [UIColor systemBlueColor];
-    if (single) [box.contentView addSubview:DMDialogButton(action.length ? action : @"OK", YES, actionColor, CGRectMake(0, y, W, buttonH), ok)];
+    if (single) [box.contentView addSubview:DMDialogButton(action.length ? action : MSBDZH(@"OK"), YES, actionColor, CGRectMake(0, y, W, buttonH), ok)];
     else {
         UIView *vLine = [[UIView alloc] initWithFrame:CGRectMake(W / 2.0, y, 0.5, buttonH)]; vLine.backgroundColor = [UIColor separatorColor]; [box.contentView addSubview:vLine];
-        [box.contentView addSubview:DMDialogButton(@"Cancel", NO, [UIColor systemBlueColor], CGRectMake(0, y, W / 2.0, buttonH), no)];
+        [box.contentView addSubview:DMDialogButton(MSBDZH(@"Cancel"), NO, [UIColor systemBlueColor], CGRectMake(0, y, W / 2.0, buttonH), no)];
         [box.contentView addSubview:DMDialogButton(action, YES, actionColor, CGRectMake(W / 2.0, y, W / 2.0, buttonH), ok)];
     }
     [o addSubview:box];
@@ -8266,7 +8267,7 @@ __attribute__((visibility("default"))) BOOL MSBDFinderStackItemMenu(NSString *pa
     int n = MIN(DMFinderStackMenuRows(what, rows, usable, 16), 16);
     dispatch_block_t close = closeStack ?: ^{};
     UIAction *(^A)(int, NSString *, void (^)(void)) = ^UIAction *(int row, NSString *img, void (^h)(void)) {
-        return [UIAction actionWithTitle:@(DMFinderStackMenuTitle(row)) image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }];
+        return [UIAction actionWithTitle:MSBDZH(@(DMFinderStackMenuTitle(row))) image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }];
     };
     NSMutableArray *groups = [NSMutableArray array], *group = [NSMutableArray array];
     for (int k = 0; k <= n; k++) {
@@ -8286,7 +8287,7 @@ __attribute__((visibility("default"))) BOOL MSBDFinderStackItemMenu(NSString *pa
             NSMutableArray *targets = [NSMutableArray array];
             if (usable[k]) for (NSString *b in apps)
                 [targets addObject:[UIAction actionWithTitle:DMCall(DMProxyForBundle(b), @"localizedName") ?: b image:nil identifier:nil handler:^(UIAction *x) { close(); DMFinderShareTo(@[it], b, DMFinderOps()); }]];
-            e = targets.count ? [UIMenu menuWithTitle:@(DMFinderStackMenuTitle(r)) image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]
+            e = targets.count ? [UIMenu menuWithTitle:MSBDZH(@(DMFinderStackMenuTitle(r))) image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets]
                               : A(r, @"square.and.arrow.up", ^{});
         } else if (r == kDMFSMTrash) e = A(r, @"trash", ^{ close(); DMFinderWindow *ops = DMFinderOps(); ops.path = folder; [ops dm_trashItems:@[it.path]]; });
         if (!e) continue;
@@ -8624,7 +8625,7 @@ static NSArray<DMRow *> *DMFFRows(id jbIcon) {
     NSMutableArray<DMRow *> *rows = [NSMutableArray array];
     for (NSUInteger i = 0; i < listed.count; i++) {
         NSString *uid = listed[i];
-        [rows addObject:[[DMRow alloc] initWithTitle:titles[i] enabled:YES handler:DMCloseThen(^{
+        [rows addObject:[[DMRow alloc] initWithTitle:MSBDZH(titles[i]) enabled:YES handler:DMCloseThen(^{
             id icon = nil;
             for (NSDictionary *f in DMFFFolders()) if ([f[@"uid"] isEqualToString:uid]) icon = f[@"icon"];
             DMOpenHomeFolder(icon, @"an attached folder");
@@ -8866,7 +8867,7 @@ static NSString *DMTextRead(NSString *path, NSStringEncoding *enc, BOOL *bom) {
             DMLog([NSString stringWithFormat:@"[text] saved: %@ (%lu bytes)", ok ? @"yes" : @"FAILED", (unsigned long)data.length]);
             if (!s) return;
             if (ok) { s->_savedDate = date; if ([s.file isEqualToString:path]) [s dm_watch]; DMFinderRefreshFolders([NSSet setWithObject:path.stringByDeletingLastPathComponent]); }
-            else { s->_edited = YES; [s dm_updateTitle]; [s sheetTitle:[NSString stringWithFormat:@"“%@” couldn't be saved", path.lastPathComponent] message:ce.localizedDescription field:nil action:@"OK" destructive:NO then:^(NSString *t) {}]; }
+            else { s->_edited = YES; [s dm_updateTitle]; [s sheetTitle:[NSString stringWithFormat:MSBDZH(@"“%@” couldn't be saved"), path.lastPathComponent] message:ce.localizedDescription field:nil action:MSBDZH(@"OK") destructive:NO then:^(NSString *t) {}]; }
         });
     });
 }
@@ -9153,7 +9154,7 @@ static NSArray<NSDictionary *> *DMDriveEjectTargets(DMFinderWindow *f) {
     NSDictionary *d = root ? DMFinderDriveInfo(root) : nil;
     return d ? @[d] : @[];
 }
-static NSString *DMDriveEjectTitle(NSArray<NSDictionary *> *targets) { return targets.count == 1 ? [NSString stringWithFormat:@"Eject “%@”", targets[0][@"t"]] : @"Eject"; }
+static NSString *DMDriveEjectTitle(NSArray<NSDictionary *> *targets) { return targets.count == 1 ? [NSString stringWithFormat:MSBDZH(@"Eject “%@”"), targets[0][@"t"]] : @"Eject"; }
 static void DMDriveEjectFromWindow(DMFinderWindow *f) {
 #ifdef MSBD_M11_UNIT_TEST
     if (gMSBDTestDriveEjectWinFn) { gMSBDTestDriveEjectWinFn(f); return; }

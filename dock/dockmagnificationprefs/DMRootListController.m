@@ -1,4 +1,5 @@
 #import <objc/message.h>
+#import "../../common/MSBDChinese.h"
 #import <Foundation/Foundation.h>
 #import <dlfcn.h>
 #import <notify.h>
@@ -98,7 +99,7 @@ static void DMDockBackgroundRowAgain(id controller) {   // (Background now shows
 	if (!self) return nil;
 	_well = [[UIColorWell alloc] initWithFrame:CGRectMake(0, 0, 32, 32)];
 	_well.supportsAlpha = NO;   // (the opacity is the slider's)
-	_well.title = @"Color";
+	_well.title = MSBDZH(@"Color");
 	_well.selectedColor = DMDockShownColor();
 	[_well addTarget:self action:@selector(dm_colorChanged) forControlEvents:UIControlEventValueChanged];
 	self.accessoryView = _well;

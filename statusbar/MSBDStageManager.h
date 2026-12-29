@@ -86,6 +86,8 @@ MSBD_INTERNAL UIView * MSBDStage_DMSMCardFor(NSString *key);
 MSBD_INTERNAL BOOL MSBDStage_DMSMCardGoesHome(UIView *card);
 MSBD_INTERNAL BOOL MSBDStage_DMSMCardHasBar(UIView *card);
 MSBD_INTERNAL BOOL MSBDStage_DMSMCardInSwitcher(UIView *card);
+MSBD_INTERNAL void MSBDStage_DMSMRefreshGenieShadow(UIView *page, UIView *card);
+MSBD_INTERNAL void MSBDStage_GenieShadowResizeTickle(id tx);
 MSBD_INTERNAL BOOL MSBDStage_DMSMCardIsFullSize(UIView *card);
 MSBD_INTERNAL NSString * MSBDStage_DMSMCardKey(UIView *card);
 MSBD_INTERNAL UIView * MSBDStage_DMSMCardOfView(UIView *v);

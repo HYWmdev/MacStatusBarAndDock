@@ -5,6 +5,7 @@
 // its image view: a silver rounded square with a grid of colourful app tiles, drawn in code so it is sharp at any size.
 
 #import <UIKit/UIKit.h>
+#import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
 
@@ -196,6 +197,9 @@ static void DMLaunchpadSetDrawers(void) {
 }
 static __weak UIView *gDMLaunchpadIconView;   // (the App Library icon last refreshed: laid out again when a theme engine refreshed its icons)
 
+// The caller validates window, screen and Dock ancestry before use.
+UIView *DMProbeLibraryIcon(void);
+UIView *DMProbeLibraryIcon(void) { return gDMLaunchpadIconView; }
 // What the tile shows -- the picture Glass Shelf's reflection and Edit Home Screen's stand-in copy: our picture and its shape, or the App Library
 // icon's own. A change lays the Dock out again for them (Dock.x DMDockItemPictureChanged; regression 1.8.4 F1: Launchpad Icon switched in
 // Settings, the reflection kept the picture before until some later layout).
@@ -312,3 +316,64 @@ static void DMLaunchpadDraw(UIView *imageView, UIImageView *overlay, BOOL enable
 UIImage *MSBDLaunchpadImage(CGFloat side, BOOL classic);
 UIImage *MSBDLaunchpadImage(CGFloat side, BOOL classic) { CGSize s = CGSizeMake(side, side); return classic ? DMLaunchpadRocketImage(s) : DMLaunchpadImage(s); }
 #endif
+
+
+// Big folder's own icon view only. Reuse the exact plug-in silver grid
+// artwork without replacing its native SBFolderIcon or its identity.
+static const void *kBFLaunchTileKey=&kBFLaunchTileKey;
+static const void *kBFLaunchFrameKey=&kBFLaunchFrameKey;
+static const void *kBFLaunchPinnedKey=&kBFLaunchPinnedKey;
+__attribute__((visibility("hidden"))) BOOL DMBigFolderPinTile(UIView *icon) {
+    UIImageView *tile=objc_getAssociatedObject(icon,kBFLaunchTileKey);
+    NSValue *value=objc_getAssociatedObject(icon,kBFLaunchFrameKey);
+    if(!tile.image||!value||!icon.window)return NO;
+    CGRect frame=value.CGRectValue;
+    if(CGRectIsEmpty(frame)||!CGRectContainsRect(CGRectInset(icon.bounds,-2,-2),frame))return NO;
+    NSObject *token=[NSObject new];
+    objc_setAssociatedObject(icon,kBFLaunchPinnedKey,token,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    [CATransaction begin];[CATransaction setDisableActions:YES];
+    [UIView performWithoutAnimation:^{
+      tile.frame=frame;if(tile.superview!=icon)[icon addSubview:tile];
+      [icon bringSubviewToFront:tile];tile.alpha=1;tile.hidden=NO;
+    }];
+    [CATransaction commit];
+    __weak UIView *weakIcon=icon;
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW,800*NSEC_PER_MSEC),dispatch_get_main_queue(),^{
+      UIView *v=weakIcon;if(!v||objc_getAssociatedObject(v,kBFLaunchPinnedKey)!=token)return;
+      objc_setAssociatedObject(v,kBFLaunchPinnedKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+      UIView *img=DMIconImageView(v);
+      if(img&&[img isDescendantOfView:v]&&img.bounds.size.width>=8&&img.bounds.size.height>=8){
+        UIImageView *t=objc_getAssociatedObject(v,kBFLaunchTileKey);
+        if(t){[UIView performWithoutAnimation:^{t.frame=img.bounds;[img addSubview:t];[img bringSubviewToFront:t];}];}
+      }
+    });
+    return YES;
+}
+__attribute__((visibility("hidden")))
+BOOL DMBigFolderLaunchTile(UIView *icon, BOOL enabled) {
+    UIImageView *tile=objc_getAssociatedObject(icon,kBFLaunchTileKey);
+    if(!enabled){
+        if(tile){[tile removeFromSuperview];objc_setAssociatedObject(icon,kBFLaunchTileKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);}
+        objc_setAssociatedObject(icon,kBFLaunchPinnedKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);objc_setAssociatedObject(icon,kBFLaunchFrameKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        return NO;
+    }
+    if(tile&&objc_getAssociatedObject(icon,kBFLaunchPinnedKey)&&tile.superview==icon)return YES;
+    UIView *img=DMIconImageView(icon);
+    Class folderImage=objc_getClass("SBFolderIconImageView"),baseImage=objc_getClass("SBIconImageView");
+    if(!((folderImage&&[img isKindOfClass:folderImage])||(baseImage&&[img isKindOfClass:baseImage]))||![img isDescendantOfView:icon])return NO;
+    CGRect b=img.bounds;
+    if(b.size.width<8||b.size.height<8||b.size.width>256||b.size.height>256)return NO;
+    if(!tile){
+        tile=[[UIImageView alloc] initWithFrame:b];tile.userInteractionEnabled=NO;
+        tile.accessibilityIgnoresInvertColors=YES;tile.contentMode=UIViewContentModeScaleAspectFit;
+        tile.autoresizingMask=UIViewAutoresizingFlexibleWidth|UIViewAutoresizingFlexibleHeight;
+        objc_setAssociatedObject(icon,kBFLaunchTileKey,tile,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+    if(!CGSizeEqualToSize(tile.bounds.size,b.size)||!tile.image)tile.image=DMLaunchpadImage(b.size);
+    tile.frame=b;
+    if(tile.superview!=img)[img addSubview:tile];
+    [img bringSubviewToFront:tile];
+    CGRect local=[img convertRect:b toView:icon];
+    if(!CGRectIsEmpty(local)&&CGRectContainsRect(CGRectInset(icon.bounds,-2,-2),local))objc_setAssociatedObject(icon,kBFLaunchFrameKey,[NSValue valueWithCGRect:local],OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    return tile.image!=nil;
+}

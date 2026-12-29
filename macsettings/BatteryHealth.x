@@ -24,6 +24,7 @@
 // Optimized Battery Charging left out (PoomSmart's greyed switch goes with Apple's group), our Charging group in Peak Performance's place
 // and our groups after them (BatteryUse.x).
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <mach-o/dyld.h>
@@ -189,6 +190,41 @@ static BOOL MSBHChargeAdapterPref(void) {   // (Run on Power Adapter: missing = 
     if (v) CFRelease(v);
     return on;
 }
+// Translate the already generated footer, leaving charging decisions and
+// numeric values in the shared implementation. Unknown text is left alone.
+static NSString *MSBHLocalFooterPiece(NSString *piece) {
+    NSString *exact = MSBDZH(piece);
+    if (![exact isEqualToString:piece] || !piece.length) return exact;
+    static NSRegularExpression *digits;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{ digits = [NSRegularExpression regularExpressionWithPattern:@"[0-9]+" options:0 error:NULL]; });
+    NSRange full = NSMakeRange(0, piece.length);
+    NSArray<NSTextCheckingResult *> *matches = [digits matchesInString:piece options:0 range:full];
+    if (!matches.count) return piece;
+    NSString *key = [digits stringByReplacingMatchesInString:piece options:0 range:full withTemplate:@"#"];
+    NSString *translated = MSBDZH(key);
+    if ([translated isEqualToString:key]) return piece;
+    NSArray<NSString *> *parts = [translated componentsSeparatedByString:@"#"];
+    if (parts.count != matches.count + 1) return piece;
+    NSMutableString *out = [parts[0] mutableCopy];
+    for (NSUInteger i = 0; i < matches.count; ++i) {
+        [out appendString:[piece substringWithRange:matches[i].range]];
+        [out appendString:parts[i+1]];
+    }
+    return out;
+}
+static NSString *MSBHLocalFooter(NSString *text) {
+    if (!text.length) return text;
+    NSMutableArray *parts = [NSMutableArray array];
+    NSString *extra = @" " @MSBD_CHARGE_CANT_PAUSE_TEXT;
+    for (NSString *p in [text componentsSeparatedByString:@"\n\n"]) {
+        if ([p hasSuffix:extra]) {
+            NSString *first = [p substringToIndex:p.length-extra.length];
+            [parts addObject:[NSString stringWithFormat:@"%@ %@", MSBHLocalFooterPiece(first), MSBDZH(@MSBD_CHARGE_CANT_PAUSE_TEXT)]];
+        } else [parts addObject:MSBHLocalFooterPiece(p)];
+    }
+    return [parts componentsJoinedByString:@"\n\n"];
+}
 static NSArray *MSBHChargingSpecifiers(UIViewController *page) {
     if (access(kMSBHChargeJob, X_OK) != 0) return @[];
     gMSBHChargingPage = page; gMSBHChargingStale = NO;
@@ -196,19 +232,19 @@ static NSArray *MSBHChargingSpecifiers(UIViewController *page) {
     int pref = MSBHChargeLimitPref();
     char text[600]; MSBDChargeFooterText(w, pref, MSBHChargeComeDownPref(), MSBHChargeAdapterPref(), text, sizeof text);
     PSSpecifier *g = [PSSpecifier groupSpecifierWithID:@"MSBD_CHARGING_GROUP"];   // (later rows of ours about charging and sleep join this group)
-    [g setProperty:[NSString stringWithUTF8String:text] forKey:@"footerText"];
-    PSSpecifier *limit = [PSSpecifier preferenceSpecifierNamed:@"Charge Limit" target:page set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
+    [g setProperty:MSBHLocalFooter([NSString stringWithUTF8String:text]) forKey:@"footerText"];
+    PSSpecifier *limit = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Charge Limit") target:page set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
                                                         detail:NSClassFromString(@"PSListItemsController") cell:kMSBHCellLinkList edit:Nil];
     [limit setProperty:@MSBD_CHARGE_LIMIT_KEY forKey:@"key"];
     [limit setProperty:@MSBD_CHARGE_DOMAIN forKey:@"defaults"];
     [limit setProperty:@(kMSBDChargeLimitOff) forKey:@"default"];
     [limit setProperty:@MSBD_CHARGE_PREFS_CHANGED forKey:@"PostNotification"];
-    NSArray *titles = @[@"Off", @"80%", @"85%", @"90%", @"95%"];
+    NSArray *titles = @[MSBDZH(@"Off"), @"80%", @"85%", @"90%", @"95%"];
     [limit setValues:@[@(kMSBDChargeLimitOff), @80, @85, @90, @95] titles:titles shortTitles:titles];
     [limit setIdentifier:@"MSBD_CHARGE_LIMIT"];
     // Run on Power Adapter (common/ChargeLimit.h MSBDChargeAdapterLimit): a stock switch, read and written by Apple's page through our domain like
     // the limit's row; off unless set
-    PSSpecifier *adapter = [PSSpecifier preferenceSpecifierNamed:@"Run on Power Adapter" target:page set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
+    PSSpecifier *adapter = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Run on Power Adapter") target:page set:@selector(setPreferenceValue:specifier:) get:@selector(readPreferenceValue:)
                                                           detail:Nil cell:kMSBHCellSwitch edit:Nil];
     [adapter setProperty:@MSBD_CHARGE_ADAPTER_KEY forKey:@"key"];
     [adapter setProperty:@MSBD_CHARGE_DOMAIN forKey:@"defaults"];
@@ -217,7 +253,7 @@ static NSArray *MSBHChargingSpecifiers(UIViewController *page) {
     [adapter setIdentifier:@"MSBD_CHARGE_RUN_ON_ADAPTER"];
     NSMutableArray *specs = [NSMutableArray arrayWithObjects:g, limit, adapter, nil];
     if (MSBDChargeOffersFullNow(w, pref)) {
-        PSSpecifier *full = [PSSpecifier preferenceSpecifierNamed:@"Charge to Full Now" target:page set:NULL get:NULL detail:Nil cell:kMSBHCellButton edit:Nil];
+        PSSpecifier *full = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Charge to Full Now") target:page set:NULL get:NULL detail:Nil cell:kMSBHCellButton edit:Nil];
         [full setButtonAction:sel_registerName("msbdChargeToFullNow:")];
         [full setIdentifier:@"MSBD_CHARGE_FULL_NOW"];
         [specs addObject:full];
@@ -283,7 +319,7 @@ static int MSBHAnswer(NSString *what, int apple, int ours) {
     int cycles = MSBHFiguresNow().cycles;
     if (cycles < 0 || ![r isKindOfClass:[NSArray class]]) return r;
     PSSpecifier *g = [PSSpecifier groupSpecifierWithID:@"MSBD_CYCLE_COUNT_GROUP"];
-    PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:MSBHString([(id)self class], @"CYCLE_COUNT_TITLE") ?: @"Cycle Count" target:self set:NULL get:NSSelectorFromString(@"msbdCycleCount:") detail:Nil
+    PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:MSBDZH(MSBHString([(id)self class], @"CYCLE_COUNT_TITLE") ?: @"Cycle Count") target:self set:NULL get:NSSelectorFromString(@"msbdCycleCount:") detail:Nil
                                                          cell:kMSBHCellTitleValue edit:Nil];
     [row setIdentifier:@"MSBD_CYCLE_COUNT"];
     return [r arrayByAddingObjectsFromArray:@[g, row]];

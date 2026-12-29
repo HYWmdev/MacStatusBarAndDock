@@ -874,6 +874,11 @@ static BOOL DMSMCardGoesHome(UIView *card) {   // (its own display's switcher is
     return MSBDSMBarGoesHome(read, env, gEnvMode, DMSnapScreenOf(card) == [UIScreen mainScreen]);
 }
 static char kSMBarFadingKey;   // (a title bar fading out as its window goes Home)
+MSBD_STAGE_MODULE_SHARED BOOL DMSMGrowTitleReady(UIView *card, UIView *bar) {
+    return card && bar && bar.superview && bar.window == card.window && !bar.hidden &&
+        bar.bounds.size.width > 2. && bar.bounds.size.height > 2. &&
+        ![objc_getAssociatedObject(bar,&kSMBarFadingKey) boolValue] && !DMSMCardGoesHome(card);
+}
 static void DMSMFadeBar(DMSMTitleBar *bar) {
     if (!bar || bar.hidden || bar.alpha < 0.01 || [objc_getAssociatedObject(bar, &kSMBarFadingKey) boolValue]) return;
     objc_setAssociatedObject(bar, &kSMBarFadingKey, @YES, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -881,11 +886,25 @@ static void DMSMFadeBar(DMSMTitleBar *bar) {
     [UIView animateWithDuration:0.12 delay:0 options:UIViewAnimationOptionBeginFromCurrentState | UIViewAnimationOptionCurveEaseOut animations:^{ bar.alpha = 0.0; } completion:^(BOOL done) {
         objc_setAssociatedObject(bar, &kSMBarFadingKey, nil, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         if (DMSMCardGoesHome(bar.card)) bar.hidden = YES;
-        bar.alpha = 1.0;   // (hidden while at Home; shown by the next layout in a window environment)
+        if (!DMSMGrowViewIsHeld(bar)) bar.alpha = 1.0;   // (do not reveal the live title ahead of the restore)
     }];
 }
+static NSHashTable *gSMCards;  // (every window card seen on the iPad's switcher window, with or without our title bar: a card that is full screen from
+                               //  its first layout never gets a bar -- the Mac Switcher's view and its pictures read this list, DMSMChrome fills it)
 static void DMSMBarsForEnvironment(long long mode) {
     if (!DMSMEngine()) return;
+    // Re-evaluate when the environment changes even if a reused preview
+    // didn't otherwise need a layout. The per-card state still decides.
+    static BOOL lastOverviewEvent = NO;
+    BOOL overviewEvent = mode == 2;
+    if (overviewEvent != lastOverviewEvent) {
+        lastOverviewEvent = overviewEvent;
+        for (UIView *card in gSMCards.allObjects) [card setNeedsLayout];
+        dispatch_async(dispatch_get_main_queue(), ^{
+            if (DMSMEngine()) for (UIView *card in gSMCards.allObjects) if (card.window) DMSMChrome(card);
+        });
+    }
+
     if (mode == 1) {
         for (DMSMTitleBar *bar in gSMBars.allObjects) {
             BOOL goes = DMSMCardGoesHome(bar.card);
@@ -900,7 +919,7 @@ static void DMSMBarsForEnvironment(long long mode) {
         }
         return;
     }
-    for (UIView *bar in gSMBars.allObjects) if (bar.alpha < 1.0 && ![objc_getAssociatedObject(bar, &kSMBarFadingKey) boolValue]) bar.alpha = 1.0;
+    for (UIView *bar in gSMBars.allObjects) if (bar.alpha < 1.0 && !DMSMGrowViewIsHeld(bar) && ![objc_getAssociatedObject(bar, &kSMBarFadingKey) boolValue]) bar.alpha = 1.0;
 }
 #if DEBUG
 static void DMSMDebugPtrState(void) {
@@ -944,8 +963,6 @@ static void DMSMDebugBars(void) {
     DMLog(@"[smbars] done");
 }
 #endif
-static NSHashTable *gSMCards;  // (every window card seen on the iPad's switcher window, with or without our title bar: a card that is full screen from
-                               //  its first layout never gets a bar -- the Mac Switcher's view and its pictures read this list, DMSMChrome fills it)
 // The card of a window on screen, from our title bars (no view walk): that very window's; for an app key the app's newest window's (by the stage
 // model), else any of the app's cards (as before).
 MSBD_STAGE_MODULE_SHARED UIView *DMSMCardFor(NSString *key) {
@@ -1440,13 +1457,20 @@ MSBD_STAGE_MODULE_SHARED void DMWindowedGripsFollow(void) {
 // below it: wherever the layers are not snapped to whole pixels -- the iPad turned to landscape, both iPads -- the window's background showed
 // through as a thin dark line between the bar and the window (KT, 25 Oct; 17.5 landscape: one column (40,40,41) between bar (28,28,29) and a
 // light window). So on 17/18 the bar sits on the content's own top edge and reaches one pixel into it: bar and window are one piece. Only
-// SpringBoard's rounding is followed (a page moved further, as by a swipe, is not); 15/16: exactly as before.
+// Small offsets still follow the regular layout; only the App Switcher uses the full page displacement.
 static const void *kSMBarPageTopKey = &kSMBarPageTopKey;
 static CGRect DMSMBarFrame(UIView *card) {
     CGFloat w = card.bounds.size.width;
-    if (DMSMLayoutGen() != 17) return CGRectMake(0, -kSMBarH, w, kSMBarH);
     UIView *page = (UIView *)DMSMPageViewOf(card);
     CGFloat top = page ? [page convertRect:page.bounds toView:card].origin.y : 0.0;
+    CGFloat scale = MAX(1.0, card.window.screen.scale);
+    // In the actual App Switcher the inner close scroll view moves the
+    // page, not its outer card. Follow that displacement only here.
+    if (page && DMSMCardInSwitcher(card) && isfinite(top) &&
+        fabs(top)<2.*MAX(card.bounds.size.height,card.window.bounds.size.height)) {
+        return CGRectMake(0,top-kSMBarH,w,kSMBarH+1./scale);
+    }
+    if (DMSMLayoutGen() != 17) return CGRectMake(0, -kSMBarH, w, kSMBarH);
     if (DMSMGestureLive()) {   // (during a live resize the card moves at 120 Hz while the scene's page trails behind: keep the settled offset so the bar never jitters)
         NSNumber *kept = card ? objc_getAssociatedObject(card, kSMBarPageTopKey) : nil;
         top = kept ? kept.doubleValue : (!isfinite(top) || fabs(top) > 0.35 ? 0.0 : top);
@@ -1454,9 +1478,20 @@ static CGRect DMSMBarFrame(UIView *card) {
         if (!isfinite(top) || fabs(top) > 1.0) top = 0.0;
         if (card) objc_setAssociatedObject(card, kSMBarPageTopKey, @(top), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
     }
-    CGFloat scale = card.window.screen.scale > 0 ? card.window.screen.scale : [UIScreen mainScreen].scale;
     DM_FEATURE_MARK("sm-bar-on-content-17");
     return CGRectMake(0, top - kSMBarH, w, kSMBarH + 1.0 / MAX(1.0, scale));
+}
+MSBD_STAGE_MODULE_SHARED void DMSMSyncSwitcherSwipeTitle(UIView *scroll) {
+    if (!scroll.window || !DMSMEngine()) return;
+    UIView *card=DMSMCardOfView(scroll);
+    if (!card || !DMSMCardInSwitcher(card)) return;
+    UIView *bar=objc_getAssociatedObject(card,kSMBarKey);
+    UIView *page=(UIView *)DMSMPageViewOf(card);
+    if (!bar || bar.hidden || !page || ![page isDescendantOfView:scroll]) return;
+    // Set the title in the same UIKit transaction as the scrolling page;
+    // don't reparent it into a scroll view that could clip its upper edge.
+    CGRect frame=DMSMBarFrame(card);
+    if (!CGRectEqualToRect(frame,bar.frame)) bar.frame=frame;
 }
 // ... and, while the menu bar shows over its window at the top edge, slid down with the bar (1.8.8.4, DMAutoHideSMSlideBars below): part of the bar's
 // frame, which every layout of the card sets again (a transform would only be undone with it), worked out from where the card is at each layout, so
@@ -1519,18 +1554,11 @@ MSBD_STAGE_MODULE_SHARED void DMSMChrome(UIView *card) {
     BOOL inSwitcherWindow = [NSStringFromClass([card.window class]) isEqualToString:@"SBMainSwitcherWindow"];
     if (bundle && inSwitcherWindow && DMSMEngine()) { if (!gSMCards) gSMCards = [NSHashTable weakObjectsHashTable]; [gSMCards addObject:card]; }
     BOOL want = DMSMEngine() && bundle && !DMTestFlag("/tmp/msb-sm-nochrome") && inSwitcherWindow;
-    // (a window's card in iPadOS's App Switcher keeps its title bar, scaled with the card, as a window keeps its title bar in Mission Control on a
-    //  Mac (1.8.1 item 7, KT: the cards had none, and the bars came back with a jump on the way out of the App Switcher). There it is the card's:
-    //  a tap on it opens the card (no light acts), and the resize grips go. Debug /tmp/msb-sm-cards-nobar: no bar on the cards, as before)
-    BOOL scaled = NO;
-    if (want) {   // (full screen: no title bar, like a Mac window in full screen)
-        CGAffineTransform tr = card.transform;
-        BOOL full = DMSMCardIsFullSize(card);   // (both sides: a full-width window -- Top Half -- is still a window)
-        // (scaled in its display's App Switcher only: a background window Stage Manager shrinks is still a window with its bar and grips; 1.8.7:
-        //  the card's own display's switcher, not the last event of any -- DMSMCardInSwitcher)
-        scaled = (fabs(tr.a - 1.0) > 0.02 || fabs(card.layer.presentationLayer.transform.m11 - 1.0) > 0.05) && DMSMCardInSwitcher(card);
-        if (full || (scaled && DMTestFlag("/tmp/msb-sm-cards-nobar"))) want = NO;
-    }
+    // The system overview shows a native card, not the desktop window.
+    // Hide our entire title bar regardless of whether that card is scaled.
+    const BOOL overview = want && DMSMCardInSwitcher(card);
+    const BOOL scaled = NO;  // cards in the overview return before title/grip layout
+    if (want && (overview || DMSMCardIsFullSize(card))) want = NO;
     if (want && DMSMCardGoesHome(card)) { DMSMFadeBar(bar); return; }   // (its display's Home Screen itself: the window is leaving into its icon -- DMSMBarsForEnvironment)
     if (!want) {
         BOOL wasShown = bar && !bar.hidden;
@@ -1575,6 +1603,7 @@ MSBD_STAGE_MODULE_SHARED void DMSMChrome(UIView *card) {
     if (!CGRectEqualToRect(bar.frame, f)) bar.frame = f;
     DMSMChromeOnTop(card, bar);   // (the bar and the grips over SpringBoard's own views of the card: it puts its content back on top, above)
     if (!wasShown || bundleChanged) [bar dm_updateLights];
+    if (gSMGrowing.count) DMSMHoldGrowingCard(card);  // a title bar can be created by this very layout
 }
 // 1.8.8.4 (engine parity, item 5): our title bars with the menu bar that hides itself, as Aerial's, Zetsu's and MilkyWay4's (the window stays, its title
 // bar slides with the bar).

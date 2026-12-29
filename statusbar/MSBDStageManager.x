@@ -94,6 +94,7 @@ static void DMSyncWindowsForLibraryBody(void) __attribute__((noinline));   // (t
 #import "MSBDInputRouter.h"
 #pragma clang diagnostic pop
 #import "MSBDStageManager.h"
+#import "MSBDGenieShadow.h"
 
 #ifndef MSBD_WELCOME_PENDING
 #define MSBD_WELCOME_PENDING "/var/jb/var/lib/macstatusbaranddock/welcome-pending"
@@ -2083,6 +2084,182 @@ MSBD_STAGE_MODULE_SHARED void DMSMReapplyGrabbers(UIView *card) {   // (Settings
     arc.strokeColor = [tc colorWithAlphaComponent:0.95].CGColor;
 }
 %end
+// This concrete scroll view moves the snapshot during swipe-to-dismiss.
+%hook SBFluidSwitcherTouchPassThroughScrollView
+- (void)setBounds:(CGRect)bounds {
+    %orig;
+    DMSMSyncSwitcherSwipeTitle((UIView *)self);
+}
+- (void)setContentOffset:(CGPoint)offset {
+    %orig;
+    DMSMSyncSwitcherSwipeTitle((UIView *)self);
+}
+- (void)layoutSubviews {
+    %orig;
+    DMSMSyncSwitcherSwipeTitle((UIView *)self);
+}
+%end
+static char kSMGenieLiveShadowKey, kSMGenieNativeHiddenKey, kSMGenieShadowRectKey, kSMGenieShadowHostKey;
+// Stage Manager resizes the outer card and its visible clip before it
+// relays out the hosted page. Follow that presentation geometry in the
+// shadow host's coordinates without applying a separate visibility tween.
+static NSHashTable<UIView *> *gMSBDLiveShadowPages;
+static NSHashTable *gMSBDLiveShadowResizes;
+static CADisplayLink *gMSBDLiveShadowTick;
+static CFTimeInterval gMSBDLiveShadowLast;
+static BOOL gMSBDLiveShadowChanged;
+static char kMSBDShadowWaitingForPageKey;
+
+static BOOL DMSMShadowRectUsable(CGRect r) {
+    return !CGRectIsNull(r) && !CGRectIsInfinite(r) && isfinite(r.origin.x) && isfinite(r.origin.y) &&
+        isfinite(r.size.width) && isfinite(r.size.height) && r.size.width > 1. && r.size.height > 1.;
+}
+static BOOL DMSMShadowRectNear(CGRect a, CGRect b) {
+    return fabs(CGRectGetMinX(a)-CGRectGetMinX(b)) < .25 && fabs(CGRectGetMinY(a)-CGRectGetMinY(b)) < .25 &&
+           fabs(CGRectGetMaxX(a)-CGRectGetMaxX(b)) < .25 && fabs(CGRectGetMaxY(a)-CGRectGetMaxY(b)) < .25;
+}
+static CGRect DMSMShadowViewRect(UIView *from, UIView *to) {
+    CALayer *a=from.layer.presentationLayer, *b=to.layer.presentationLayer;
+    if (a.superlayer && b.superlayer) {
+        CGRect r=[a convertRect:a.bounds toLayer:b];
+        if (DMSMShadowRectUsable(r)) return r;
+    }
+    return [from convertRect:from.bounds toView:to];
+}
+static CGRect DMSMShadowCurrentRect(UIView *page, UIView *card) {
+    CGRect r=page.bounds;
+    BOOL titled=DMSMCardHasBar(card);
+    BOOL held = [objc_getAssociatedObject(page,&kMSBDShadowWaitingForPageKey) boolValue];
+    if ((gMSBDLiveShadowTick || held) && [page isDescendantOfView:card]) {
+        CGRect outer=DMSMShadowViewRect(card,page);
+        if (DMSMShadowRectUsable(outer)) {
+            r=outer;
+            // The outer clip can shrink before either the app surface or
+            // its page. Follow a smaller clipping wrapper, never the old
+            // hosted scene's dimensions.
+            for (UIView *v=page.superview; v && v!=card; v=v.superview) {
+                CALayer *present = v.layer.presentationLayer ?: v.layer;
+                if (!v.clipsToBounds && !present.masksToBounds) continue;
+                CGRect intersection=CGRectIntersection(r,DMSMShadowViewRect(v,page));
+                if (DMSMShadowRectUsable(intersection)) r=intersection;
+            }
+            CGRect native=page.bounds;
+            BOOL substantiallyDifferent = fabs(CGRectGetMinX(r)-CGRectGetMinX(native)) > 2. ||
+                fabs(CGRectGetMaxX(r)-CGRectGetMaxX(native)) > 2. ||
+                fabs(CGRectGetMinY(r)-CGRectGetMinY(native)) > 2. ||
+                fabs(CGRectGetMaxY(r)-CGRectGetMaxY(native)) > 2.;
+            if (held != substantiallyDifferent)
+                objc_setAssociatedObject(page,&kMSBDShadowWaitingForPageKey,substantiallyDifferent ? @YES : nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+    }
+    if (titled) { r.origin.y-=kSMBarH; r.size.height+=kSMBarH; }
+    return r;
+}
+
+@interface MSBDGenieResizeShadowClock : NSObject
++ (void)frame:(CADisplayLink *)link;
+@end
+@implementation MSBDGenieResizeShadowClock
++ (void)frame:(CADisplayLink *)link {
+    CFTimeInterval now=CACurrentMediaTime();
+    BOOL active=NO;
+    SEL done=NSSelectorFromString(@"isComplete"), gs=NSSelectorFromString(@"gestureRecognizer");
+    for (id tx in gMSBDLiveShadowResizes.allObjects) {
+        if (DMSMGTGetter(tx,done,'B') && ((BOOL (*)(id,SEL))objc_msgSend)(tx,done)) continue;
+        id obj=DMSMGTGetter(tx,gs,'@') ? ((id (*)(id,SEL))objc_msgSend)(tx,gs) : nil;
+        if ([obj isKindOfClass:UIGestureRecognizer.class]) {
+            UIGestureRecognizerState state=[(UIGestureRecognizer *)obj state];
+            if (state==UIGestureRecognizerStateEnded || state==UIGestureRecognizerStateCancelled ||
+                state==UIGestureRecognizerStateFailed) continue;
+        }
+        active=YES;
+    }
+    gMSBDLiveShadowChanged=NO;
+    for (UIView *page in gMSBDLiveShadowPages.allObjects) {
+        if (!page.window || !DMSMViewShown(page)) continue;
+        UIView *card=DMSMCardOfView(page);
+        if (card) MSBDStage_DMSMRefreshGenieShadow(page,card);
+    }
+    if (active || gMSBDLiveShadowChanged) gMSBDLiveShadowLast=now;
+    if (now-gMSBDLiveShadowLast < .12) return;
+    [link invalidate];
+    gMSBDLiveShadowTick=nil;
+    [gMSBDLiveShadowResizes removeAllObjects];
+}
+@end
+
+MSBD_INTERNAL void MSBDStage_GenieShadowResizeTickle(id tx) {
+    SEL lr=NSSelectorFromString(@"isLiveResize"), done=NSSelectorFromString(@"isComplete");
+    if (!DMSMGTGetter(tx,lr,'B') || !((BOOL (*)(id,SEL))objc_msgSend)(tx,lr) || !DMSMEngine()) return;
+    if (!gMSBDLiveShadowResizes) gMSBDLiveShadowResizes=[NSHashTable weakObjectsHashTable];
+    if (DMSMGTGetter(tx,done,'B') && ((BOOL (*)(id,SEL))objc_msgSend)(tx,done)) [gMSBDLiveShadowResizes removeObject:tx];
+    else [gMSBDLiveShadowResizes addObject:tx];
+    gMSBDLiveShadowLast=CACurrentMediaTime();
+    if (!gMSBDLiveShadowTick) {
+        gMSBDLiveShadowTick=[CADisplayLink displayLinkWithTarget:MSBDGenieResizeShadowClock.class selector:@selector(frame:)];
+        [gMSBDLiveShadowTick addToRunLoop:NSRunLoop.mainRunLoop forMode:NSRunLoopCommonModes];
+    }
+}
+MSBD_INTERNAL void MSBDStage_DMSMRefreshGenieShadow(UIView *page, UIView *card) {
+    if (!page) return;
+    Class sc = objc_getClass("SBAppSwitcherPageShadowView");
+    if (!sc) return;
+    BOOL live = card.window && DMSMEngine() && DMSMCardKey(card).length &&
+        !DMSMCardIsFullSize(card) && !MSBDStage_DMSMCardInSwitcher(card);
+    // Native pages can replace their shadow view while changing layouts.
+    // Reclaim the previous stand-in before installing a new one.
+    CALayer *previous = objc_getAssociatedObject(page,&kSMGenieShadowHostKey);
+    BOOL claimed = NO;
+    if (!live) objc_setAssociatedObject(page,&kMSBDShadowWaitingForPageKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    for (UIView *v in page.subviews) {
+        if (![v isKindOfClass:sc]) continue;
+        CALayer *shade = objc_getAssociatedObject(v,&kSMGenieLiveShadowKey);
+        if (!live || claimed || v.layer.superlayer != page.layer) {
+            if (shade) {
+                [CATransaction begin];
+                [CATransaction setDisableActions:YES];
+                [shade removeFromSuperlayer];
+                v.layer.hidden = [objc_getAssociatedObject(v,&kSMGenieNativeHiddenKey) boolValue];
+                objc_setAssociatedObject(v,&kSMGenieLiveShadowKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                objc_setAssociatedObject(v,&kSMGenieNativeHiddenKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                objc_setAssociatedObject(v,&kSMGenieShadowRectKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                [CATransaction commit];
+            }
+            continue;
+        }
+        CGRect r = DMSMShadowCurrentRect(page,card);
+        if (!DMSMShadowRectUsable(r)) continue;
+        if (!gMSBDLiveShadowPages) gMSBDLiveShadowPages=[NSHashTable weakObjectsHashTable];
+        [gMSBDLiveShadowPages addObject:page];
+        // Use the native shadow's position in the stack, not a layer above
+        // the whole window. Reuse the layer and cached path on steady layouts.
+        NSValue *oldRect = objc_getAssociatedObject(v,&kSMGenieShadowRectKey);
+        claimed = YES;
+        if (shade && shade.superlayer == page.layer && oldRect &&
+            DMSMShadowRectNear(oldRect.CGRectValue,r) && v.layer.hidden) continue;
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
+        if (!shade) {
+            shade = [CALayer layer];
+            objc_setAssociatedObject(v,&kSMGenieNativeHiddenKey,@(v.layer.hidden),OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            objc_setAssociatedObject(v,&kSMGenieLiveShadowKey,shade,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        }
+        if (shade.superlayer != page.layer) [page.layer insertSublayer:shade below:v.layer];
+        if (previous != shade) [previous removeFromSuperlayer];
+        objc_setAssociatedObject(page,&kSMGenieShadowHostKey,shade,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        shade.frame = r;
+        MSBDGenieShadowRest(shade);
+        if (gMSBDLiveShadowTick) gMSBDLiveShadowChanged=YES;
+        objc_setAssociatedObject(v,&kSMGenieShadowRectKey,[NSValue valueWithCGRect:r],OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        v.layer.hidden = YES;
+        [CATransaction commit];
+    }
+    if (!claimed && previous) {
+        [previous removeFromSuperlayer];
+        objc_setAssociatedObject(page,&kSMGenieShadowHostKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+    }
+}
+static char kSMShadowNativeFrameKey, kSMShadowExtendedFrameKey;
 %hook SBAppSwitcherPageView
 - (void)setMaskedCorners:(unsigned long long)m {
     objc_setAssociatedObject(self, &kSMAppleCornersKey, @(m), OBJC_ASSOCIATION_RETAIN_NONATOMIC);
@@ -2091,16 +2268,33 @@ MSBD_STAGE_MODULE_SHARED void DMSMReapplyGrabbers(UIView *card) {   // (Settings
 }
 - (void)layoutSubviews {
     %orig;
-    if (!DMSMEngine()) return;
     UIView *me = (UIView *)self;
-    if (gSMGrowing.count) DMSMHoldGrowingCard(DMSMCardOfView(me));   // (a window growing out of its Dock icon: its page stays out of sight)
-    if (!DMSMCardHasBar(DMSMCardOfView(me))) return;
+    BOOL enabled = DMSMEngine();
+    UIView *card = enabled ? DMSMCardOfView(me) : nil;
+    MSBDStage_DMSMRefreshGenieShadow(me, card);
+    if (!enabled) return;
+    if (gSMGrowing.count) DMSMHoldGrowingCard(card);   // (a window growing out of its Dock icon: its page stays out of sight)
+    BOOL hasBar = DMSMCardHasBar(card);
     unsigned long long top = kCALayerMinXMinYCorner | kCALayerMaxXMinYCorner;
-    if ([self maskedCorners] & top) [self setMaskedCorners:[self maskedCorners]];   // (the page was built after our bar: its top corners now, via the hook above)
+    if (hasBar && ([self maskedCorners] & top)) [self setMaskedCorners:[self maskedCorners]];
     Class sc = objc_getClass("SBAppSwitcherPageShadowView");
-    for (UIView *v in me.subviews) if (sc && [v isKindOfClass:sc]) {   // (one shadow for bar and window)
-        CGRect want = CGRectMake(0, -kSMBarH, me.bounds.size.width, me.bounds.size.height + kSMBarH);
-        if (!CGRectEqualToRect(v.frame, want)) v.frame = want;
+    for (UIView *v in me.subviews) if (sc && [v isKindOfClass:sc]) {
+        NSValue *native = objc_getAssociatedObject(v,&kSMShadowNativeFrameKey);
+        NSValue *ours = objc_getAssociatedObject(v,&kSMShadowExtendedFrameKey);
+        BOOL stillOurs = ours && CGRectEqualToRect(v.frame,ours.CGRectValue);
+        if (!hasBar) {
+            if (native && stillOurs) v.frame = native.CGRectValue;
+            if (ours) {
+                objc_setAssociatedObject(v,&kSMShadowNativeFrameKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+                objc_setAssociatedObject(v,&kSMShadowExtendedFrameKey,nil,OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+            }
+            continue;
+        }
+        if (!stillOurs) objc_setAssociatedObject(v,&kSMShadowNativeFrameKey,[NSValue valueWithCGRect:v.frame],OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        CGRect want = CGRectMake(0,-kSMBarH,me.bounds.size.width,me.bounds.size.height+kSMBarH);
+        if (!ours || !CGRectEqualToRect(want,ours.CGRectValue))
+            objc_setAssociatedObject(v,&kSMShadowExtendedFrameKey,[NSValue valueWithCGRect:want],OBJC_ASSOCIATION_RETAIN_NONATOMIC);
+        if (!CGRectEqualToRect(v.frame,want)) v.frame=want;
     }
 }
 %end

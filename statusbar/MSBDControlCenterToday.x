@@ -1,6 +1,7 @@
 // MSBDControlCenterToday.x -- Wave 2 M06 mechanical extraction from StatusBar.x + 7 Control Center / Banner headers.
 #define MSBD_CC_MODULE_TU 1
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <objc/runtime.h>
 #import <objc/message.h>
@@ -419,7 +420,7 @@ static void DMShowRAMCPUOffer(int tries) {
     if (MSBDAlertLockedOrCovered()) return;
     UIWindow *w = MSBDMakeAlertWindow(UIWindowLevelAlert + 10.0); DMSnapInvalidate();
     gRAMCPUOfferWindow = w;
-    UIAlertController *a = [UIAlertController alertControllerWithTitle:@"Use RAM & CPU Here?"
+    UIAlertController *a = [UIAlertController alertControllerWithTitle:MSBDZH(@"Use RAM & CPU Here?")
         message:[NSString stringWithFormat:@"This tile is Memory Magic's, with MacStatusBar&Dock's numbers drawn on it, so a tap can't open details. RAM & CPU, MacStatusBar&Dock's own control, shows the same numbers in the same place, and a tap opens its details. Memory Magic stays installed.%@",
             objc_getClass("SCContentViewController") ? @" SpringBoard restarts to show it." : @""]
         preferredStyle:UIAlertControllerStyleAlert];
@@ -428,12 +429,12 @@ static void DMShowRAMCPUOffer(int tries) {
         gRAMCPUOfferWindow.hidden = YES; gRAMCPUOfferWindow = nil;
         DMLog([NSString stringWithFormat:@"[ramcpu-offer] closed: %@", how]);
     };
-    [a addAction:[UIAlertAction actionWithTitle:@"Not Now" style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) {
+    [a addAction:[UIAlertAction actionWithTitle:MSBDZH(@"Not Now") style:UIAlertActionStyleCancel handler:^(UIAlertAction *act) {
         CFPreferencesSetValue(CFSTR("ramcpuOfferDeclined"), kCFBooleanTrue, MSB_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
         CFPreferencesSynchronize(MSB_DOMAIN, kCFPreferencesCurrentUser, kCFPreferencesAnyHost);
         close(@"Not Now (kept: not asked again)");
     }]];
-    UIAlertAction *use = [UIAlertAction actionWithTitle:@"Use RAM & CPU" style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) { close(@"Use RAM & CPU"); DMUseRAMCPUInPlace(); }];
+    UIAlertAction *use = [UIAlertAction actionWithTitle:MSBDZH(@"Use RAM & CPU") style:UIAlertActionStyleDefault handler:^(UIAlertAction *act) { close(@"Use RAM & CPU"); DMUseRAMCPUInPlace(); }];
     [a addAction:use];
     a.preferredAction = use;
     [w.rootViewController presentViewController:a animated:YES completion:nil];
@@ -944,7 +945,7 @@ static void DMCCAutoAddCalcDebug(NSString *cmd) {
         // (VoiceOver: one element with both numbers, as RAM & CPU's own tile reads -- its lines were read one by one, the CPU caption skipped:
         //  16.7.7, 1.8.0 P4 -- and a double tap does what a tap does: the offer, while there is one)
         self.isAccessibilityElement = YES;
-        self.accessibilityLabel = @"RAM and CPU";
+        self.accessibilityLabel = MSBDZH(@"RAM and CPU");
     }
     return self;
 }
@@ -991,7 +992,7 @@ static void DMCCAutoAddCalcDebug(NSString *cmd) {
 - (instancetype)initWithFrame:(CGRect)frame {
     if ((self = [super initWithFrame:frame])) {
         self.userInteractionEnabled = NO;
-        _caption = [UILabel new]; _caption.text = @"UPTIME"; _caption.font = [UIFont systemFontOfSize:8.0 weight:UIFontWeightSemibold]; _caption.textColor = [UIColor colorWithWhite:1.0 alpha:0.55];
+        _caption = [UILabel new]; _caption.text = MSBDZH(@"UPTIME"); _caption.font = [UIFont systemFontOfSize:8.0 weight:UIFontWeightSemibold]; _caption.textColor = [UIColor colorWithWhite:1.0 alpha:0.55];
         _value = [UILabel new]; _value.font = [UIFont monospacedDigitSystemFontOfSize:16.0 weight:UIFontWeightSemibold]; _value.textColor = [UIColor whiteColor]; _value.text = @"–";
         _detail = [UILabel new]; _detail.font = [UIFont monospacedDigitSystemFontOfSize:10.5 weight:UIFontWeightMedium]; _detail.textColor = [UIColor colorWithWhite:1.0 alpha:0.55];
         for (UILabel *l in @[_caption, _value, _detail]) { l.adjustsFontSizeToFitWidth = YES; l.minimumScaleFactor = 0.7; [self addSubview:l]; }
@@ -2008,10 +2009,10 @@ static void DMCCPAddPlaceholders(void) {
     if (gCCPTiles.count >= 4) return;
     BOOL have[MSBDCCRoleTileNowPlaying + 1] = { NO };
     for (id<DMCCTile> t in gCCPTiles) { int r = [t tileRole]; if (r >= 0 && r <= MSBDCCRoleTileNowPlaying) have[r] = YES; }
-    if (!have[MSBDCCRoleTileConnectivity]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileConnectivity tileID:@"mac.connectivity" title:@"Wi-Fi" symbol:@"wifi" module:@"com.apple.control-center.ConnectivityModule"]];
-    if (!have[MSBDCCRoleTileDisplay]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileDisplay tileID:@"mac.display" title:@"Display" symbol:@"sun.max.fill" module:@"com.apple.control-center.DisplayModule"]];
-    if (!have[MSBDCCRoleTileSound]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileSound tileID:@"mac.sound" title:@"Sound" symbol:@"speaker.wave.2.fill" module:@"com.apple.mediaremote.controlcenter.audio"]];
-    if (!have[MSBDCCRoleTileNowPlaying]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileNowPlaying tileID:@"mac.nowplaying" title:@"Not Playing" symbol:@"play.fill" module:@"com.apple.mediaremote.controlcenter.nowplaying"]];
+    if (!have[MSBDCCRoleTileConnectivity]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileConnectivity tileID:@"mac.connectivity" title:MSBDZH(@"Wi-Fi") symbol:@"wifi" module:@"com.apple.control-center.ConnectivityModule"]];
+    if (!have[MSBDCCRoleTileDisplay]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileDisplay tileID:@"mac.display" title:MSBDZH(@"Display") symbol:@"sun.max.fill" module:@"com.apple.control-center.DisplayModule"]];
+    if (!have[MSBDCCRoleTileSound]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileSound tileID:@"mac.sound" title:MSBDZH(@"Sound") symbol:@"speaker.wave.2.fill" module:@"com.apple.mediaremote.controlcenter.audio"]];
+    if (!have[MSBDCCRoleTileNowPlaying]) [gCCPTiles addObject:[[DMCCPPlaceholderTile alloc] initWithRole:MSBDCCRoleTileNowPlaying tileID:@"mac.nowplaying" title:MSBDZH(@"Not Playing") symbol:@"play.fill" module:@"com.apple.mediaremote.controlcenter.nowplaying"]];
 }
 // A tile's own drag (a slider's): one of the panel's blocking gestures -- the swipe up and the content's scroll wait for it, as for Apple's modules.
 static void DMCCPanelAddBlocking(UIGestureRecognizer *g) { if (g) { if (!gCCPBlocking) gCCPBlocking = [NSHashTable weakObjectsHashTable]; [gCCPBlocking addObject:g]; } }
@@ -2758,7 +2759,7 @@ static void DMCCPanelOpenDetail(id<DMCCTile> tile) {
     [back setTitle:[@" " stringByAppendingString:title ?: @""] forState:UIControlStateNormal];
     back.titleLabel.font = [UIFont systemFontOfSize:15.0 * scale weight:UIFontWeightSemibold];
     back.tintColor = [UIColor labelColor];
-    back.accessibilityLabel = title.length ? [NSString stringWithFormat:@"Back from %@", title] : @"Back";
+    back.accessibilityLabel = title.length ? [NSString stringWithFormat:MSBDZH(@"Back from %@"), title] : MSBDZH(@"Back");
     [back addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMCCPanelCloseDetail(YES); }] forControlEvents:UIControlEventTouchUpInside];
     [d addSubview:back];
     UIScrollView *s = [[UIScrollView alloc] initWithFrame:CGRectMake(kMSBDCCPad, kMSBDCCPad + headerH, w - 2 * kMSBDCCPad, h - headerH - 2 * kMSBDCCPad)];
@@ -3957,7 +3958,7 @@ static NSArray<DMCCTTile *> *DMCCTTilesOf(int role) { NSMutableArray *a = [NSMut
     _kind = kind; _usable = YES;
     _circle = [UIView new]; _circle.userInteractionEnabled = NO;
     _glyph = [UIImageView new]; _glyph.contentMode = UIViewContentModeCenter; _glyph.userInteractionEnabled = NO;
-    _title = [UILabel new]; _title.text = kind == kMSBDCCTRowAirplane ? @"Airplane Mode" : kind == kMSBDCCTRowWiFi ? @"Wi-Fi" : @"Bluetooth";
+    _title = [UILabel new]; _title.text = kind == kMSBDCCTRowAirplane ? MSBDZH(@"Airplane Mode") : kind == kMSBDCCTRowWiFi ? MSBDZH(@"Wi-Fi") : MSBDZH(@"Bluetooth");
     _title.adjustsFontSizeToFitWidth = YES; _title.minimumScaleFactor = 0.75;   // (the block's names share one size, MSBDCCTTextFit: this only below its floor)
     _line = [UILabel new]; _line.lineBreakMode = NSLineBreakByTruncatingTail;
     _chevron = [UIImageView new]; _chevron.contentMode = UIViewContentModeCenter; _chevron.userInteractionEnabled = NO;
@@ -4048,12 +4049,12 @@ static NSArray *DMCCTBTPageItems(NSString **sigOut) {
     NSMutableArray *items = [NSMutableArray array];
     NSMutableString *sig = [NSMutableString string];
     BOOL powered = DMCCTBTPowered(), avail = DMCCTBTAvailable();
-    if (gCCTPart[kDMCCTPartBT]) [items addObject:[[DMCCTSwitchRow alloc] initWithTitle:@"Bluetooth" on:powered enabled:avail onChange:^(BOOL on) { DMCCTBTSetPower(on); }]];   // (without the manager: only Settings' row)
+    if (gCCTPart[kDMCCTPartBT]) [items addObject:[[DMCCTSwitchRow alloc] initWithTitle:MSBDZH(@"Bluetooth") on:powered enabled:avail onChange:^(BOOL on) { DMCCTBTSetPower(on); }]];   // (without the manager: only Settings' row)
     [sig appendFormat:@"p%d%d|", powered, avail];
     NSArray *devices = powered ? DMCCTBTDevices(NO) : @[];
     if (devices.count) {
         [items addObject:[NSNull null]];
-        [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:@"Devices"]];
+        [items addObject:[[DMWiFiHeaderRow alloc] initWithTitle:MSBDZH(@"Devices")]];
         for (id d in devices) {
             BOOL c = DMCCTBTDeviceConnected(d);
             NSString *name = DMCCTBTDeviceName(d);
@@ -4064,7 +4065,7 @@ static NSArray *DMCCTBTPageItems(NSString **sigOut) {
         }
     } else if (powered && !gCCTPart[kDMCCTPartBTDevices]) [sig appendString:@"nodev|"];
     if (items.count) [items addObject:[NSNull null]];
-    [items addObject:[[DMRow alloc] initWithTitle:@"Bluetooth Settings…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Bluetooth", @"bluetooth settings"); })]];
+    [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Bluetooth Settings…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Bluetooth", @"bluetooth settings"); })]];
     if (sigOut) *sigOut = sig;
     return items;
 }
@@ -4119,17 +4120,17 @@ static NSArray *DMCCTBTPageItems(NSString **sigOut) {
     int ap = DMCCTAirplaneState();   // (the last answer: no call here, CCTiles.h's Airplane Mode)
     int al = MSBDCCTAirplaneLine(ap >= 0, ap == 1);
     a.on = al == 1; a.usable = al != 3;
-    a.line.text = al == 1 ? @"On" : al == 0 ? @"Off" : @"Unavailable";
+    a.line.text = al == 1 ? MSBDZH(@"On") : al == 0 ? MSBDZH(@"Off") : MSBDZH(@"Unavailable");
     CFTimeInterval ta = CACurrentMediaTime();
     BOOL pw = DMWiFiPowered(), as = pw && DMWiFiAssociated();
     NSString *net = as ? DMWiFiCurrentName() : nil;
     CFTimeInterval tw = CACurrentMediaTime();
     int wl = MSBDCCTWiFiLine(pw, as, net.length > 0);
     w.on = pw; w.usable = YES;
-    w.line.text = wl == 2 ? MSBDShotWiFiName(net) : wl == 1 ? @"Not Connected" : @"Off";
+    w.line.text = wl == 2 ? MSBDShotWiFiName(net) : wl == 1 ? MSBDZH(@"Not Connected") : MSBDZH(@"Off");
     int bl = MSBDCCTBluetoothLine(gCCTPart[kDMCCTPartBT] && DMCCTBTAvailable(), DMCCTBTPowered());
     b.on = bl == 1; b.usable = bl != 3;
-    b.line.text = bl == 1 ? @"On" : bl == 0 ? @"Off" : @"Unavailable";
+    b.line.text = bl == 1 ? MSBDZH(@"On") : bl == 0 ? MSBDZH(@"Off") : MSBDZH(@"Unavailable");
     CFTimeInterval tb = CACurrentMediaTime();
     for (DMCCTConnRow *r in self.rows) [r dm_look];
     CFTimeInterval tr = CACurrentMediaTime();
@@ -4274,7 +4275,7 @@ static NSArray *DMCC18DisplayRows(void);   // (iPadOS 18: Display's page, CC18Ti
     self.module = display ? @"com.apple.control-center.DisplayModule" : @"com.apple.mediaremote.controlcenter.audio";
     self.usable = gCCTPart[display ? kDMCCTPartBright : kDMCCTPartVolume];
     self.view = DMCCTPlatter();
-    _title = [UILabel new]; _title.text = display ? @"Display" : @"Sound"; _title.textColor = [UIColor labelColor]; _title.isAccessibilityElement = NO;
+    _title = [UILabel new]; _title.text = display ? MSBDZH(@"Display") : MSBDZH(@"Sound"); _title.textColor = [UIColor labelColor]; _title.isAccessibilityElement = NO;
     [self.view addSubview:_title];
     _chevronGlyph = [UIImageView new]; _chevronGlyph.contentMode = UIViewContentModeCenter; _chevronGlyph.userInteractionEnabled = NO; _chevronGlyph.tintColor = [UIColor secondaryLabelColor];
     [self.view addSubview:_chevronGlyph];
@@ -4372,7 +4373,7 @@ static NSArray *DMCC18DisplayRows(void);   // (iPadOS 18: Display's page, CC18Ti
     NSArray *items = DMCCTRows(^NSArray *{
         NSMutableArray *it = [DMAudioMenuItems(&n) mutableCopy];
         [it addObject:[NSNull null]];
-        [it addObject:[[DMRow alloc] initWithTitle:@"Sound Settings…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Sounds", @"sound settings"); })]];
+        [it addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Sound Settings…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=Sounds", @"sound settings"); })]];
         return it;
     });
     if (sigOut) *sigOut = [NSString stringWithFormat:@"%d|%@", DMMixAudioOn(), [DMAudioCandidateBundleIDs() componentsJoinedByString:@","]];
@@ -4445,7 +4446,7 @@ static UIImage *DMCCTArtPlaceholder(CGFloat side) {
     for (UIView *v in @[_art, _title, _line]) [_info addSubview:v];
     _play = [UIButton buttonWithType:UIButtonTypeSystem]; _next = [UIButton buttonWithType:UIButtonTypeSystem];
     for (UIButton *b in @[_play, _next]) { b.tintColor = [UIColor labelColor]; [self.view addSubview:b]; }
-    _next.accessibilityLabel = @"Next Track";
+    _next.accessibilityLabel = MSBDZH(@"Next Track");
     [_play addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { [weakSelf dm_send:kDMCCTMRTogglePlayPause]; }] forControlEvents:UIControlEventTouchUpInside];
     [_next addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { [weakSelf dm_send:kDMCCTMRNextTrack]; }] forControlEvents:UIControlEventTouchUpInside];
     UILongPressGestureRecognizer *hold = [[UILongPressGestureRecognizer alloc] initWithTarget:self action:@selector(dm_hold:)];
@@ -4472,13 +4473,13 @@ static UIImage *DMCCTArtPlaceholder(CGFloat side) {
     CGFloat pt = round(19.0 * (self.scale > 0 ? self.scale : 1.0)) * DMCCTSize();
     [_play setImage:DMCCTSymbol(self.playing ? @"pause.fill" : @"play.fill", pt, UIImageSymbolWeightSemibold) forState:UIControlStateNormal];
     [_next setImage:DMCCTSymbol(@"forward.fill", pt, UIImageSymbolWeightSemibold) forState:UIControlStateNormal];
-    _play.accessibilityLabel = self.playing ? @"Pause" : @"Play";
+    _play.accessibilityLabel = self.playing ? MSBDZH(@"Pause") : MSBDZH(@"Play");
     _play.enabled = _next.enabled = self.hasApp;
     _play.alpha = _next.alpha = self.hasApp ? 1.0 : 0.35;
 }
 - (void)dm_show:(NSString *)title line:(NSString *)line art:(UIImage *)art artKey:(NSString *)artKey app:(BOOL)app playing:(BOOL)playing {
     self.hasApp = app; self.playing = playing;
-    _title.text = title.length ? title : @"Not Playing";
+    _title.text = title.length ? title : MSBDZH(@"Not Playing");
     _line.text = line;
     _title.textColor = title.length ? [UIColor labelColor] : [UIColor secondaryLabelColor];
     _line.textColor = [UIColor secondaryLabelColor];
@@ -4487,7 +4488,7 @@ static UIImage *DMCCTArtPlaceholder(CGFloat side) {
         _art.image = art ?: DMCCTArtPlaceholder(MAX(_art.bounds.size.height, 30.0));
         _art.contentMode = art ? UIViewContentModeScaleAspectFill : UIViewContentModeCenter;   // (the note at its own size in the middle; a picture fills the square)
     }
-    _info.accessibilityLabel = @"Now Playing";
+    _info.accessibilityLabel = MSBDZH(@"Now Playing");
     _info.accessibilityValue = title.length ? (line.length ? [NSString stringWithFormat:@"%@, %@", title, line] : title) : @"Not Playing";
     [self dm_buttons];
 }
@@ -6150,7 +6151,7 @@ static NSArray *DMCC18DisplayRows(void) {
     id arbiter = [(id)arbiterClass respondsToSelector:@selector(sharedInstance)] ? ((id (*)(id, SEL))objc_msgSend)((id)arbiterClass, @selector(sharedInstance)) : nil;
     if (DMCCTypes(arbiter, @"currentStyle", "q16@0:8") && DMCCTypes(arbiter, @"toggleCurrentStyle", "v16@0:8")) {
         BOOL dark = ((long long (*)(id, SEL))objc_msgSend)(arbiter, NSSelectorFromString(@"currentStyle")) == UIUserInterfaceStyleDark;
-        [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:@"Dark Mode" on:dark enabled:YES onChange:^(BOOL on) {
+        [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:MSBDZH(@"Dark Mode") on:dark enabled:YES onChange:^(BOOL on) {
             if ((((long long (*)(id, SEL))objc_msgSend)(arbiter, NSSelectorFromString(@"currentStyle")) == UIUserInterfaceStyleDark) != on) ((void (*)(id, SEL))objc_msgSend)(arbiter, NSSelectorFromString(@"toggleCurrentStyle"));
             DMLog([NSString stringWithFormat:@"[cc18tiles] Dark Mode %d", on]);
         }]];
@@ -6160,7 +6161,7 @@ static NSArray *DMCC18DisplayRows(void) {
         && DMCCTypes(night, @"getBlueLightStatus:", "B24@0:8^{?=BBBi{?={?=ii}{?=ii}}QB}16") && DMCCTypes(night, @"setEnabled:withOption:", "B24@0:8B16i20")) {
         DMCC18BlueLight st; memset(&st, 0, sizeof(st));
         if (((BOOL (*)(id, SEL, DMCC18BlueLight *))objc_msgSend)(night, NSSelectorFromString(@"getBlueLightStatus:"), &st))
-            [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:@"Night Shift" on:st.enabled enabled:YES onChange:^(BOOL on) {
+            [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:MSBDZH(@"Night Shift") on:st.enabled enabled:YES onChange:^(BOOL on) {
                 BOOL ok = ((BOOL (*)(id, SEL, BOOL, int))objc_msgSend)(night, NSSelectorFromString(@"setEnabled:withOption:"), on, 3);
                 DMLog([NSString stringWithFormat:@"[cc18tiles] Night Shift %d: %d", on, ok]);
             }]];
@@ -6170,13 +6171,13 @@ static NSArray *DMCC18DisplayRows(void) {
         && DMCCTypes(tone, @"getEnabled", "B16@0:8") && DMCCTypes(tone, @"setEnabled:", "B20@0:8B16")) {
         BOOL on = ((BOOL (*)(id, SEL))objc_msgSend)(tone, NSSelectorFromString(@"getEnabled"));
         BOOL usable = !DMCCTypes(tone, @"available", "B16@0:8") || ((BOOL (*)(id, SEL))objc_msgSend)(tone, NSSelectorFromString(@"available"));
-        [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:@"True Tone" on:on enabled:usable onChange:^(BOOL now) {
+        [rows addObject:[[DMCCTSwitchRow alloc] initWithTitle:MSBDZH(@"True Tone") on:on enabled:usable onChange:^(BOOL now) {
             BOOL ok = ((BOOL (*)(id, SEL, BOOL))objc_msgSend)(tone, NSSelectorFromString(@"setEnabled:"), now);
             DMLog([NSString stringWithFormat:@"[cc18tiles] True Tone %d: %d", now, ok]);
         }]];
     }
     if (rows.count) [rows addObject:[NSNull null]];
-    [rows addObject:[[DMRow alloc] initWithTitle:@"Display Settings…" enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=DISPLAY", @"display settings"); })]];
+    [rows addObject:[[DMRow alloc] initWithTitle:MSBDZH(@"Display Settings…") enabled:!DMRowsHostLocked() handler:DMCloseThen(^{ DMOpenURL(@"prefs:root=DISPLAY", @"display settings"); })]];
     return rows;
 }
 
@@ -6215,7 +6216,7 @@ static void DMCC18PageOpen(id<DMCCTile> tile) {
     [back setTitle:[@" " stringByAppendingString:title ?: @""] forState:UIControlStateNormal];
     back.titleLabel.font = [UIFont systemFontOfSize:15.0 * scale weight:UIFontWeightSemibold];
     back.tintColor = [UIColor whiteColor];   // (the panel's material is dark on 18 in both appearances)
-    back.accessibilityLabel = title.length ? [NSString stringWithFormat:@"Back from %@", title] : @"Back";
+    back.accessibilityLabel = title.length ? [NSString stringWithFormat:MSBDZH(@"Back from %@"), title] : MSBDZH(@"Back");
     [back addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMCC18PageClose(YES); }] forControlEvents:UIControlEventTouchUpInside];
     [d addSubview:back];
     UIScrollView *s = [[UIScrollView alloc] initWithFrame:CGRectMake(kMSBDCCPad, kMSBDCCPad + headerH, w - 2 * kMSBDCCPad, h - headerH - 2 * kMSBDCCPad)];
@@ -6738,7 +6739,7 @@ static DMTNRow *DMTNMakeRow(id r, CGFloat W) {
     row.clipsToBounds = YES;
     // (clearing as on a Mac -- KT, 24 Oct: the card follows the finger over a background that stays put, no table-cell red; a partial swipe to the
     //  left shows one rounded Clear pill in our menus' look, a pointer shows a round close mark at the card's top-left corner)
-    UILabel *cl = DMTNLabel(13, UIFontWeightSemibold, [UIColor labelColor]); cl.text = @"Clear"; [cl sizeToFit];
+    UILabel *cl = DMTNLabel(13, UIFontWeightSemibold, [UIColor labelColor]); cl.text = MSBDZH(@"Clear"); [cl sizeToFit];
     CGFloat pw = ceil(cl.bounds.size.width) + 28.0, ph = 30.0;
     UIView *back = [[UIView alloc] initWithFrame:CGRectMake(W - kTNPad - pw, 0, pw, ph)];
     back.backgroundColor = [UIColor tertiarySystemFillColor]; back.layer.cornerRadius = ph / 2.0; back.layer.cornerCurve = kCACornerCurveContinuous;
@@ -6794,7 +6795,7 @@ static DMTNRow *DMTNMakeRow(id r, CGFloat W) {
         x.layer.borderWidth = tnHair; x.layer.borderColor = [UIColor separatorColor].CGColor;
         UIImageSymbolConfiguration *xc = [UIImageSymbolConfiguration configurationWithPointSize:8.0 weight:UIImageSymbolWeightBold];
         [x setImage:[UIImage systemImageNamed:@"xmark" withConfiguration:xc] forState:UIControlStateNormal];
-        x.tintColor = [UIColor secondaryLabelColor]; x.alpha = 0.0; x.accessibilityLabel = @"Clear";
+        x.tintColor = [UIColor secondaryLabelColor]; x.alpha = 0.0; x.accessibilityLabel = MSBDZH(@"Clear");
         [x addTarget:[DMTNTarget shared] action:NSSelectorFromString(@"xTap:") forControlEvents:UIControlEventTouchUpInside];
         [slide addSubview:x]; row.xButton = x;
         UIHoverGestureRecognizer *hover = [[UIHoverGestureRecognizer alloc] initWithTarget:[DMTNTarget shared] action:NSSelectorFromString(@"rowHover:")];
@@ -6855,7 +6856,7 @@ static void DMTNRefresh(BOOL animated) {
     NSMutableArray *frames = [NSMutableArray array];
     for (DMTNRow *row in order) { [frames addObject:[NSValue valueWithCGRect:CGRectMake(0, y, W, row.bounds.size.height)]]; y += row.bounds.size.height; }
     BOOL more = reqs.count > kTNCollapsedRows;
-    gTNMoreLabel.text = gTNExpanded ? @"Show less" : [NSString stringWithFormat:@"Show %lu more", (unsigned long)(reqs.count - shown)];
+    gTNMoreLabel.text = gTNExpanded ? MSBDZH(@"Show less") : [NSString stringWithFormat:MSBDZH(@"Show %lu more"), (unsigned long)(reqs.count - shown)];
     CGRect moreFrame = CGRectMake(0, y, W, kTNMoreH);
     CGFloat H = y + (more ? kTNMoreH : 0.0) + 4.0;
     BOOL show = reqs.count > 0, wasShown = !box.hidden;
@@ -6909,11 +6910,11 @@ static UIView *DMTNMakeBox(UIStackView *column, CGFloat W) {
     bg.frame = box.bounds; bg.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
     [box addSubview:bg]; gTNBack = bg;
     UIView *header = [[UIView alloc] initWithFrame:CGRectMake(0, 0, W, kTNHeaderH)]; header.autoresizingMask = UIViewAutoresizingFlexibleWidth;
-    UILabel *hl = DMTNLabel(15, UIFontWeightSemibold, [UIColor labelColor]); hl.text = @"Notifications";
+    UILabel *hl = DMTNLabel(15, UIFontWeightSemibold, [UIColor labelColor]); hl.text = MSBDZH(@"Notifications");
     hl.accessibilityTraits = UIAccessibilityTraitHeader;   // (1.3.7, audit M-3: a heading; Clear and Show more read as buttons)
     hl.frame = CGRectMake(kTNPad, 0, W - 2.0 * kTNPad - 70.0, kTNHeaderH); [header addSubview:hl];
     UIView *clear = [[UIView alloc] initWithFrame:CGRectMake(W - 76.0, 0, 76.0, kTNHeaderH)]; clear.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin;
-    UILabel *cl = DMTNLabel(14, UIFontWeightMedium, [UIColor secondaryLabelColor]); cl.text = @"Clear"; cl.textAlignment = NSTextAlignmentRight;
+    UILabel *cl = DMTNLabel(14, UIFontWeightMedium, [UIColor secondaryLabelColor]); cl.text = MSBDZH(@"Clear"); cl.textAlignment = NSTextAlignmentRight;
     cl.accessibilityTraits = UIAccessibilityTraitButton; cl.accessibilityHint = @"Clears all notifications.";
     cl.frame = CGRectMake(0, 0, 76.0 - kTNPad, kTNHeaderH); [clear addSubview:cl];
     [clear addGestureRecognizer:[[UITapGestureRecognizer alloc] initWithTarget:[DMTNTarget shared] action:NSSelectorFromString(@"clearAll:")]];
@@ -7646,7 +7647,7 @@ static BOOL DMOpenTodayPanel(UIButton *clockBtn) {
     MSBDPanelSpan span = MSBDDockSidePanelSpan(host.bounds.size.width, DMIsExtMenuHost(host) ? MSBDDockBottom : DMDockSideNow([UIScreen mainScreen].bounds.size), DMUsableArea());   // (the side DMUsableArea reads)
     CGFloat x = MSBDPanelHungX(anchor.origin.x, CGRectGetMaxX(anchor), W, span, DMBarRTL(fg));
     UIView *panel = [[DMTouchSinkView alloc] initWithFrame:CGRectMake(x, top, W, maxH)];
-    panel.accessibilityLabel = @"Notifications and widgets"; panel.accessibilityContainerType = UIAccessibilityContainerTypeSemanticGroup;   // (assistive features: the group's name, as the clock's hint says)
+    panel.accessibilityLabel = MSBDZH(@"Notifications and widgets"); panel.accessibilityContainerType = UIAccessibilityContainerTypeSemanticGroup;   // (assistive features: the group's name, as the clock's hint says)
     panel.layer.shadowColor = [[UIColor blackColor] CGColor]; panel.layer.shadowOpacity = 0.35; panel.layer.shadowRadius = 16.0; panel.layer.shadowOffset = CGSizeMake(0, 8);
     // The look of our Control Center panel: its thin dark blur with a dark tint in Dark Mode (light in Light Mode), 14 pt corners, a hairline
     // edge; the widgets' own tiles sit on it like Control Center's modules.
@@ -8022,7 +8023,7 @@ static BOOL DMOnlyNotificationBanners(UIViewController *banners, id asked) {   /
     [banner addGestureRecognizer:hover];
     self.closeButton = [self roundButton:@"xmark" title:nil];
     [self.closeButton addTarget:self action:@selector(close) forControlEvents:UIControlEventTouchUpInside];
-    self.optionsButton = [self roundButton:nil title:@"Options"];
+    self.optionsButton = [self roundButton:nil title:MSBDZH(@"Options")];
     [self.optionsButton addTarget:self action:@selector(options) forControlEvents:UIControlEventTouchUpInside];
     [banner addSubview:self.closeButton]; [banner addSubview:self.optionsButton];
     [self layout];

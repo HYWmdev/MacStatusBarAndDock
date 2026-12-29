@@ -8,7 +8,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Off turns off the Dock features. Takes effect after a respring.</string>
+			<string>选择「关闭」将停用程序坞相关功能。重启主屏幕后生效。</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -18,7 +18,7 @@
 			<key>id</key>
 			<string>MSBD_LINE</string>
 			<key>label</key>
-			<string>Mac-Style Dock</string>
+			<string>Mac 风格程序坞</string>
 			<key>lineName</key>
 			<string>MacDock</string>
 			<key>set</key>
@@ -28,9 +28,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Left and Right apply in landscape. In portrait the Dock stays at the bottom.</string>
+			<string>「左侧」和「右侧」仅在横屏时生效。竖屏时程序坞仍位于底部。</string>
 			<key>label</key>
-			<string>Position</string>
+			<string>位置</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -46,12 +46,12 @@
 			<key>key</key>
 			<string>dockPosition</string>
 			<key>label</key>
-			<string>Position on Screen</string>
+			<string>屏幕位置</string>
 			<key>validTitles</key>
 			<array>
-				<string>Bottom</string>
-				<string>Left</string>
-				<string>Right</string>
+				<string>底部</string>
+				<string>左侧</string>
+				<string>右侧</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -64,7 +64,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Glass Shelf is the Dock of Mac OS X 10.5 to 10.9, a dark panel at the sides as it was then. Frosted is the Dock of 10.10 to 10.15.</string>
+			<string>「立体玻璃」仿照 Mac OS X 10.5 至 10.9 的程序坞，位于屏幕两侧时使用深色面板。「磨砂玻璃」仿照 10.10 至 10.15 的样式。</string>
 			<key>id</key>
 			<string>DOCK_STYLE_GROUP</string>
 		</dict>
@@ -84,12 +84,12 @@
 			<key>key</key>
 			<string>dockStyle</string>
 			<key>label</key>
-			<string>Dock Style</string>
+			<string>程序坞样式</string>
 			<key>validTitles</key>
 			<array>
-				<string>Default</string>
-				<string>Glass Shelf</string>
-				<string>Frosted</string>
+				<string>默认</string>
+				<string>立体玻璃</string>
+				<string>磨砂玻璃</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -102,11 +102,11 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Color puts your color on the Dock, from see-through to solid. It starts as your Status Bar Background color. The dots under open apps and the dividers turn dark or light to stay readable. Glass Shelf keeps its own glass.</string>
+			<string>可以为程序坞自定颜色与透明度，初始颜色与状态栏背景相同。应用指示点及分隔线会自动切换深浅。「立体玻璃」保留原有的玻璃效果。</string>
 			<key>id</key>
 			<string>DOCK_BACKGROUND_GROUP</string>
 			<key>label</key>
-			<string>Dock Background</string>
+			<string>程序坞背景</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -124,11 +124,11 @@
 			<key>key</key>
 			<string>dockBackground</string>
 			<key>label</key>
-			<string>Background</string>
+			<string>背景</string>
 			<key>validTitles</key>
 			<array>
-				<string>Automatic</string>
-				<string>Color</string>
+				<string>自动</string>
+				<string>颜色</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -144,7 +144,7 @@
 			<key>id</key>
 			<string>DOCK_BACKGROUND_COLOR</string>
 			<key>label</key>
-			<string>Color</string>
+			<string>颜色</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -168,9 +168,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>Magnification shows with a trackpad or mouse.</string>
+			<string>使用触控板或鼠标时，指针经过图标会触发放大效果。</string>
 			<key>label</key>
-			<string>Magnification</string>
+			<string>放大效果</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -184,7 +184,7 @@
 			<key>key</key>
 			<string>enabled</string>
 			<key>label</key>
-			<string>Magnify Icons</string>
+			<string>放大图标</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -208,9 +208,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>The Dock stops growing once it fills the screen. Fewer apps or recent apps leave room for larger icons.</string>
+			<string>程序坞占满屏幕后不再增大。减少固定的应用或最近应用，可以为更大的图标留出空间。</string>
 			<key>label</key>
-			<string>Icon Size</string>
+			<string>图标大小</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -234,9 +234,9 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>In portrait, the Dock uses all its room. Icon Size applies in landscape, or with this switch off.</string>
+			<string>开启后，竖屏的程序坞尽量利用可用空间。「图标大小」仅在横屏或关闭此选项后生效。</string>
 			<key>label</key>
-			<string>Portrait</string>
+			<string>竖屏</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -250,13 +250,13 @@
 			<key>key</key>
 			<string>portraitLargerDock</string>
 			<key>label</key>
-			<string>Larger Dock in Portrait</string>
+			<string>竖屏时放大程序坞</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Gap to Screen Edge</string>
+			<string>距屏幕边缘</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -280,7 +280,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>The Dock hides until you swipe up from the bottom of the screen or move the pointer to the edge where it sits, like on a Mac. Windows can use the room it leaves.</string>
+			<string>程序坞可自动隐藏。像在 Mac 上一样，从底部向上轻扫，或将指针移到程序坞所在的边缘即可显示。窗口可以利用空出来的区域。</string>
 			<key>id</key>
 			<string>AUTO_HIDE_DOCK_GROUP</string>
 		</dict>
@@ -298,13 +298,13 @@
 			<key>key</key>
 			<string>autoHideDock</string>
 			<key>label</key>
-			<string>Automatically Hide and Show the Dock</string>
+			<string>自动隐藏和显示程序坞</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>An app's icon bounces in the Dock while the app opens, like on a Mac.</string>
+			<string>打开应用时，程序坞中的图标会像 Mac 上一样弹跳。</string>
 			<key>id</key>
 			<string>ANIMATE_OPENING_GROUP</string>
 		</dict>
@@ -322,15 +322,15 @@
 			<key>key</key>
 			<string>animateOpening</string>
 			<key>label</key>
-			<string>Animate Opening Applications</string>
+			<string>打开应用时播放动画</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>footerText</key>
-			<string>A suggested or Handoff app may also appear after your recent apps. Takes effect after a respring.</string>
+			<string>最近使用的应用之后也可能显示建议应用或接力应用。重启主屏幕后生效。</string>
 			<key>label</key>
-			<string>Recent Apps</string>
+			<string>最近使用的应用</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -346,10 +346,10 @@
 			<key>key</key>
 			<string>dockRecentsCount</string>
 			<key>label</key>
-			<string>Number of Recent Apps</string>
+			<string>最近使用的应用数量</string>
 			<key>validTitles</key>
 			<array>
-				<string>None</string>
+				<string>无</string>
 				<string>1</string>
 				<string>2</string>
 				<string>3</string>
@@ -388,13 +388,13 @@
 			<key>key</key>
 			<string>enabled</string>
 			<key>label</key>
-			<string>Show Indicators for Open Apps</string>
+			<string>显示已打开应用的指示点</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>App Library</string>
+			<string>App 资源库</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -408,7 +408,7 @@
 			<key>key</key>
 			<string>launchpadIcon</string>
 			<key>label</key>
-			<string>Launchpad Icon</string>
+			<string>启动台图标</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -424,11 +424,11 @@
 			<key>key</key>
 			<string>launchpadStyle</string>
 			<key>label</key>
-			<string>Style</string>
+			<string>样式</string>
 			<key>validTitles</key>
 			<array>
-				<string>Classic (Rocket)</string>
-				<string>Grid</string>
+				<string>经典（火箭）</string>
+				<string>网格</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -448,7 +448,7 @@
 			<key>key</key>
 			<string>launchpadLeft</string>
 			<key>label</key>
-			<string>Next to Finder</string>
+			<string>放在访达旁</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -462,7 +462,7 @@
 			<key>key</key>
 			<string>escapeClosesLibrary</string>
 			<key>label</key>
-			<string>Escape Closes App Library</string>
+			<string>按 Esc 关闭 App 资源库</string>
 		</dict>
 		<dict>
 			<key>cell</key>
@@ -470,7 +470,7 @@
 			<key>id</key>
 			<string>FINDER_GROUP</string>
 			<key>label</key>
-			<string>Finder</string>
+			<string>访达</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -486,13 +486,13 @@
 			<key>key</key>
 			<string>showFinder</string>
 			<key>label</key>
-			<string>Show Finder in Dock</string>
+			<string>在程序坞中显示访达</string>
 		</dict>
 		<dict>
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Downloads</string>
+			<string>下载</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -508,7 +508,7 @@
 			<key>key</key>
 			<string>showDownloads</string>
 			<key>label</key>
-			<string>Show Downloads in Dock</string>
+			<string>在程序坞中显示下载</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -526,13 +526,13 @@
 			<key>key</key>
 			<string>downloadsStackStyle</string>
 			<key>label</key>
-			<string>Stack Style</string>
+			<string>叠放样式</string>
 			<key>staticTextMessage</key>
 			<string>Tweak: a list of your downloads with search, a button for each place they come from, and download progress. Mac: the Downloads stack of a Mac, a fan or a grid of your downloads, with the newest ones piled on its Dock icon.</string>
 			<key>validTitles</key>
 			<array>
-				<string>Tweak (List and Search)</string>
-				<string>Mac (Fan and Grid)</string>
+				<string>插件样式（列表与搜索）</string>
+				<string>Mac 样式（扇形与网格）</string>
 			</array>
 			<key>validValues</key>
 			<array>
@@ -544,7 +544,7 @@
 			<key>cell</key>
 			<string>PSGroupCell</string>
 			<key>label</key>
-			<string>Downloads From</string>
+			<string>显示下载来源</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -578,7 +578,7 @@
 			<key>key</key>
 			<string>downloadApps</string>
 			<key>label</key>
-			<string>Other Apps</string>
+			<string>其他应用</string>
 			<key>sections</key>
 			<array>
 				<dict>
@@ -601,7 +601,7 @@
 			<key>id</key>
 			<string>TRASH_GROUP</string>
 			<key>label</key>
-			<string>Trash</string>
+			<string>废纸篓</string>
 		</dict>
 		<dict>
 			<key>PostNotification</key>
@@ -617,10 +617,10 @@
 			<key>key</key>
 			<string>showTrash</string>
 			<key>label</key>
-			<string>Show Trash in Dock</string>
+			<string>在程序坞中显示废纸篓</string>
 		</dict>
 	</array>
 	<key>title</key>
-	<string>Dock</string>
+	<string>程序坞</string>
 </dict>
 </plist>

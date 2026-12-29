@@ -11,6 +11,7 @@
 // single SBFloatingDockPlatterView, so the hover recognizer goes on the platter.
 
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <stdio.h>
@@ -605,6 +606,8 @@ static inline int DMDockSideOf(UIView *dockView) {
 // (a view in the Dock that stands at a side, the host: never in a TV's Dock, which has a platter of its own and stays at its bottom -- code review 1.8.2, 4)
 static inline BOOL DMDockSideInHost(UIView *v) { UIView *host = gDockSideHost; return host && [v isDescendantOfView:host]; }
 int DMDockStylePlatterSide(UIView *platter) { return gDockSideApplied && platter && DMDockSideInHost(platter) ? gDockSideApplied : 0; }   // (DockStyle.m: Glass Shelf's side look)
+#include "DMSideHandoffOrder.h"
+#include "DMSideEdgeCenter.h"
 static double gDockSideLaidLayoutBar = -2.0, gDockSideLaidRevealBar = -2.0;
 static BOOL gDockSideBarPending = NO;
 static BOOL DMDockSwitcherOrCCUp(void);
@@ -754,10 +757,11 @@ static BOOL DMDockSideIsOwnIcon(UIView *v) {
     for (int i = 0; i < 3; i++) if (own[i] && [v isKindOfClass:own[i]]) return YES;
     return NO;
 }
+static void LPStackRefreshIcon(UIView *icon);
 static void DMDockSideStyleAll(UIView *root, int side) {
     Class ic = objc_getClass("SBIconView");
     for (UIView *v in root.subviews) {
-        if ((ic && [v isKindOfClass:ic]) || DMDockSideIsOwnIcon(v)) { DMDockSideStyleIcon(v, side); continue; }
+        if ((ic && [v isKindOfClass:ic]) || DMDockSideIsOwnIcon(v)) { DMDockSideStyleIcon(v, side); LPStackRefreshIcon(v); continue; }
         DMDockSideStyleAll(v, side);
     }
 }
@@ -1267,6 +1271,26 @@ __attribute__((visibility("default"))) UITargetedPreview *MSBDDockSideIconPrevie
     UIPreviewTarget *target = [[UIPreviewTarget alloc] initWithContainer:over center:CGPointMake(CGRectGetMidX(r), CGRectGetMidY(r))];
     return [[UITargetedPreview alloc] initWithView:copy parameters:parameters ?: [UIPreviewParameters new] target:target];
 }
+#include "DMSideContextPreview.h"
+#include "DMLibraryProbe.h"
+#include "DMFolderSide.h"
+#include "DMBigFolder.h"
+#include "DMHomeFix.h"
+#include "DMLibraryFadeReserve.h"
+// A launchpad fade must not let the system drop the source icon's slot while
+// the Dock is visibly retreating. Keep the same real slot for the entire
+// modal session; this fixes both the icon and its neighbors at layout source.
+static __weak UIView *DMFadeReservedDock;
+static BOOL DMFadeReserveActive;
+static void DMFadeReserveBegin(void) {
+    UIView *icon=DMProbeLibraryIcon();
+    if(!icon||icon.window.screen!=UIScreen.mainScreen)return;
+    for(UIView *v=icon.superview;v;v=v.superview)if([v isKindOfClass:objc_getClass("SBFloatingDockView")]){
+        DMFadeReservedDock=v;DMFadeReserveActive=YES;LPLog(@"fade-slot session begin side=%d beside=%d",gDockSideApplied,gLaunchpadLeft);return;
+    }
+}
+static void DMFadeReserveEnd(void){DMFadeReserveActive=NO;DMFadeReservedDock=nil;}
+
 %hook SBFloatingDockView
 - (void)layoutSubviews {
 #if MSBD_DOCKWAVE_SHIPPED
@@ -1281,7 +1305,19 @@ __attribute__((visibility("default"))) UITargetedPreview *MSBDDockSideIconPrevie
     // Our own items (Finder, Downloads, the second divider) are placed from the slots of the latest -getMetrics:forBounds: answer -- and SpringBoard
     // also asks for other bounds (-contentHeightForBounds:, -platterShadowOutsetsForBounds:), whose answers set the slots too. They are worked out
     // again here for this view's own bounds, the ones the layout above just used (K-2: a slot from another answer sits off the platter).
-    { DMDockMetrics own; memset(&own, 0, sizeof(own)); [(SBFloatingDockView *)self getMetrics:&own forBounds:((UIView *)self).bounds]; }
+    {
+        DMDockMetrics own; memset(&own, 0, sizeof(own));
+        if (!LPEnabled || !NSThread.isMainThread) {
+            [(SBFloatingDockView *)self getMetrics:&own forBounds:((UIView *)self).bounds];
+        } else {
+            LPRequest req={&own, CGRectNull}; LPRequest *prev=LPRequestNow;
+            LPRequestNow=&req;
+            @try { [(SBFloatingDockView *)self getMetrics:&own forBounds:((UIView *)self).bounds]; }
+            @finally { LPRequestNow=prev; }
+            @try { LPLayout((UIView *)self,platter,req.stock,own.libraryIcon); }
+            @catch (NSException *e) { LPEnabled=NO; }
+        }
+    }
     if (platter) DMDownloadsAttach(platter, gDownloadsSlot, gShowDownloads);
     if (platter) DMTrashAttach(platter, gTrashSlot, DMDockShowsTrash((UIView *)self) && gTrashSlot.size.width > 0);
     DMReadIconCornerRatio((UIView *)self);
@@ -1304,6 +1340,7 @@ __attribute__((visibility("default"))) UITargetedPreview *MSBDDockSideIconPrevie
             DMDockSideHomeLaidOut(DMDockSideRestingRoom((UIView *)self, platter));
         }
     }
+    LPStackRefreshIcon(DMProbeLibraryIcon());
 #if MSBD_DOCKWAVE_SHIPPED
     DMWaveDockLaidOut((UIView *)self, YES);   // (the wave on this Dock's new layout while the pointer magnifies it)
 #endif
@@ -1331,6 +1368,10 @@ __attribute__((visibility("default"))) UITargetedPreview *MSBDDockSideIconPrevie
     int dockSide = DMDockSideOf((UIView *)self);   // (the host has the short side as its width; the root still asks for its own, longer one: one answer for both)
     if (dockSide && bounds.size.width > gDockSideHost.bounds.size.width) bounds.size.width = gDockSideHost.bounds.size.width;
     %orig(m, bounds);
+    if (LPEnabled && NSThread.isMainThread && LPRequestNow && LPRequestNow->target==m && m &&
+        !CGRectIsEmpty(m->libraryIcon) && !CGRectIsEmpty(m->platter)) {
+        LPRequestNow->stock=CGRectOffset(m->libraryIcon,m->platter.origin.x,m->platter.origin.y);
+    }
 #if DEBUG
     if (gDMStockMetricsOnly) return;
 #endif
@@ -1368,6 +1409,19 @@ __attribute__((visibility("default"))) UITargetedPreview *MSBDDockSideIconPrevie
     // size (the App Library icon's, or the first app's), at the apps' start and height.
     CGRect finderSlot = CGRectZero;
     CGFloat hiddenSide = DMDockHiddenLibrarySide(m);   // (no App Library icon in the Dock: the Dock's icon size, else 0)
+    if (LPEnabled && NSThread.isMainThread && DMFadeReserveActive && gTweakOn && gLaunchpadIcon &&
+        DMFadeReservedDock==(UIView *)self && ((UIView *)self).window.screen==UIScreen.mainScreen && hiddenSide>=8.) {
+        CGFloat listsEnd=MAX(CGRectGetMaxX(m->userList),m->recentsList.size.width>=1.?CGRectGetMaxX(m->recentsList):0.);
+        DMFadeReservation fix=DMFadeReserveSlot(m->libraryIcon.origin.x,m->libraryIcon.origin.y,m->libraryIcon.size.width,
+            m->libraryIcon.size.height,listsEnd,m->platter.size.width,m->spacing,hiddenSide,m->userList.origin.y,m->userList.size.height);
+        if (fix.ok) {
+            m->libraryIcon=CGRectMake(fix.x,fix.y,fix.w,fix.h);
+            m->platter.size.width+=fix.growth; m->platter.origin.x-=fix.growth/2.;
+            LPLog(@"fade-slot restored side=%d beside=%d raw=%.2f,%.2f size=%.2f growth=%.2f",dockSide,gLaunchpadLeft,fix.x,fix.y,fix.w,fix.growth);
+            hiddenSide=0.;
+        }
+    }
+
     CGFloat refIconH = dockSide ? DMDockRefIconHeight((UIView *)self) : 0.0;
     CGFloat stockIconW = m->libraryIcon.size.width >= 8.0 ? m->libraryIcon.size.width : hiddenSide > 0.0 ? hiddenSide : (refIconH >= 8.0 && isfinite(m->iconScale) && m->iconScale > 0.05 && m->iconScale <= 2.5 ? refIconH * m->iconScale : 0.0);
     if (dockSide && stockIconW >= 8.0) {   // (1.8.9.4: macOS-like tight spacing along a side Dock, keeping cross-axis vertical padding intact)
@@ -2416,10 +2470,12 @@ extern void DMStartRunningIndicatorPoll(void);
 - (void)layoutSubviews {
     %orig;
     DMLaunchpadRefresh((UIView *)self, gLaunchpadIcon, gLaunchpadClassic);   // only acts on the App Library icon
+    BFLaunchRefresh((UIView *)self); // expanded ordinary Dock folder only
     if (gDockSideEver) {   // (Position: a side Dock icon's content stands upright; one that left the Dock, or a Dock back at the bottom, gets back what it had; others are not touched)
         BOOL dock = gDockSideApplied && DMIsDockIcon((UIView *)self) && DMDockSideInHost((UIView *)self);   // (a TV's Dock icon: upright as its Dock)
         DMDockSideStyleIcon((UIView *)self, dock ? gDockSideApplied : 0);   // (first: the dot below goes where the content stands)
     }
+    LPStackRefreshIcon((UIView *)self);
     DMUpdateRunningIndicator((UIView *)self);   // only acts on Dock icons (checks internally)
 }
 - (void)setTransform:(CGAffineTransform)t {
@@ -2652,6 +2708,7 @@ static id DMLibraryPresenter(void) {
     DMLog([NSString stringWithFormat:@"[escape] App Library presenter %@", found ? @"found" : @"NOT found"]);
     return found;
 }
+#include "DMLibraryFade.h"
 static BOOL DMDismissLibraryOf(id presenter, NSString *where) {
     SEL showing = NSSelectorFromString(@"isPresentingLibrary");
     if (![presenter respondsToSelector:showing] || !((BOOL (*)(id, SEL))objc_msgSend)(presenter, showing)) return NO;
@@ -3613,7 +3670,7 @@ void DMTrashEndDragEditing(void) {
     if (!DMIconKeptInDock(icon) || ![DMObj(icon, @"applicationBundleID") isKindOfClass:[NSString class]]) return orig;
     id item = [[itemClass alloc] init];
     [item setValue:kDMRemoveFromDockType forKey:@"type"];
-    [item setValue:@"Remove from Dock" forKey:@"localizedTitle"];
+    [item setValue:MSBDZH(@"Remove from Dock") forKey:@"localizedTitle"];
     [item setValue:DMObj(icon, @"applicationBundleID") forKey:@"bundleIdentifierToLaunch"];
     static NSData *png;
     if (!png) png = UIImagePNGRepresentation([UIImage systemImageNamed:@"minus.circle"]);
@@ -3804,6 +3861,7 @@ static NSString *DMK2Verdict(void) {
 - (void)viewDidLayoutSubviews {
     %orig;
     DMDockSideApplyToRoot((UIViewController *)self);
+    if(DMHOArmed && ((UIViewController *)self).viewIfLoaded==DMHORoot) { @try { DMHOTry(@"root-layout"); } @catch(NSException *e) {} }
 }
 %end
 %end
@@ -4068,6 +4126,7 @@ static void DMDockSideChoose(void) {
             if (objc_getClass("SBFloatingDockRootViewController")) %init(DockSideRoot);
             if ([objc_getClass("SBFloatingDockController") instancesRespondToSelector:@selector(gestureRecognizerShouldBegin:)]) %init(DockSidePointer);
             %init(DockSideTouches);
+            DMSideContextInstall();
             if (objc_getClass("SBFolderContainerView")) %init(DockSideFolder);
             Class swc = objc_getClass("SBFluidSwitcherViewController"), mmr = objc_getClass("SBMatchMoveToIconViewSwitcherEventResponse");
             Method zm = class_getInstanceMethod(swc, NSSelectorFromString(@"shouldMatchMoveIconZoomingView:"));
@@ -4141,7 +4200,8 @@ extern void DMBounceTapped(UIView *iconView, NSString *bid);
 %group DMBounceTap
 %hook SBIconView
 - (void)tapGestureDidChange:(UIGestureRecognizer *)g {
-    NSString *bid = DMBounceTapWanted((UIView *)self, g);
+    DFNoteTap((UIView *)self,g);
+    NSString *bid = (gLaunchpadIcon && (UIView *)self==DMProbeLibraryIcon()) ? nil : DMBounceTapWanted((UIView *)self, g);
     %orig;
     DMBounceTapped((UIView *)self, bid);
 }
@@ -4152,6 +4212,8 @@ static void DMCtorOver(BOOL *inCtor) { gDMInCtor = NO; }   // (every way out of 
     BOOL inCtor __attribute__((cleanup(DMCtorOver), unused)) = gDMInCtor = YES;   // (SpringBoard's start: no UIKit screens or windows from here, gDMInCtor)
     %init;
     DMEditHook();
+    BFInstall(); // before native folder models are created
+    dispatch_async(dispatch_get_main_queue(), ^{ LPInstall(); DMFadeInstall(); DMFolderSideInstall(); DMHomeFixInstall(); });
     {   // (Animate Opening Applications: the icon tap's recognizer action, in its 15-18 shape -- v@:@ with any frame sizes)
         Method m = class_getInstanceMethod(objc_getClass("SBIconView"), NSSelectorFromString(@"tapGestureDidChange:"));
         char shape[32] = {0}; size_t n = 0;

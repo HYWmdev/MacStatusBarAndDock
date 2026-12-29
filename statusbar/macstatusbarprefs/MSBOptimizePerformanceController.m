@@ -2,6 +2,7 @@
 // Hosts the live Memory Monitor dashboard, grouped per-app memory with Quit & Relaunch, "Why Did My App Reload?" Jetsam history,
 // Menu Bar & Alerts switches (default OFF), and reversible Performance & Memory Savings switches (OptPerfGuard.h).
 #import <Foundation/Foundation.h>
+#import "../../common/MSBDChinese.h"
 #import <UIKit/UIKit.h>
 #import <dlfcn.h>
 #import <notify.h>
@@ -35,9 +36,9 @@ static NSString *MSBFmtBytesObj(uint64_t bytes) {
 
 static NSString *MSBRelativeAgo(double epoch) {
 	double diff = [[NSDate date] timeIntervalSince1970] - epoch;
-	if (diff < 60.0) return @"Just now";
-	if (diff < 3600.0) return [NSString stringWithFormat:@"%dm ago", (int)(diff / 60.0)];
-	return [NSString stringWithFormat:@"%dh ago", (int)(diff / 3600.0)];
+	if (diff < 60.0) return MSBDZH(@"Just now");
+	if (diff < 3600.0) return [NSString stringWithFormat:MSBDZH(@"%dm ago"), (int)(diff / 60.0)];
+	return [NSString stringWithFormat:MSBDZH(@"%dh ago"), (int)(diff / 3600.0)];
 }
 
 static void MSBSetMemLease(BOOL active, BOOL postNow) {
@@ -213,7 +214,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 	_pillView.backgroundColor = [accent colorWithAlphaComponent:0.18];
 	_pillLabel.textColor = d.pressure == kMSBDMemPressureWarn ? [UIColor systemOrangeColor] : accent;
 	_pillLabel.text = [NSString stringWithUTF8String:MSBDMemPressureLabel(d.pressure)];
-	_headlineLabel.text = [NSString stringWithFormat:@"%@ Available of %@", MSBFmtBytesObj(d.available), MSBFmtBytesObj(d.total)];
+	_headlineLabel.text = [NSString stringWithFormat:MSBDZH(@"%@ Available of %@"), MSBFmtBytesObj(d.available), MSBFmtBytesObj(d.total)];
 
 	_colLabels[0].text = [NSString stringWithFormat:@"App\n%@", MSBFmtBytesObj(d.appBytes)];
 	_colLabels[1].text = [NSString stringWithFormat:@"Wired\n%@", MSBFmtBytesObj(d.wired)];
@@ -281,7 +282,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 		[cv addSubview:_memLbl];
 
 		_quitBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-		[_quitBtn setTitle:@"Quit" forState:UIControlStateNormal];
+		[_quitBtn setTitle:MSBDZH(@"Quit") forState:UIControlStateNormal];
 		_quitBtn.titleLabel.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightMedium];
 		_quitBtn.backgroundColor = [UIColor tertiarySystemFillColor];
 		_quitBtn.layer.cornerRadius = 11.0;
@@ -289,7 +290,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 		[cv addSubview:_quitBtn];
 
 		_relaunchBtn = [UIButton buttonWithType:UIButtonTypeSystem];
-		[_relaunchBtn setTitle:@"Relaunch" forState:UIControlStateNormal];
+		[_relaunchBtn setTitle:MSBDZH(@"Relaunch") forState:UIControlStateNormal];
 		_relaunchBtn.titleLabel.font = [UIFont systemFontOfSize:12.5 weight:UIFontWeightMedium];
 		_relaunchBtn.backgroundColor = [UIColor tertiarySystemFillColor];
 		_relaunchBtn.layer.cornerRadius = 11.0;
@@ -316,11 +317,11 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 		self.accessibilityLabel = nil;
 		return;
 	}
-	_titleLbl.text = info[@"displayName"] ?: info[@"bundleID"] ?: @"App";
+	_titleLbl.text = info[@"displayName"] ?: info[@"bundleID"] ?: MSBDZH(@"App");
 	NSUInteger procs = [info[@"procCount"] unsignedIntegerValue];
 	BOOL climbing = [info[@"isClimbing"] boolValue];
 	uint64_t climbBytes = [info[@"climbBytes"] unsignedLongLongValue];
-	NSString *procPart = procs > 1 ? [NSString stringWithFormat:@"%lu processes", (unsigned long)procs] : @"1 process";
+	NSString *procPart = procs > 1 ? [NSString stringWithFormat:MSBDZH(@"%lu processes"), (unsigned long)procs] : @"1 process";
 	if (climbing && climbBytes > 0) {
 		_subLbl.text = [NSString stringWithFormat:@"%@  +%@", procPart, MSBFmtBytesObj(climbBytes)];
 		_subLbl.textColor = [UIColor systemOrangeColor];
@@ -434,7 +435,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 		if ([ident isEqualToString:@"OP_APPS_GROUP"]) {
 			NSUInteger limit = MIN((NSUInteger)6, apps.count);
 			if (limit == 0) {
-				PSSpecifier *empty = [PSSpecifier preferenceSpecifierNamed:@"Waiting for SpringBoard memory snapshot..." target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
+				PSSpecifier *empty = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Waiting for SpringBoard memory snapshot...") target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
 				[empty setProperty:@NO forKey:@"enabled"];
 				[out addObject:empty];
 			} else {
@@ -454,7 +455,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 		} else if ([ident isEqualToString:@"OP_JETSAM_GROUP"]) {
 			NSUInteger limit = MIN((NSUInteger)5, jetsam.count);
 			if (limit == 0) {
-				PSSpecifier *none = [PSSpecifier preferenceSpecifierNamed:@"No apps closed for low memory in the last 24 hours" target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
+				PSSpecifier *none = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"No apps closed for low memory in the last 24 hours") target:self set:NULL get:NULL detail:Nil cell:PSTitleValueCell edit:Nil];
 				[none setProperty:@NO forKey:@"enabled"];
 				[out addObject:none];
 			} else {
@@ -466,7 +467,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 					NSString *label = [NSString stringWithFormat:@"%@ (%@)", app, ago];
 					PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:label target:self set:NULL get:@selector(msb_jetsamRowReason:) detail:Nil cell:PSTitleValueCell edit:Nil];
 					[row setProperty:[NSString stringWithFormat:@"OP_JETSAM_ROW_%lu", (unsigned long)jetRowCount] forKey:@"id"];
-					[row setProperty:(j[@"reason"] ?: @"Low memory") forKey:@"msbdJetsamReason"];
+					[row setProperty:MSBDZH(j[@"reason"] ?: @"Low memory") forKey:@"msbdJetsamReason"];
 					[out addObject:row];
 					jetRowCount++;
 				}
@@ -522,7 +523,7 @@ static void MSBSaveOptPerfState(NSDictionary *state) {
 			NSString *app = j[@"appName"] ?: j[@"bundleID"] ?: @"App";
 			NSString *ago = MSBRelativeAgo([j[@"timestamp"] doubleValue]);
 			sp.name = [NSString stringWithFormat:@"%@ (%@)", app, ago];
-			[sp setProperty:(j[@"reason"] ?: @"Low memory") forKey:@"msbdJetsamReason"];
+			[sp setProperty:MSBDZH(j[@"reason"] ?: @"Low memory") forKey:@"msbdJetsamReason"];
 		}
 	}
 

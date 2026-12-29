@@ -9,6 +9,7 @@
 // The list's own row identifiers (found by dumping it on the device): ... HOME_SCREEN_DOCK, ACCESSIBILITY, Wallpaper ...
 
 #import <UIKit/UIKit.h>
+#import "../../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <notify.h>
@@ -72,7 +73,7 @@ static NSBundle *PrefsBundle(void) {
 @interface DMDockRowValue : NSObject
 @end
 @implementation DMDockRowValue
-- (id)msbdLineValue:(id)specifier { return MSBDLineRuns(@"MacDock") ? @"On" : @"Off"; }
+- (id)msbdLineValue:(id)specifier { return MSBDLineRuns(@"MacDock") ? MSBDZH(@"On") : MSBDZH(@"Off"); }
 @end
 static DMDockRowValue *gRowValue;
 static __weak PSListController *gRowList;   // (the list our row is in: Settings' main list; on iPadOS 18 General's page)
@@ -98,7 +99,7 @@ static void WatchRowValue(PSListController *list) {
 
 static PSSpecifier *MakeRow(Class detail, NSString *ident) {
     if (!gRowValue) gRowValue = [DMDockRowValue new];
-    PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:@"Dock" target:gRowValue set:NULL get:@selector(msbdLineValue:)
+    PSSpecifier *row = [PSSpecifier preferenceSpecifierNamed:MSBDZH(@"Dock") target:gRowValue set:NULL get:@selector(msbdLineValue:)
                                                       detail:detail cell:kPSLinkListCell edit:nil];
     row.identifier = ident;
     [row setProperty:ident forKey:@"id"];
@@ -272,10 +273,10 @@ static NSArray *DMAppMenusSpecifiers(void);   // (below: App Menus, 305)
     if (!DMHSOwnPageOS()) return nil;
     NSArray *rows = DMHSSpecifiers();
     if (rows.count < 2) return nil;
-    [(PSSpecifier *)rows.firstObject setName:@"Home Screen"];
+    [(PSSpecifier *)rows.firstObject setName:MSBDZH(@"Home Screen")];
     // (one sentence more on our page: the App Library's own options -- Newly Downloaded Apps, Show in App Library -- stay on Apple's page, 1.7.8)
     NSString *f = [rows.firstObject propertyForKey:@"footerText"];
-    NSString *apple = @"The App Library's own options are in Settings > Home Screen & App Library.";
+    NSString *apple = MSBDZH(@"The App Library's own options are in Settings > Home Screen & App Library.");
     [(PSSpecifier *)rows.firstObject setProperty:([f isKindOfClass:[NSString class]] && f.length ? [NSString stringWithFormat:@"%@ %@", f, apple] : apple) forKey:@"footerText"];
     return rows;
 }
@@ -313,7 +314,7 @@ static NSArray *DMAppMenusSpecifiers(void);   // (below: App Menus, 305)
 static DMHomeScreenRows *gHSTarget;
 
 static PSSpecifier *DMHSSwitch(NSString *label, NSString *ident, NSString *domain, NSString *key, BOOL def, BOOL invert, NSString *note) {
-    PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:label target:gHSTarget set:@selector(msbdHSSet:specifier:) get:@selector(msbdHSValue:) detail:Nil cell:kPSSwitchCell edit:Nil];
+    PSSpecifier *s = [PSSpecifier preferenceSpecifierNamed:MSBDZH(label) target:gHSTarget set:@selector(msbdHSSet:specifier:) get:@selector(msbdHSValue:) detail:Nil cell:kPSSwitchCell edit:Nil];
     s.identifier = ident;
     [s setProperty:ident forKey:@"id"];
     [s setProperty:domain forKey:@"defaults"];
@@ -333,13 +334,14 @@ static NSArray *DMHSSpecifiers(void) {
     PSSpecifier *g = [specClass groupSpecifierWithID:kHSGroupID];
     if (!g) return nil;
     NSMutableString *f = [NSMutableString string];
-    if (dock) [f appendString:@"Swipe down opens the App Library while the status bar shows its Spotlight button, and Spotlight otherwise. "
-                                @"Without Swipe Past Last Page, the Home Screen's pages end at the last one; the App Library opens from its icon in the Dock."];   // (Dock.x)
+    if (dock) [f appendString:MSBDZH(@"Swipe down opens the App Library while the status bar shows its Spotlight button, and Spotlight otherwise. "
+                                @"Without Swipe Past Last Page, the Home Screen's pages end at the last one; the App Library opens from its icon in the Dock.")];   // (Dock.x)
     if (bar) {   // (another tweak already hiding them: ours steps aside, OtherTweaks.h, so the switch would do nothing -- say who does it)
-        [f appendString:f.length ? @" Page dots and app names change after a respring." : @"Page dots and app names change after a respring."];
+        if (f.length) [f appendString:@" "];
+        [f appendString:MSBDZH(@"Page dots and app names change after a respring.")];
         NSString *dots = MSBDOtherTweakDoing(kMSBDDupPageDots, NO), *names = MSBDOtherTweakDoing(kMSBDDupIconLabels, NO);
-        if (dots) [f appendFormat:@" %@ is hiding the page dots.", dots];
-        if (names) [f appendFormat:@" %@ is hiding the app names.", names];
+        if (dots) [f appendFormat:MSBDZH(@" %@ is hiding the page dots."), dots];
+        if (names) [f appendFormat:MSBDZH(@" %@ is hiding the app names."), names];
     }
     if (f.length) [g setProperty:f forKey:@"footerText"];
     [out addObject:g];

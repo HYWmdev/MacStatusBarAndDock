@@ -6,6 +6,7 @@
 #define DM_LOCK_BYPASS 0
 #endif
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <UIKit/UIGestureRecognizerSubclass.h>
 #import <QuartzCore/QuartzCore.h>
 #import <CoreGraphics/CoreGraphics.h>
@@ -1152,7 +1153,22 @@ MSBD_MENU_BAR_SHARED BOOL DMBarCopyIsCCDuplicate(UIView *fg) {
     btn.hidden = NO;
     btn.frame = DMBarRect(fg, rtl, CGRectMake(MAX(0.0, lf.origin.x - kLogoHitSlop * k), 0, lf.size.width + 2.0 * kLogoHitSlop * k, barH));
     UIView *pillView = objc_getAssociatedObject(fg, kPillKey);
-    pillView.frame = MSBDPixelSnapRect(CGRectInset(btn.frame, 3.0 * k, 3.0 * k), MSBDScreenScaleForView(fg));
+    // The large hit target (and its menu anchor) is not the visible highlight.
+    // Its leading edge is clamped but its width is not, pushing the pill
+    // toward the app name. Use the scaled glyph ink in physical coordinates.
+    CGRect logoFrame = logo.frame;
+    CGFloat inkLeft = 0.0, inkRight = CGRectGetWidth(logoFrame);
+    if (measured) {
+        CGFloat glyphScale = logoSize / 100.0;
+        CGFloat drawnLeft = MAX(0.0, CGRectGetMinX(ink100) * glyphScale);
+        CGFloat drawnRight = MIN(inkRight, CGRectGetMaxX(ink100) * glyphScale);
+        if (drawnRight > drawnLeft) { inkLeft = drawnLeft; inkRight = drawnRight; }
+    }
+    CGFloat pillPad = 5.0 * k;   // same visible side padding as the neighbouring menu titles
+    CGFloat pillLeft = MAX(0.0, CGRectGetMinX(logoFrame) + inkLeft - pillPad);
+    CGFloat pillRight = MIN(CGRectGetWidth(fg.bounds), CGRectGetMinX(logoFrame) + inkRight + pillPad);
+    pillView.frame = MSBDPixelSnapRect(CGRectMake(pillLeft, 3.0 * k, MAX(0.0, pillRight - pillLeft),
+                                                MAX(0.0, barH - 6.0 * k)), MSBDScreenScaleForView(fg));
     pillView.layer.cornerRadius = 5.0 * k;
     [fg bringSubviewToFront:btn];
 
@@ -1282,7 +1298,7 @@ MSBD_MENU_BAR_SHARED BOOL DMBarCopyIsCCDuplicate(UIView *fg) {
 
         spotBtn = [DMAXButton buttonWithType:UIButtonTypeCustom];   // (an assistive feature uses its action itself: DMAXActivateControl)
         spotBtn.pointerInteractionEnabled = DMButtonPointerEffects();   // (iPadOS's highlight and pull only with its own pointer)
-        spotBtn.accessibilityLabel = @"Spotlight";   // (1.3.7, audit M-3)
+        spotBtn.accessibilityLabel = MSBDZH(@"Spotlight");   // (1.3.7, audit M-3)
         spotBtn.accessibilityHint = @"Searches this iPad.";
         spotBtn.accessibilityUserInputLabels = @[@"Spotlight", @"Search"];
         [spotBtn addAction:[UIAction actionWithHandler:^(__kindof UIAction *a) { DMOpenSpotlight(); }]
@@ -1553,7 +1569,7 @@ MSBD_MENU_BAR_SHARED BOOL DMBarCopyIsCCDuplicate(UIView *fg) {
     // (1.8.9.7: iPadOS's multitasking dots in this bar -- no window engine --: the titles go on past them, like a Mac's past its camera housing;
     //  common/DotsNotch.h, DMDotsNotchFor. No dots, every engine user: none, the titles as before)
     gDMNotchNow = DMDotsNotchFor(fg, rtl, k);
-    CGFloat appRight = DMLayoutTitle(fg, rtl, kAppLabelKey, kAppButtonKey, kAppPillKey, appName, UIFontWeightBold, timeFont,
+    CGFloat appRight = DMLayoutTitle(fg, rtl, kAppLabelKey, kAppButtonKey, kAppPillKey, (!frontApp && [appName isEqualToString:@"Finder"]) ? MSBDZH(appName) : appName, UIFontWeightBold, timeFont,
                                      timeCentre.y, titlesStart, titleMaxRight,
                                      ^(UIButton *b) { DMLog(@"[appbutton] tapped"); DMOpenAppMenu(b); });
     BOOL finderTitles = !barTV && DMFinderNamedInBar() && appRight > 0;   // (our Finder in front, a Finder window or its Quick Look: File and View too, like a Mac's Finder;

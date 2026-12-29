@@ -3,6 +3,7 @@
 //
 // The row is one of the icon's shortcut items (see the hook below for why).
 #import <UIKit/UIKit.h>
+#import "../common/MSBDChinese.h"
 #import <objc/message.h>
 #import <unistd.h>
 #import <objc/runtime.h>
@@ -103,7 +104,7 @@ static NSString * const kASMTitlePrefix = @"App Size: ";
     if (!sizeText || !itemClass) return orig;
     SBSApplicationShortcutItem *item = [[itemClass alloc] init];
     item.type = kASMShortcutType;
-    item.localizedTitle = [kASMTitlePrefix stringByAppendingString:sizeText];
+    item.localizedTitle = [MSBDZH(kASMTitlePrefix) stringByAppendingString:sizeText];
     item.bundleIdentifierToLaunch = bundleID;
     NSData *png = ASMIconPNG();
     if (png && iconClass) item.icon = [[iconClass alloc] initWithImageData:png dataType:0 isTemplate:1];
@@ -117,7 +118,7 @@ static NSString * const kASMTitlePrefix = @"App Size: ";
 %hook UIAction
 - (UIMenuElementAttributes)attributes {
     UIMenuElementAttributes attrs = %orig;
-    if ([self.title hasPrefix:kASMTitlePrefix]) attrs |= UIMenuElementAttributesDisabled;
+    if ([self.title hasPrefix:kASMTitlePrefix] || [self.title hasPrefix:@"App 大小："]) attrs |= UIMenuElementAttributesDisabled;
     return attrs;
 }
 %end

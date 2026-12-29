@@ -5,6 +5,7 @@
 // stands for the first installed terminal app: shown with that app's icon, and that app is not offered below meanwhile; no terminal: Not Installed.
 // (A list of our own instead of AltList's picker: AltList has no reordering and only lists installed apps.)
 #import <UIKit/UIKit.h>
+#import "../../common/MSBDChinese.h"
 #import <objc/runtime.h>
 #import <objc/message.h>
 #import <notify.h>
@@ -124,7 +125,7 @@ static NSArray<NSString *> *GAStoredOrder(NSDictionary<NSString *, NSString *> *
 }
 - (void)viewDidLoad {
 	[super viewDidLoad];
-	self.title = @"Apps";
+	self.title = MSBDZH(@"Apps");
 	_icons = [NSMutableDictionary dictionary];
 	_visibleApps = nil;
 	[self reloadLists];
@@ -164,7 +165,7 @@ static NSArray<NSString *> *GAStoredOrder(NSDictionary<NSString *, NSString *> *
 		if (_terminal && ![_names[_terminal] isEqualToString:@"Terminal"]) detail = _names[_terminal];
 	}
 	BOOL missing = ![_installed containsObject:b];
-	cell.detailTextLabel.text = missing ? @"Not Installed" : detail;
+	cell.detailTextLabel.text = missing ? MSBDZH(@"Not Installed") : detail;
 	cell.detailTextLabel.textColor = [UIColor secondaryLabelColor];
 	UIImage *icon = _icons[b];
 	if (!icon && !missing && [UIImage respondsToSelector:@selector(_applicationIconImageForBundleIdentifier:format:scale:)]) {

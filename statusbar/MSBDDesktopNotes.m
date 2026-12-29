@@ -5,6 +5,7 @@
 // Linked into MacStatusBarCore.dylib via statusbar/Makefile; initialized from StatusBar.x's single central %ctor.
 
 #import "MSBDDesktopNotes.h"
+#import "../common/MSBDChinese.h"
 #import <ImageIO/ImageIO.h>
 #import <QuartzCore/QuartzCore.h>
 #import <objc/message.h>
@@ -745,7 +746,7 @@ __attribute__((noinline)) static BOOL DMDeskVolConfirmMultiPartitionEject(NSStri
             [others addObject:[NSString stringWithFormat:@"“%@”", d[@"t"] ?: @"Untitled"]];
         }
     }
-    NSString *title = [NSString stringWithFormat:@"Eject All %d Volumes?", siblings];
+    NSString *title = [NSString stringWithFormat:MSBDZH(@"Eject All %d Volumes?"), siblings];
     NSString *msg = [NSString stringWithFormat:@"The disk containing “%@” also has %@. Ejecting one volume will eject them all.", name ?: @"this volume", [others componentsJoinedByString:@", "]];
     DMFinderLooseSheet(title, msg, @"Eject All", NO, ^(NSString *unused) {
         (void)unused;
@@ -860,7 +861,7 @@ __attribute__((noinline)) static BOOL DMDeskVolShowGetInfo(DMFinderItem *it, DMF
         dispatch_async(dispatch_get_main_queue(), ^{
             DMFinderWindow *w = wwin;
             if (!w) return;
-            [w alertTitle:displayTitle message:msg field:nil action:@"Copy Path" destructive:NO then:^(NSString *x) {
+            [w alertTitle:displayTitle message:msg field:nil action:MSBDZH(@"Copy Path") destructive:NO then:^(NSString *x) {
                 [UIPasteboard generalPasteboard].string = queryPath;
             }];
         });
@@ -2729,7 +2730,7 @@ static void DMDesktopEditHomeScreen(void) {
 - (UIMenu *)dm_menuFor:(DMDesktopItemView *)v at:(CGPoint)sp {
     DM_FEATURE_MARK("desktop-menus");
     __weak DMDesktop *ws = self;
-    UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:t image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
+    UIAction *(^A)(NSString *, NSString *, void (^)(void)) = ^UIAction *(NSString *t, NSString *img, void (^h)(void)) { return [UIAction actionWithTitle:MSBDZH(t) image:img ? [UIImage systemImageNamed:img] : nil identifier:nil handler:^(UIAction *a) { h(); }]; };
     NSMutableArray *top = [NSMutableArray array], *end = [NSMutableArray array];
     DMFinderWindow *ops = DMFinderOps();
     NSString *folder = _folder;
@@ -2758,7 +2759,7 @@ static void DMDesktopEditHomeScreen(void) {
                 [top addObject:hn];
             }
             if (ejectable.count) {
-                NSString *ejTitle = ejectable.count == 1 ? [NSString stringWithFormat:@"Eject “%@”", ejectable.firstObject.display] : [NSString stringWithFormat:@"Eject %lu Disks", (unsigned long)ejectable.count];
+                NSString *ejTitle = ejectable.count == 1 ? [NSString stringWithFormat:MSBDZH(@"Eject “%@”"), ejectable.firstObject.display] : [NSString stringWithFormat:@"Eject %lu Disks", (unsigned long)ejectable.count];
                 UIAction *ej = A(ejTitle, @"eject", ^{
                     for (DMFinderItem *x in ejectable) if (!DMDriveEjecting(x.path)) DMDriveEject(x.path, x.display);
                 });
@@ -2787,11 +2788,11 @@ static void DMDesktopEditHomeScreen(void) {
             UIAction *du = A(@"Duplicate", @"plus.square.on.square", ^{ [ws dm_duplicate:fileSel]; }); if (!fileSel.count || !DMFinderCanWriteInto(folder)) du.attributes = UIMenuElementAttributesDisabled; [top addObject:du];
             NSMutableArray *targets = [NSMutableArray array];   // (Finder's Share: handed to the app the way a drop on its window is -- a folder as a zip)
             if (fileSel.count) for (NSString *b in DMFinderShareApps()) [targets addObject:[UIAction actionWithTitle:DMCall(DMProxyForBundle(b), @"localizedName") ?: b image:nil identifier:nil handler:^(UIAction *x) { DMFinderShareTo(fileSel, b, DMFinderOps()); }]];
-            UIMenu *share = [UIMenu menuWithTitle:@"Share…" image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets];
+            UIMenu *share = [UIMenu menuWithTitle:MSBDZH(@"Share…") image:[UIImage systemImageNamed:@"square.and.arrow.up"] identifier:nil options:0 children:targets];
             if (targets.count) [top addObject:share];
             else { UIAction *none = A(@"Share…", @"square.and.arrow.up", ^{}); none.attributes = UIMenuElementAttributesDisabled; [top addObject:none]; }
             if (ejectable.count) {
-                NSString *ejTitle = ejectable.count == 1 ? [NSString stringWithFormat:@"Eject “%@”", ejectable.firstObject.display] : [NSString stringWithFormat:@"Eject %lu Disks", (unsigned long)ejectable.count];
+                NSString *ejTitle = ejectable.count == 1 ? [NSString stringWithFormat:MSBDZH(@"Eject “%@”"), ejectable.firstObject.display] : [NSString stringWithFormat:@"Eject %lu Disks", (unsigned long)ejectable.count];
                 [end addObject:A(ejTitle, @"eject", ^{ for (DMFinderItem *x in ejectable) if (!DMDriveEjecting(x.path)) DMDriveEject(x.path, x.display); })];
             }
             UIAction *t = A(many ? [NSString stringWithFormat:@"Move %lu Items to Trash", (unsigned long)sel.count] : @"Move to Trash", @"trash", ^{ [ws dm_trash:sel]; });
@@ -4669,7 +4670,7 @@ __attribute__((noinline)) static void DMStickyWatchListLayout(void) {
 - (UIAction *)dm_noteNewRowAt:(CGPoint)sp {
     if (!gDesktopNotesOn) return nil;   // (Show Sticky Notes off: no row)
     __weak DMDesktop *ws = self;
-    UIAction *a = [UIAction actionWithTitle:@"New Sticky Note" image:[UIImage systemImageNamed:@"note.text.badge.plus"] identifier:nil handler:^(UIAction *x) { [ws dm_noteNewAt:sp]; }];
+    UIAction *a = [UIAction actionWithTitle:MSBDZH(@"New Sticky Note") image:[UIImage systemImageNamed:@"note.text.badge.plus"] identifier:nil handler:^(UIAction *x) { [ws dm_noteNewAt:sp]; }];
     if (!gNotesRead || !MSBDStickyWritable(gNotesStatus) || gNotes.count >= MSBD_NOTES_MAX || !DMStickyCanType()) a.attributes = UIMenuElementAttributesDisabled;   // (30 notes, a store not readable yet or newer, no typing window)
     return a;
 }
@@ -5144,21 +5145,21 @@ __attribute__((noinline)) static void DMStickyWatchListLayout(void) {
         if (i == now) a.state = UIMenuElementStateOn;
         [colors addObject:a];
     }
-    UIMenu *color = [UIMenu menuWithTitle:@"Color" image:[UIImage systemImageNamed:@"paintpalette"] identifier:nil options:0 children:colors];
-    UIAction *rename = [UIAction actionWithTitle:@"Rename" image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(UIAction *x) { [ws dm_noteRename:noteId]; }];   // (1.8.8.2 F37)
+    UIMenu *color = [UIMenu menuWithTitle:MSBDZH(@"Color") image:[UIImage systemImageNamed:@"paintpalette"] identifier:nil options:0 children:colors];
+    UIAction *rename = [UIAction actionWithTitle:MSBDZH(@"Rename") image:[UIImage systemImageNamed:@"pencil"] identifier:nil handler:^(UIAction *x) { [ws dm_noteRename:noteId]; }];   // (1.8.8.2 F37)
     if (!DMStickyCanType()) rename.attributes = UIMenuElementAttributesDisabled;
     NSMutableArray *first = [NSMutableArray arrayWithObjects:color, rename, nil];
     [self dm_noteReadPages];
     if (_notes.pageIds.count >= 2) {   // (Move to Page, 1.8.8.2 F36: the Home Screen's pages, its own ticked; there with no drag)
         NSMutableArray *pages = [NSMutableArray array]; NSUInteger here = [self dm_notePageOf:e];
         for (NSUInteger i = 0; i < _notes.pageIds.count; i++) {
-            UIAction *a = [UIAction actionWithTitle:[NSString stringWithFormat:@"Page %lu", (unsigned long)i + 1] image:nil identifier:nil handler:^(UIAction *x) { [ws dm_noteToPage:i of:noteId]; }];
+            UIAction *a = [UIAction actionWithTitle:[NSString stringWithFormat:MSBDZH(@"Page %lu"), (unsigned long)i + 1] image:nil identifier:nil handler:^(UIAction *x) { [ws dm_noteToPage:i of:noteId]; }];
             if (i == here) a.state = UIMenuElementStateOn;
             [pages addObject:a];
         }
         [first addObject:[UIMenu menuWithTitle:@"Move to Page" image:[UIImage systemImageNamed:@"rectangle.on.rectangle"] identifier:nil options:0 children:pages]];
     }
-    UIAction *trash = [UIAction actionWithTitle:@"Move to Trash" image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(UIAction *x) { [ws dm_noteTrash:noteId]; }];
+    UIAction *trash = [UIAction actionWithTitle:MSBDZH(@"Move to Trash") image:[UIImage systemImageNamed:@"trash"] identifier:nil handler:^(UIAction *x) { [ws dm_noteTrash:noteId]; }];
     trash.attributes = UIMenuElementAttributesDestructive;
     return [UIMenu menuWithTitle:@"" children:@[[UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:first],
                                                 [UIMenu menuWithTitle:@"" image:nil identifier:nil options:UIMenuOptionsDisplayInline children:@[trash]]]];
@@ -6840,7 +6841,7 @@ static NSArray *DMFinderDesktopViewIconSizeRows(void) {
     double cur = gDesktopIconSize;
     int match = MSBDDesktopViewIconPresetMatch(cur);
     NSMutableArray *rows = [NSMutableArray array];
-    DMRow *home = [[DMRow alloc] initWithTitle:@"Match Home Screen" enabled:YES handler:DMCloseThen(^{
+    DMRow *home = [[DMRow alloc] initWithTitle:MSBDZH(@"Match Home Screen") enabled:YES handler:DMCloseThen(^{
         DMFinderDesktopViewSetIconSize(0.0);
     })];
     home.checked = (match == -1);
@@ -6849,7 +6850,7 @@ static NSArray *DMFinderDesktopViewIconSizeRows(void) {
     for (int i = 0; i < kMSBDDesktopViewIconPresetCount; i++) {
         double pts = MSBDDesktopViewIconPresetPoints(i);
         NSString *title = [NSString stringWithUTF8String:MSBDDesktopViewIconPresetTitle(i)];
-        DMRow *r = [[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+        DMRow *r = [[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
             DMFinderDesktopViewSetIconSize(pts);
         })];
         r.checked = (match == i);
@@ -6857,7 +6858,7 @@ static NSArray *DMFinderDesktopViewIconSizeRows(void) {
     }
     if (match == -2) {
         [rows addObject:[NSNull null]];
-        DMRow *custom = [[DMRow alloc] initWithTitle:[NSString stringWithFormat:@"Custom (%.0f pt)", cur] enabled:NO handler:nil];
+        DMRow *custom = [[DMRow alloc] initWithTitle:[NSString stringWithFormat:MSBDZH(@"Custom (%.0f pt)"), cur] enabled:NO handler:nil];
         custom.checked = YES;
         [rows addObject:custom];
     }
@@ -6882,19 +6883,19 @@ __attribute__((noinline)) static NSArray *DMFinderDesktopViewBuildMenuItems(void
         }
         NSString *title = [NSString stringWithUTF8String:MSBDDesktopViewRowTitle(idv)];
         if (idv == kMSBDDesktopViewFixFirstPage) {
-            DMRow *r = [[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            DMRow *r = [[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMLockFirstPageSetFromMenu(!gLockFirstPage);
             })];
             r.checked = gLockFirstPage;
             [items addObject:r];
         } else if (idv == kMSBDDesktopViewCleanUp) {
-            DMRow *r = [[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            DMRow *r = [[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 [gDesktop dm_cleanUp];
             })];
             [items addObject:r];
         } else if (idv == kMSBDDesktopViewIconSizeSubmenu) {
             __block __weak DMRow *weakRow = nil;
-            DMRow *r = [[DMRow alloc] initWithTitle:title enabled:YES handler:^{
+            DMRow *r = [[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:^{
                 UIControl *ov = (UIControl *)gOverlay;
                 DMRow *row = weakRow;
                 if (!ov || !row) return;
@@ -6904,27 +6905,27 @@ __attribute__((noinline)) static NSArray *DMFinderDesktopViewBuildMenuItems(void
             weakRow = r;
             [items addObject:r];
         } else if (idv == kMSBDDesktopViewShowIcons) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("desktopIcons", "Show Desktop Icons", NO, YES);
             })]];
         } else if (idv == kMSBDDesktopViewHideIcons) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("desktopIcons", "Show Desktop Icons", YES, NO);
             })]];
         } else if (idv == kMSBDDesktopViewShowIconNames) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("desktopHideNames", "Hide Desktop Icon Names", YES, NO);
             })]];
         } else if (idv == kMSBDDesktopViewHideIconNames) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("desktopHideNames", "Hide Desktop Icon Names", NO, YES);
             })]];
         } else if (idv == kMSBDDesktopViewShowStickyNotes) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("stickyNotes", "Show Sticky Notes", NO, YES);
             })]];
         } else if (idv == kMSBDDesktopViewHideStickyNotes) {
-            [items addObject:[[DMRow alloc] initWithTitle:title enabled:YES handler:DMCloseThen(^{
+            [items addObject:[[DMRow alloc] initWithTitle:MSBDZH(title) enabled:YES handler:DMCloseThen(^{
                 DMFinderDesktopViewSetSwitch("stickyNotes", "Show Sticky Notes", YES, NO);
             })]];
         }

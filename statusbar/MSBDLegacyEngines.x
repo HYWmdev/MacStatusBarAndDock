@@ -883,10 +883,24 @@ static CGAffineTransform DMMinimizedTransform(UIView *window) {   // (a window b
 static BOOL DMMinimizeFlies(CGAffineTransform away) { return !MSBReduceMotion() && (fabs(away.tx) > 1.0 || fabs(away.ty) > 1.0); }
 // Into the Dock (0.36 s, the picture fading over the last 40 %, as the Stage Manager engine's) or, without a Dock / with Reduce Motion, the fade.
 // (The Recent Windows Strip's burst, Minimize All and Home: each window's flight 30 ms after the one before, RecentStrip.h DMRStripFlightDelay.)
+#import "MSBDGenieMinimize.h"
 static void DMMinimizeAnimate(UIView *window, CGAffineTransform away, void (^done)(BOOL)) {
     double delay = DMRStripFlightDelay(window);
     if (DMMinimizeFlies(away)) {
         DM_FEATURE_MARK("minimize-to-dock");
+        if (CGAffineTransformIsIdentity(window.transform)) {
+            CGPoint target = CGPointMake(window.bounds.size.width * 0.5 + away.tx,
+                                         window.bounds.size.height * 0.5 + away.ty);
+            UIScreen *screen = window.window.screen ?: UIScreen.mainScreen;
+            // The recent-windows strip is not a Dock; retain its automatic route.
+            int dockEdge = CGRectIsNull(DMRStripFlightRect(window, NULL))
+                ? MSBDGenieDockEdge(screen == UIScreen.mainScreen ? DMDockSideNow(screen.bounds.size) : MSBDDockBottom)
+                : MSBDGenieAuto;
+            if (MSBDGenieFly(window, MSBDGenieCaptureView(window), target, delay, dockEdge, ^{
+                window.transform = away;
+                window.alpha = 0.0;
+            }, ^{ if (done) done(YES); })) return;
+        }
         [UIView animateKeyframesWithDuration:0.36 delay:delay options:UIViewKeyframeAnimationOptionCalculationModeCubic | UIViewKeyframeAnimationOptionBeginFromCurrentState animations:^{
             [UIView addKeyframeWithRelativeStartTime:0.0 relativeDuration:1.0 animations:^{ window.transform = away; }];
             [UIView addKeyframeWithRelativeStartTime:0.6 relativeDuration:0.4 animations:^{ window.alpha = 0.0; }];
@@ -897,6 +911,7 @@ static void DMMinimizeAnimate(UIView *window, CGAffineTransform away, void (^don
 }
 // Back out of the Dock: the mirror (the picture fading in over the first 40 %), or the fade.
 static void DMRestoreAnimate(UIView *window) {
+    MSBDGenieCancel(window); // If still shrinking, discard only its transient picture.
     CGAffineTransform from = DMMinimizedTransform(window);
     window.transform = from;
     window.alpha = 0.0;
